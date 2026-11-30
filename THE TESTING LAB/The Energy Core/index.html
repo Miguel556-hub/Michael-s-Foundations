@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Door 4: The Energy Core — Russian Numbers Mastery Challenge</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="arena-shell">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="door-pill">DOOR 4 • EMERALD ARENA</span>
+        <h1>The Energy Core: Numbers Mastery Challenge</h1>
+      </div>
+      <div class="status-group">
+        <span class="badge" id="calibrationStatus">Core Calibration: 0 / 4 Ports</span>
+        <span class="badge" id="clueStageBadge">Clue Stage: 1 (High Support)</span>
+        <span class="badge" id="timerBadge">Timer: Relaxed</span>
+      </div>
+    </header>
+
+    <!-- LEARNER CONTROL BAR -->
+    <section class="control-bar" aria-label="Learner Control Panel">
+      <div class="control-block">
+        <label>Session Length</label>
+        <div class="seg-group" id="sessionGroup">
+          <button type="button" class="seg-btn active" data-session="Quick 5">Quick 5</button>
+          <button type="button" class="seg-btn" data-session="Standard 10">Standard 10</button>
+          <button type="button" class="seg-btn" data-session="Deep 15">Deep 15</button>
+          <button type="button" class="seg-btn" data-session="Free Play">Free Play</button>
+        </div>
+      </div>
+
+      <div class="control-block">
+        <label>Timer Mode</label>
+        <div class="seg-group" id="timerGroup">
+          <button type="button" class="seg-btn active" data-timer="Relaxed">Relaxed (Off)</button>
+          <button type="button" class="seg-btn" data-timer="15s">15s Drill</button>
+          <button type="button" class="seg-btn" data-timer="30s">30s Drill</button>
+        </div>
+      </div>
+
+      <div class="control-block">
+        <label for="clueSlider">Confidence Ladder (Clue Fading: <span id="clueSliderVal">Stage 1</span>)</label>
+        <input type="range" id="clueSlider" min="1" max="4" value="1" step="1" />
+      </div>
+
+      <div class="control-block">
+        <label>Progressive Hint</label>
+        <button type="button" class="btn-clue" id="revealClueBtn">Reveal Clue (Tier 1/3)</button>
+      </div>
+    </section>
+
+    <div class="clue-drawer" id="clueDrawer" role="status" aria-live="polite">
+      <strong>Clue Drawer:</strong> Click <em>Reveal Clue</em> anytime for a gentle nudge (Tier 1), structural/stem clue (Tier 2), or full example/translation (Tier 3).
+    </div>
+
+    <!-- MAIN ARENA GRID -->
+    <main class="arena-grid">
+      <!-- STATION 1: VR HEADSET -->
+      <aside class="station-card" id="station1Card">
+        <div class="station-header">
+          <div class="station-icon-wrap" aria-hidden="true">
+            <img
+              src="assets/station1_vr_headset.jpg"
+              alt="Station 1 VR Headset Overlay Icon"
+              class="station-overlay-icon"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <svg class="fallback-svg" viewBox="0 0 64 64" fill="none">
+              <rect x="8" y="18" width="48" height="28" rx="10" stroke="#22e584" stroke-width="3"/>
+              <circle cx="24" cy="32" r="6" stroke="#22e584" stroke-width="2.5"/>
+              <circle cx="40" cy="32" r="6" stroke="#22e584" stroke-width="2.5"/>
+              <path d="M29 32h6" stroke="#22e584" stroke-width="2.5"/>
+            </svg>
+          </div>
+          <div>
+            <span class="hotspot-tag">● HOTSPOT • STATION 1</span>
+            <h2>VR Headset Wing</h2>
+            <p class="station-sub">4 Skill Rooms + 6 Bonus Hatches</p>
+          </div>
+        </div>
+        <p class="station-desc">
+          Step inside dedicated rooms for Cardinals, Ordinals, Math, and Conversation with fading clues and self-checks.
+        </p>
+        <div class="mini-drill">
+          <div class="drill-prompt">
+            <span>Elevator Sign: <strong>восьмо́й эта́ж</strong></span>
+            <button type="button" class="audio-btn" data-speak="восьмой этаж" data-rate="0.9">🔊 Listen</button>
+          </div>
+          <p class="drill-q">Which floor &amp; number form is this?</p>
+          <div class="choice-row">
+            <button type="button" class="choice-btn" data-answer="correct" data-feedback="Correct! восьмо́й = 8th (masculine singular agreeing with эта́ж).">8th floor (Masc. Sing.)</button>
+            <button type="button" class="choice-btn" data-answer="wrong" data-feedback="Not quite—восьмо́й comes from во́семь (8) with stressed -о́й for masculine singular эта́ж.">5th floor (Plural)</button>
+          </div>
+          <div class="feedback-box" id="fb-s1"></div>
+        </div>
+        <div class="room-pills">
+          <button type="button" class="pill-btn" data-room="1A Cardinals Bay">1A Cardinals</button>
+          <button type="button" class="pill-btn" data-room="1B Ordinals Hall">1B Ordinals</button>
+          <button type="button" class="pill-btn" data-room="1C Math Lab">1C Math</button>
+          <button type="button" class="pill-btn" data-room="1D Conversation Deck">1D Speaking</button>
+        </div>
+        <div class="bonus-note" id="roomInfo">Select a VR Room or Bonus Door (1–6) to preview its focus.</div>
+      </aside>
+
+      <!-- CENTER: THE ENERGY CORE + 4 GENDER & SINGULAR/PLURAL DOCKING PORTS -->
+      <section class="core-panel" id="energyCoreSection">
+        <div class="core-top">
+          <div>
+            <span class="hotspot-tag">● HOTSPOT • CENTRAL ENERGY CORE</span>
+            <h2>The Energy Core — Ordinal Gender &amp; Singular/Plural</h2>
+            <p class="core-lead">
+              In English, <em>"first"</em> never changes. In Russian, an ordinal number must lock onto its noun's <strong>gender</strong> (masculine, feminine, neuter) or <strong>plural</strong> form—and follow the <strong>Last-Word Rule</strong> in compound numbers.
+            </p>
+          </div>
+          <div class="reactor-orb" aria-hidden="true">
+            <div class="orb-ring ring-outer"></div>
+            <div class="orb-ring ring-inner"></div>
+            <div class="orb-core">
+              <span>ЯДРО</span>
+              <small id="corePowerPct">0% PWR</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 CLICKABLE GENDER & PLURAL DOCKING PORT HOTSPOTS -->
+        <div class="ports-grid" role="group" aria-label="Ordinal Gender and Plural Docking Ports">
+          <button type="button" class="port-hotspot active" data-port="masc">
+            <span class="port-badge">● PORT 1 • MASCULINE (ОН)</span>
+            <strong class="port-ending">-ый / -о́й</strong>
+            <span class="port-example">пе́рвый эта́ж • шесто́й</span>
+            <small>Singular masculine nouns (stressed ending → -о́й)</small>
+          </button>
+
+          <button type="button" class="port-hotspot" data-port="fem">
+            <span class="port-badge">● PORT 2 • FEMININE (ОНА́)</span>
+            <strong class="port-ending">-ая / -ья</strong>
+            <span class="port-example">втора́я дверь • тре́тья у́лица</span>
+            <small>Singular feminine nouns (3rd uses soft sign -ья)</small>
+          </button>
+
+          <button type="button" class="port-hotspot" data-port="neut">
+            <span class="port-badge">● PORT 3 • NEUTER (ОНО́)</span>
+            <strong class="port-ending">-ое / -ье</strong>
+            <span class="port-example">пе́рвое зада́ние • тре́тье окно́</span>
+            <small>Singular neuter nouns (-о/-е nouns → -ое; 3rd → -ье)</small>
+          </button>
+
+          <button type="button" class="port-hotspot" data-port="plural">
+            <span class="port-badge">● PORT 4 • PLURAL (ОНИ́)</span>
+            <strong class="port-ending">-ые / -ьи</strong>
+            <span class="port-example">пе́рвые шаги́ • тре́тьи</span>
+            <small>Plural sets/steps (same ending across genders)</small>
+          </button>
+        </div>
+
+        <!-- ACTIVE PORT INSPECTOR & CALIBRATION -->
+        <div class="port-inspector" id="portInspector">
+          <div class="inspector-head">
+            <div>
+              <span class="inspector-tag" id="inspTag">MASCULINE SINGULAR (ОН)</span>
+              <h3 id="inspTitle">Masculine Ordinals: -ый vs. Stressed -о́й</h3>
+            </div>
+            <button type="button" class="audio-btn" id="inspSpeakBtn">🔊 Hear Example</button>
+          </div>
+          <p id="inspRule" class="inspector-rule"></p>
+          <div class="inspector-examples" id="inspExamples"></div>
+          <div class="inspector-footer">
+            <span class="rule-callout" id="inspExtraRule"></span>
+            <button type="button" class="btn-calibrate" id="calibratePortBtn">⚡ Calibrate This Port</button>
+          </div>
+        </div>
+
+        <!-- SINGULAR VS PLURAL CONTRAST STRIP -->
+        <div class="contrast-strip">
+          <div class="contrast-card">
+            <span class="contrast-label">SINGULAR AGREEMENT</span>
+            <strong>1st / 2nd / 3rd + One Noun</strong>
+            <p>Changes by noun gender: <em>пе́рвый</em> (m.), <em>втора́я</em> (f.), <em>пе́рвое</em> (n.).</p>
+          </div>
+          <div class="contrast-card">
+            <span class="contrast-label">PLURAL AGREEMENT</span>
+            <strong>"First steps" = пе́рвые шаги́</strong>
+            <p>Shifts to plural <strong>-ые</strong> (or <strong>-ьи</strong> for <em>тре́тьи</em>) when referring to plural items.</p>
+          </div>
+          <div class="contrast-card">
+            <span class="contrast-label">LAST-WORD RULE</span>
+            <strong>31st street = три́дцать пе́рвая у́лица</strong>
+            <p>In compound numbers, only the <em>final</em> word takes the ordinal &amp; gender ending.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATION 2: THE GEAR -->
+      <aside class="station-card" id="station2Card">
+        <div class="station-header">
+          <div class="station-icon-wrap" aria-hidden="true">
+            <img
+              src="assets/station2_gear.jpg"
+              alt="Station 2 The Gear Overlay Icon"
+              class="station-overlay-icon"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <svg class="fallback-svg" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="12" stroke="#22e584" stroke-width="3"/>
+              <circle cx="32" cy="32" r="4" fill="#22e584"/>
+              <path d="M32 8v8M32 48v8M8 32h8M48 32h8M15 15l6 6M43 43l6 6M49 15l-6 6M21 43l-6 6" stroke="#22e584" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="hotspot-tag">● HOTSPOT • STATION 2</span>
+            <h2>The Gear</h2>
+            <p class="station-sub">Mechanics &amp; Pattern Assembly</p>
+          </div>
+        </div>
+        <p class="station-desc">
+          Snap together compound ordinals, gender endings, and math equations. Includes Bonus Hatches 2A–2C.
+        </p>
+        <div class="mini-drill">
+          <div class="drill-prompt">
+            <span>Assemble: <strong>31st street</strong> (у́лица = fem.)</span>
+          </div>
+          <div class="assembler-slots">
+            <select id="gearTens" aria-label="Tens word">
+              <option value="три́дцать">три́дцать (30)</option>
+              <option value="тридца́тая">тридца́тая (30th fem.)</option>
+            </select>
+            <select id="gearUnit" aria-label="Ordinal ending word">
+              <option value="пе́рвая">пе́рвая (1st fem.)</option>
+              <option value="пе́рвый">пе́рвый (1st masc.)</option>
+              <option value="пе́рвое">пе́рвое (1st neut.)</option>
+            </select>
+            <span class="noun-chip">у́лица</span>
+          </div>
+          <button type="button" class="btn-action" id="checkGearBtn">Snap &amp; Verify Gear</button>
+          <div class="feedback-box" id="fb-s2"></div>
+        </div>
+        <div class="room-pills">
+          <button type="button" class="pill-btn" data-room="2A Compound Forge">2A Forge</button>
+          <button type="button" class="pill-btn" data-room="2B Equation Lab">2B Equations</button>
+          <button type="button" class="pill-btn" data-room="2C Timed Gear Shift">2C Sprint</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- LOWER ROW: STATION 3 (SATELLITE DISH) & STATION 4 (MASTERY CALIBRATION PROVING GROUND) -->
+    <section class="lower-grid">
+      <!-- STATION 3: SATELLITE DISH -->
+      <article class="station-card wide-card" id="station3Card">
+        <div class="station-header">
+          <div class="station-icon-wrap" aria-hidden="true">
+            <img
+              src="assets/station3_satellite_dish.jpg"
+              alt="Station 3 Satellite Dish Overlay Icon"
+              class="station-overlay-icon"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <svg class="fallback-svg" viewBox="0 0 64 64" fill="none">
+              <path d="M16 20c8 16 20 24 32 24" stroke="#22e584" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M24 14l14 14" stroke="#22e584" stroke-width="3"/>
+              <path d="M40 12a16 16 0 0 1 12 12M42 6a24 24 0 0 1 16 16" stroke="#22e584" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="hotspot-tag">● HOTSPOT • STATION 3</span>
+            <h2>Satellite Dish</h2>
+            <p class="station-sub">Audio Signal Decoding &amp; Bonus Hatches 3A–3C</p>
+          </div>
+        </div>
+        <p class="station-desc">
+          Tune into spoken Russian stress and soft endings (<em>шесто́й</em> vs. <em>седьмо́й</em>, <em>тре́тье окно́</em>) and preview Foundation dates/time.
+        </p>
+        <div class="audio-pair-row">
+          <button type="button" class="audio-btn" data-speak="шестой" data-rate="0.75">🐢 Slow: шесто́й (6th)</button>
+          <button type="button" class="audio-btn" data-speak="седьмой" data-rate="0.75">🐢 Slow: седьмо́й (7th)</button>
+          <button type="button" class="audio-btn" data-speak="третье окно" data-rate="0.85">🔊 тре́тье окно́ (3rd neut.)</button>
+        </div>
+        <div class="room-pills">
+          <button type="button" class="pill-btn" data-room="3A Ear-Training Radar">3A Ear Radar</button>
+          <button type="button" class="pill-btn" data-room="3B Live Relay">3B Relay</button>
+          <button type="button" class="pill-btn" data-room="3C Foundation Preview">3C Dates/Time Preview</button>
+        </div>
+      </article>
+
+      <!-- STATION 4: MASTERY CALIBRATION PROVING GROUND -->
+      <article class="station-card wide-card proving-card" id="station4Card">
+        <div class="station-header">
+          <div class="station-icon-wrap" aria-hidden="true">
+            <img
+              src="assets/station4_calibration_proving_ground.jpg"
+              alt="Station 4 Mastery Calibration Proving Ground Overlay Icon"
+              class="station-overlay-icon"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <svg class="fallback-svg" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="20" stroke="#22e584" stroke-width="2.5" stroke-dasharray="5 4"/>
+              <circle cx="32" cy="32" r="10" stroke="#22e584" stroke-width="2.5"/>
+              <path d="M32 6v6M32 52v6M6 32h6M52 32h6" stroke="#22e584" stroke-width="2.5"/>
+            </svg>
+          </div>
+          <div>
+            <span class="hotspot-tag">● HOTSPOT • STATION 4</span>
+            <h2>Station 4 Mastery Calibration Proving Ground</h2>
+            <p class="station-sub">Live Scaffold Preview &amp; Low-Anxiety Mastery Check</p>
+          </div>
+        </div>
+
+        <div class="scaffold-box" id="scaffoldPreviewBox">
+          <div class="scaffold-top">
+            <span id="scaffoldStageLabel">STAGE 1 • HIGH SUPPORT</span>
+            <span id="scaffoldSessionLabel">Session: Quick 5</span>
+          </div>
+          <p id="scaffoldPromptText"></p>
+          <div class="scaffold-meta" id="scaffoldMetaText"></div>
+        </div>
+
+        <div class="mini-drill compact-drill">
+          <p class="drill-q">Proving Check — <strong>пе́рвые шаги́</strong>: Singular or Plural?</p>
+          <div class="choice-row">
+            <button type="button" class="choice-btn" data-answer="correct" data-feedback="Spot on! пе́рвые шаги́ is plural ('first steps') using the plural ending -ые.">Plural ("first steps")</button>
+            <button type="button" class="choice-btn" data-answer="wrong" data-feedback="Look at the -ые ending and шаги́ (steps)—this one is plural!">Singular ("1st step")</button>
+          </div>
+          <div class="feedback-box" id="fb-s4"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- FOOTER NAVIGATION -->
+    <footer class="bottom-nav">
+      <button type="button" class="btn-back" id="backToDoorsBtn">← Back to Four Doors</button>
+      <span class="footer-note">Confidence-Building Arena • Fading Clues • Full Learner Control</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

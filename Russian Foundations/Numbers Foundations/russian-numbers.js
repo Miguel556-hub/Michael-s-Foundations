@@ -8268,9 +8268,11 @@ function initializeNumbersConversation(slug, lines, questions) {
     const board = document.getElementById("podium-landing");
     const door = document.getElementById("numbers-door-one-landing");
     const sets = experience.querySelectorAll("[data-podium-set]");
+    const chronos = document.getElementById("podium-chronos");
+    const chronosSets = chronos.querySelectorAll("[data-chronos-set]");
 
     function show(destination) {
-        [door, board, experience].forEach((page) => {
+        [door, board, experience, chronos].forEach((page) => {
             page.hidden = page !== destination;
         });
         destination.scrollIntoView({ block: "start" });
@@ -8281,17 +8283,22 @@ function initializeNumbersConversation(slug, lines, questions) {
             button.setAttribute("aria-pressed", String(button === selected));
         });
         const isTeens = experience.dataset.topic === "11th–19th Ordinals";
+        const isTens = experience.dataset.topic === "Tens through 100th Ordinals";
         const discovery = isTeens && selected.dataset.podiumSet === "1";
-        sets[0].textContent = isTeens ? "Discover the Pattern" : "Set 1";
-        sets[1].textContent = isTeens ? "Apply the Pattern" : "Set 2";
+        sets[0].textContent = isTeens ? "Discover the Pattern" : isTens ? "Gold Rule" : "Set 1";
+        sets[1].textContent = isTeens ? "Apply the Pattern" : isTens ? "Big Milestone" : "Set 2";
         experience.querySelector(".podium-teens:not(.podium-apply)").hidden = !discovery;
         const placeholder = experience.querySelector(".podium-core-placeholder");
-        placeholder.hidden = isTeens;
+        placeholder.hidden = isTeens || isTens;
+        experience.querySelector(".ordinal-engine").hidden = !isTens;
+        if (isTens) {
+            experience.dispatchEvent(new CustomEvent("ordinal-engine-set", { detail: selected.dataset.podiumSet }));
+        }
         experience.querySelector(".podium-apply").hidden = !isTeens || discovery;
         placeholder.textContent = isTeens ? "Apply the Pattern — coming next" : "Core Experience here";
         experience.querySelector(".podium-instructions").textContent = discovery
             ? "Select each number. Compare its cardinal and ordinal forms,\nlisten, and discover the pattern."
-            : isTeens ? "Identify hotel floors or listen and recognize ordinals. Complete both challenges." : "<<Instructions here>>";
+            : isTeens ? "Identify hotel floors or listen and recognize ordinals. Complete both challenges." : isTens ? "Explore how Russian counting numbers become ordinals." : "<<Instructions here>>";
     }
 
     document.querySelectorAll("[data-podium-target]").forEach((button) => {
@@ -8302,6 +8309,11 @@ function initializeNumbersConversation(slug, lines, questions) {
 
     board.querySelectorAll("[data-podium-topic]").forEach((button) => {
         button.addEventListener("click", () => {
+            if (button.dataset.podiumTopic === "Interactive Circuit Builder") {
+                chronosSets[0].click();
+                show(chronos);
+                return;
+            }
             experience.dataset.topic = button.dataset.podiumTopic;
             experience.querySelectorAll("[data-podium-emblem]").forEach((emblem) => {
                 emblem.hidden = emblem.dataset.podiumEmblem !== button.dataset.podiumTopic;
@@ -8317,8 +8329,47 @@ function initializeNumbersConversation(slug, lines, questions) {
             selectSet(button);
         });
     });
+    chronosSets.forEach((button) => {
+        button.addEventListener("click", () => {
+            chronosSets.forEach((tab) => {
+                const active = tab === button;
+                tab.setAttribute("aria-pressed", String(active));
+                document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+            });
+        });
+    });
 })();
 
+
+// The main board activates only when all three independent chips are energized.
+function updatePodiumMainEnergy() {
+    const board = document.getElementById("podium-landing");
+    const fullyEnergized = [
+        "is-teens-energized",
+        "is-tens-energized",
+        "is-circuit-energized"
+    ].every((state) => board.classList.contains(state));
+
+    board.classList.toggle("is-fully-energized", fullyEnergized);
+    board.querySelector(".podium-main-animation-layer").hidden = !fullyEnergized;
+}
+
+// Persist the first chip's exercise progress across browser reloads.
+function readPodiumTeenProgress(section) {
+    try {
+        return JSON.parse(localStorage.getItem(`podium-teen-${section}-v1`) || "null");
+    } catch (error) {
+        return null;
+    }
+}
+
+function savePodiumTeenProgress(section, progress) {
+    try {
+        localStorage.setItem(`podium-teen-${section}-v1`, JSON.stringify(progress));
+    } catch (error) {
+        console.warn("Podium progress could not be saved.", error);
+    }
+}
 
 // Podium 11–19: completion is retained during navigation and replay.
 const podiumTeenEnergy = {
@@ -8332,6 +8383,23 @@ function updatePodiumTeenEnergy() {
     experience.querySelector(".podium-teen-coil").hidden = !podiumTeenEnergy.discover;
     experience.querySelector(".podium-teen-fan").hidden = !podiumTeenEnergy.apply;
     board.classList.toggle("is-teens-energized", podiumTeenEnergy.discover && podiumTeenEnergy.apply);
+    updatePodiumMainEnergy();
+}
+
+// Podium Tens: independent activity completion drives the existing GIF assets.
+const podiumTensEnergy = {
+    gold: false,
+    big: false
+};
+
+function updatePodiumTensEnergy(activity, complete) {
+    podiumTensEnergy[activity] = complete;
+    const experience = document.getElementById("podium-experience");
+    const board = document.getElementById("podium-landing");
+    experience.querySelector(".podium-tens-coil").hidden = !podiumTensEnergy.gold;
+    experience.querySelector(".podium-tens-fan").hidden = !podiumTensEnergy.big;
+    board.classList.toggle("is-tens-energized", podiumTensEnergy.gold && podiumTensEnergy.big);
+    updatePodiumMainEnergy();
 }
 
 // Podium Chip — 11th–19th guided discovery. All controls are authored in HTML.
@@ -8348,7 +8416,8 @@ function updatePodiumTeenEnergy() {
         "восемна́дцать",
         "девятна́дцать"
 ];
-    const visited = new Set();
+    const saved = readPodiumTeenProgress("discover");
+    const visited = new Set(saved?.visited || []);
     let index = 0;
     const status = panel.querySelector("[data-teen-status]");
 
@@ -8385,6 +8454,7 @@ function updatePodiumTeenEnergy() {
         });
         if (record) {
             visited.add(index);
+            saveDiscovery();
         }
         status.textContent = visited.size === 9 ? "All nine patterns explored!" : `${visited.size} of 9 patterns explored.`;
     }
@@ -8467,10 +8537,20 @@ function updatePodiumTeenEnergy() {
     const inspectionNext = inspection.querySelector('[data-inspection-next]');
     const inspectionFeedback = inspection.querySelector('[data-inspection-feedback]');
     const inspectionProgress = panel.querySelector('[data-inspection-progress]');
-    let questionIndex = 0;
-    let correctCount = 0;
+    let questionIndex = saved?.questionIndex ?? 0;
+    let correctCount = saved?.correctCount ?? 0;
+
+    function saveDiscovery() {
+        savePodiumTeenProgress("discover", {
+            visited: Array.from(visited),
+            index,
+            questionIndex,
+            correctCount
+        });
+    }
 
     function renderInspection() {
+        saveDiscovery();
         questions.forEach((question, position) => {
             question.hidden = position !== questionIndex || correctCount === questions.length;
         });
@@ -8533,11 +8613,18 @@ function updatePodiumTeenEnergy() {
             button.setAttribute('aria-expanded', 'false');
         });
         inspectionFeedback.textContent = '';
-        renderInspection();
         select(0, false);
+        renderInspection();
     });
+    podiumTeenEnergy.discover = correctCount === questions.length;
+    questions.forEach((question, position) => {
+        question.querySelectorAll('button').forEach((button) => {
+            button.disabled = position < correctCount;
+        });
+    });
+    select(saved?.index ?? 0, false);
     renderInspection();
-    select(0, false);
+    updatePodiumTeenEnergy();
 })();
 
 // Podium Chip — independent application; all controls are authored in HTML.
@@ -8568,7 +8655,7 @@ function updatePodiumTeenEnergy() {
         });
         return { order, position: 0, solved: false, choices };
     }
-    const rounds = { build: newRound(), listen: newRound() };
+    const rounds = readPodiumTeenProgress("apply") || { build: newRound(), listen: newRound() };
     function render() {
         const round = rounds[mode];
         const finished = round.position === 9;
@@ -8601,6 +8688,7 @@ function updatePodiumTeenEnergy() {
         });
         podiumTeenEnergy.apply = Object.values(rounds).every((item) => item.position + Number(item.solved) === 9);
         find('[data-apply-complete]').hidden = !podiumTeenEnergy.apply;
+        savePodiumTeenProgress("apply", rounds);
         updatePodiumTeenEnergy();
     }
     all('[data-apply-mode]').forEach(button => {
@@ -8708,4 +8796,1406 @@ function updatePodiumTeenEnergy() {
         });
     });
     render();
+})();
+
+
+// Door 1 — Ordinal Transformation Engine. Controls are authored in HTML.
+(() => {
+    const rows = [
+        [
+            10,
+            "де́сять",
+            "деся́т",
+            "ый",
+            "Remove final ь; stress moves to я."
+        ],
+        [
+            11,
+            "оди́ннадцать",
+            "оди́ннадцат",
+            "ый",
+            "Remove final ь; keep the stress."
+        ],
+        [
+            20,
+            "два́дцать",
+            "два́дцат",
+            "ый",
+            "Remove final ь, just like the teens."
+        ],
+        [
+            30,
+            "три́дцать",
+            "три́дцат",
+            "ый",
+            "Remove final ь."
+        ],
+        [
+            40,
+            "со́рок",
+            "сороков",
+            "о́й",
+            "Special form: add -ов- and stressed -ой."
+        ],
+        [
+            50,
+            "пятьдеся́т",
+            "пятидеся́т",
+            "ый",
+            "Change пять to пяти-."
+        ],
+        [
+            60,
+            "шестьдеся́т",
+            "шестидеся́т",
+            "ый",
+            "Change шесть to шести-."
+        ],
+        [
+            70,
+            "се́мьдесят",
+            "семидеся́т",
+            "ый",
+            "Change семь to семи-; stress moves."
+        ],
+        [
+            80,
+            "во́семьдесят",
+            "восьмидеся́т",
+            "ый",
+            "Change восемь to восьми-; stress moves."
+        ],
+        [
+            90,
+            "девяно́сто",
+            "девяно́ст",
+            "ый",
+            "Remove final о, not ь."
+        ],
+        [
+            100,
+            "сто",
+            "со́т",
+            "ый",
+            "Special stem: сот-."
+        ],
+        [
+            200,
+            "две́сти",
+            "двухсо́т",
+            "ый",
+            "Join двух- and -сотый."
+        ],
+        [
+            300,
+            "три́ста",
+            "трёхсо́т",
+            "ый",
+            "Join трёх- and -сотый."
+        ],
+        [
+            400,
+            "четы́реста",
+            "четырёхсо́т",
+            "ый",
+            "Join четырёх- and -сотый."
+        ],
+        [
+            500,
+            "пятьсо́т",
+            "пятисо́т",
+            "ый",
+            "Join пяти- and -сотый."
+        ],
+        [
+            600,
+            "шестьсо́т",
+            "шестисо́т",
+            "ый",
+            "Join шести- and -сотый."
+        ],
+        [
+            700,
+            "семьсо́т",
+            "семисо́т",
+            "ый",
+            "Join семи- and -сотый."
+        ],
+        [
+            800,
+            "восемьсо́т",
+            "восьмисо́т",
+            "ый",
+            "Join восьми- and -сотый."
+        ],
+        [
+            900,
+            "девятьсо́т",
+            "девятисо́т",
+            "ый",
+            "Join девяти- and -сотый."
+        ],
+        [
+            1000,
+            "ты́сяча",
+            "ты́сяч",
+            "ный",
+            "Special form: тысяч- + -ный."
+        ]
+    ];
+    const page = document.getElementById("podium-experience");
+    const panel = page.querySelector(".ordinal-engine");
+    const find = (selector) => panel.querySelector(selector);
+    const buttons = Array.from(panel.querySelectorAll("[data-engine-number]"));
+    let row = rows[0];
+    let stage = 0;
+
+    const rhythms = {
+        10: "де|ся́|тый",
+        11: "о|ди́н|на|дца|тый",
+        20: "два́|дца|тый",
+        30: "три́|дца|тый",
+        40: "со|ро|ко|во́й",
+        50: "пя|ти|де|ся́|тый",
+        60: "ше|сти|де|ся́|тый",
+        70: "се|ми|де|ся́|тый",
+        80: "вось|ми|де|ся́|тый",
+        90: "де|вя|но́|стый",
+        100: "со́|тый",
+        200: "двух|со́|тый",
+        300: "трёх|со́|тый",
+        400: "че|ты|рёх|со́|тый",
+        500: "пя|ти|со́|тый",
+        600: "ше|сти|со́|тый",
+        700: "се|ми|со́|тый",
+        800: "вось|ми|со́|тый",
+        900: "де|вя|ти|со́|тый",
+        1000: "ты́|сяч|ный"
+    };
+    let activeSpeech = null;
+
+    function stopEngineSpeech() {
+        if (activeSpeech && window.speechSynthesis) {
+            activeSpeech = null;
+            window.speechSynthesis.cancel();
+        }
+        panel.querySelectorAll(".is-speaking").forEach((cell) => {
+            cell.classList.remove("is-speaking");
+        });
+    }
+
+    function speakEngineWord(ordinal, rate) {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            find("[data-engine-note]").textContent = "Speech playback is unavailable.";
+            return;
+        }
+        stopEngineSpeech();
+        const word = ordinal ? row[2] + row[3] : row[1];
+        const cell = find(ordinal ? "[data-engine-output]" : "[data-engine-cardinal]");
+        const speech = new SpeechSynthesisUtterance(word.replace(/\u0301/g, ""));
+        speech.lang = "ru-RU";
+        speech.rate = rate;
+        const voice = speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+        if (voice) {
+            speech.voice = voice;
+        }
+        speechSynthesis.cancel();
+        activeSpeech = speech;
+        speech.onstart = () => {
+            if (activeSpeech === speech) {
+                cell.classList.add("is-speaking");
+            }
+        };
+        function finish() {
+            if (activeSpeech === speech) {
+                cell.classList.remove("is-speaking");
+                activeSpeech = null;
+            }
+        }
+        speech.onend = finish;
+        speech.onerror = finish;
+        speechSynthesis.speak(speech);
+    }
+
+    function render() {
+        stopEngineSpeech();
+        const syllables = rhythms[row[0]].split("|");
+        panel.querySelectorAll("[data-engine-beat]").forEach((beat, index) => {
+            const syllable = syllables[index] || "";
+            const stressed = syllable.includes("\u0301");
+            beat.hidden = stage !== 2 || !syllable;
+            beat.classList.toggle("is-stressed", stressed);
+            beat.querySelector("[data-beat-text]").textContent = syllable;
+            beat.querySelector("[data-beat-label]").textContent = stressed ? "TAP!" : "";
+        });
+        find("[data-engine-output]").disabled = stage !== 2;
+        buttons.forEach((button) => {
+            button.setAttribute("aria-pressed", String(Number(button.dataset.engineNumber) === row[0]));
+        });
+        find("[data-engine-input]").textContent = row[1];
+        find("[data-engine-stem]").textContent = stage >= 1 ? row[2] : "?";
+        find("[data-engine-result]").textContent = stage === 2 ? row[2] : "?";
+        find("[data-engine-ending]").textContent = stage === 2 ? row[3] : "";
+        find("[data-engine-note]").textContent = stage ? row[4] : "Select a number, then activate the processor.";
+        find("[data-engine-step]").textContent = ["Activate Stem Processor", "Attach Ordinal Ending", "Transformation Complete"][stage];
+        find("[data-engine-step]").disabled = stage === 2;
+        find("[data-engine-processor]").classList.toggle("is-powered", stage >= 1);
+        find("[data-engine-output]").classList.toggle("is-powered", stage === 2);
+    }
+
+    page.addEventListener("ordinal-engine-set", (event) => {
+        const big = event.detail === "2";
+        buttons.forEach((button) => {
+            button.hidden = (Number(button.dataset.engineNumber) >= 200) !== big;
+        });
+        find("[data-engine-intro]").textContent = big
+            ? "Build round hundreds with -сотый. Discover the special form for 1,000th."
+            : "Recall the teens: remove final ь and add -ый. Explore how the tens follow or modify this pattern.";
+        row = rows.find((item) => item[0] === (big ? 200 : 10));
+        stage = 0;
+        render();
+    });
+    buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+            row = rows.find((item) => item[0] === Number(button.dataset.engineNumber));
+            stage = 0;
+            render();
+        });
+    });
+    find("[data-engine-step]").addEventListener("click", () => {
+        stage = Math.min(2, stage + 1);
+        render();
+        if (stage === 2) {
+            speakEngineWord(true, 1);
+        }
+    });
+    find("[data-engine-reset]").addEventListener("click", () => {
+        stage = 0;
+        render();
+    });
+    find("[data-engine-cardinal]").addEventListener("click", () => {
+        speakEngineWord(false, 1);
+    });
+    find("[data-engine-output]").addEventListener("click", () => {
+        if (stage === 2) {
+            speakEngineWord(true, 1);
+        }
+    });
+    panel.querySelectorAll("[data-engine-rate]").forEach((button) => {
+        button.addEventListener("click", () => {
+            speakEngineWord(stage === 2, Number(button.dataset.engineRate));
+        });
+    });
+    // Golden Rule practice — fixed HTML controls, independent saved progress.
+    const gold = panel.querySelector("[data-gold-practice]");
+    const g = (selector) => gold.querySelector(selector);
+    const stemButtons = [...gold.querySelectorAll("[data-gold-stem]")];
+    const endingButtons = [...gold.querySelectorAll("[data-gold-ending]")];
+    const goldRows = rows.slice(0, 11);
+    const goldKey = "numbers-golden-rule-v1";
+    const plain = (word) => word.replace(/\u0301/g, "");
+    const distractors = {
+        10: ["десять", "деся"],
+        11: ["одиннадцать", "одиннадца"],
+        20: ["двадцать", "двадца"],
+        30: ["тридцать", "тридца"],
+        40: ["сорок", "сорока"],
+        50: ["пятьдесят", "пятдесят"],
+        60: ["шестьдесят", "шестдесят"],
+        70: ["семьдесят", "семдесят"],
+        80: ["восемьдесят", "восьмьдесят"],
+        90: ["девяносто", "девянос"],
+        100: ["сто", "ст"]
+    };
+    const explanations = {
+        10: "Remove the final soft sign (ь), add -ый, and move the stress from де́ to ся́.",
+        11: "Remove final ь and add -ый. The stress stays on ди́.",
+        20: "Remove final ь and add -ый. The stress stays on два́.",
+        30: "Remove final ь and add -ый. The stress stays on три́.",
+        40: "Rule breaker! Russian uses the special stem сороков- and the stressed ending -ой. Learn this form as a unit: сороково́й.",
+        50: "The 50–80 family changes its first component: пять becomes пяти-. Keep -десят- and add -ый.",
+        60: "The 50–80 family changes шесть to шести-. Keep -десят- and add -ый.",
+        70: "The 50–80 family changes семь to семи-. Add -ый; stress moves to ся́.",
+        80: "The 50–80 family changes восемь to восьми-. Add -ый; stress moves to ся́.",
+        90: "Rule breaker! Девяносто ends in -о, not ь. Drop -о and add -ый. Stress stays on но́.",
+        100: "Rule breaker! Сто uses the special ordinal stem сот-. Add -ый to form со́тый. Memorize this special stem."
+    };
+    function shuffleGold(values) {
+        const copy = [...values];
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+            const k = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[k]] = [copy[k], copy[i]];
+        }
+        return copy;
+    }
+    let done = new Set();
+    try {
+        const saved = JSON.parse(localStorage.getItem(goldKey) || "[]");
+        done = new Set(saved.filter((n) => goldRows.some((r) => r[0] === n)));
+    } catch (error) {
+        done = new Set();
+    }
+    let order = shuffleGold(goldRows);
+    let current = null;
+    let selectedStem = "";
+    let selectedEnding = "";
+    let solved = false;
+    function saveGold() {
+        try {
+            localStorage.setItem(goldKey, JSON.stringify([...done]));
+        } catch (error) {
+            console.warn("Golden Rule progress could not be saved.", error);
+        }
+    }
+    function progressGold() {
+        updatePodiumTensEnergy("gold", done.size === 11);
+        g("[data-gold-progress]").textContent = `${done.size} of 11 completed`;
+        gold.querySelectorAll("[data-gold-light]").forEach((light, i) => {
+            light.classList.toggle("is-lit", i < done.size);
+            light.textContent = i < done.size ? "✓" : i + 1;
+        });
+        g("[data-gold-mastered]").hidden = done.size !== 11;
+    }
+    function speakGold(word, rate) {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            g("[data-gold-feedback]").textContent = "Russian speech playback is unavailable.";
+            return;
+        }
+        stopEngineSpeech();
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(plain(word));
+        utterance.lang = "ru-RU";
+        utterance.rate = rate;
+        const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("ru"));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        speechSynthesis.speak(utterance);
+    }
+    function startGold() {
+        current = order.find((r) => !done.has(r[0])) || null;
+        selectedStem = "";
+        selectedEnding = "";
+        solved = false;
+        progressGold();
+        gold.classList.remove("is-solved");
+        g("[data-gold-rule]").hidden = true;
+        g("[data-gold-rhythm]").hidden = true;
+        g("[data-gold-result]").textContent = "?";
+        g("[data-gold-feedback]").textContent = current ? "Choose both pieces." : "All challenges completed. Reset to play again.";
+        g("[data-gold-check]").disabled = true;
+        g("[data-gold-next]").disabled = true;
+        g("[data-gold-output]").disabled = true;
+        g("[data-gold-cardinal]").disabled = !current;
+        g("[data-gold-help]").disabled = !current;
+        g("[data-gold-target]").textContent = current ? `Build the ${current[0]}th ordinal` : "COMPLETE";
+        g("[data-gold-input]").textContent = current ? current[1] : "✓";
+        const stems = current ? shuffleGold([plain(current[2]), ...distractors[current[0]]]) : [];
+        const endings = shuffleGold(["ый", "ой", "ий"]);
+        stemButtons.forEach((button, i) => {
+            button.textContent = stems[i] || "—";
+            button.disabled = !current;
+            button.setAttribute("aria-pressed", "false");
+        });
+        endingButtons.forEach((button, i) => {
+            button.dataset.value = endings[i];
+            button.textContent = "-" + endings[i];
+            button.disabled = !current;
+            button.setAttribute("aria-pressed", "false");
+        });
+    }
+    function selectGold(button, group, isStem) {
+        if (solved || !current) {
+            return;
+        }
+        group.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+        if (isStem) {
+            selectedStem = button.textContent;
+        } else {
+            selectedEnding = button.dataset.value;
+        }
+        g("[data-gold-result]").textContent = (selectedStem || "?") + (selectedEnding || "?");
+        g("[data-gold-check]").disabled = !(selectedStem && selectedEnding);
+        g("[data-gold-feedback]").textContent = "Verify your transformation when ready.";
+    }
+    stemButtons.forEach((b) => b.addEventListener("click", () => selectGold(b, stemButtons, true)));
+    endingButtons.forEach((b) => b.addEventListener("click", () => selectGold(b, endingButtons, false)));
+    function showGoldRule() {
+        g("[data-gold-rule]").textContent = explanations[current[0]];
+        g("[data-gold-rule]").hidden = false;
+    }
+    g("[data-gold-help]").addEventListener("click", () => {
+        if (current) {
+            showGoldRule();
+        }
+    });
+    g("[data-gold-check]").addEventListener("click", () => {
+        if (!current || solved) {
+            return;
+        }
+        showGoldRule();
+        if (selectedStem !== plain(current[2]) || selectedEnding !== plain(current[3])) {
+            g("[data-gold-feedback]").textContent = "Not quite. Read the rule and try again.";
+            return;
+        }
+        solved = true;
+        done.add(current[0]);
+        saveGold();
+        progressGold();
+        gold.classList.add("is-solved");
+        g("[data-gold-result]").textContent = current[2] + current[3];
+        g("[data-gold-feedback]").textContent = "Correct! Circuit energized.";
+        g("[data-gold-check]").disabled = true;
+        g("[data-gold-next]").disabled = done.size === 11;
+        g("[data-gold-output]").disabled = false;
+        [...stemButtons, ...endingButtons].forEach((b) => { b.disabled = true; });
+        const beats = rhythms[current[0]].split("|");
+        gold.querySelectorAll("[data-gold-beat]").forEach((beat, i) => {
+            const syllable = beats[i] || "";
+            const stressed = syllable.includes("\u0301");
+            beat.hidden = !syllable;
+            beat.classList.toggle("is-stressed", stressed);
+            beat.querySelector("[data-beat-text]").textContent = syllable;
+            beat.querySelector("[data-beat-label]").textContent = stressed ? "TAP!" : "";
+        });
+        g("[data-gold-rhythm]").hidden = false;
+        speakGold(current[2] + current[3], 1);
+    });
+    g("[data-gold-cardinal]").addEventListener("click", () => {
+        if (current) {
+            speakGold(current[1], 1);
+        }
+    });
+    g("[data-gold-output]").addEventListener("click", () => {
+        if (solved) {
+            speakGold(current[2] + current[3], 1);
+        }
+    });
+    gold.querySelectorAll("[data-gold-rate]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (solved) {
+                speakGold(current[2] + current[3], Number(button.dataset.goldRate));
+            }
+        });
+    });
+    g("[data-gold-next]").addEventListener("click", startGold);
+    g("[data-gold-reset]").addEventListener("click", () => {
+        done.clear();
+        saveGold();
+        order = shuffleGold(goldRows);
+        startGold();
+    });
+    page.addEventListener("ordinal-engine-set", (event) => {
+        gold.hidden = event.detail !== "1";
+    });
+    {
+        const big = panel.querySelector("[data-big-practice]");
+        const g = (selector) => big.querySelector(selector);
+        const stemButtons = [...big.querySelectorAll("[data-big-stem]")];
+        const middleButtons = [...big.querySelectorAll("[data-big-middle]")];
+        const endingButtons = [...big.querySelectorAll("[data-big-ending]")];
+        const bigRows = rows.slice(11);
+        const bigKey = "numbers-big-milestone-v1";
+        const plain = (word) => word.replace(/\u0301/g, "");
+        const pieces = {
+            "200": [
+                    "двух",
+                    "сот",
+                    "две",
+                    "два"
+            ],
+            "300": [
+                    "трёх",
+                    "сот",
+                    "три",
+                    "тре"
+            ],
+            "400": [
+                    "четырёх",
+                    "сот",
+                    "четыре",
+                    "четыр"
+            ],
+            "500": [
+                    "пяти",
+                    "сот",
+                    "пять",
+                    "пят"
+            ],
+            "600": [
+                    "шести",
+                    "сот",
+                    "шесть",
+                    "шест"
+            ],
+            "700": [
+                    "семи",
+                    "сот",
+                    "семь",
+                    "сем"
+            ],
+            "800": [
+                    "восьми",
+                    "сот",
+                    "восемь",
+                    "восьм"
+            ],
+            "900": [
+                    "девяти",
+                    "сот",
+                    "девять",
+                    "девят"
+            ],
+            "1000": [
+                    "тысяч",
+                    "н",
+                    "тысяча",
+                    "тыся"
+            ]
+    };
+        const explanations = {
+            "200": "Use двух- (related to the genitive of the counting number), then -сот- and the masculine adjective ending -ый. Primary stress falls on со́.",
+            "300": "Use трёх- (related to the genitive of the counting number), then -сот- and the masculine adjective ending -ый. Primary stress falls on со́.",
+            "400": "Use четырёх- (related to the genitive of the counting number), then -сот- and the masculine adjective ending -ый. Primary stress falls on со́.",
+            "500": "Use пяти- (related to the genitive of the counting number), then -сот- and the masculine adjective ending -ый. Primary stress falls on со́.",
+            "600": "Use шести- (related to the genitive of the counting number), then -сот- and the masculine adjective ending -ый. Primary stress falls on со́.",
+            "700": "Use семи- (related to the genitive of the counting number), then -сот- and the masculine adjective ending -ый. Primary stress falls on со́.",
+            "800": "Use восьми- (related to the genitive of the counting number), then -сот- and the masculine adjective ending -ый. Primary stress falls on со́.",
+            "900": "Use девяти- (related to the genitive of the counting number), then -сот- and the masculine adjective ending -ый. Primary stress falls on со́.",
+            "1000": "Rule breaker! Тысяча is a noun. Drop final -а, add the adjective-forming suffix -н-, then -ый. Stress stays on ты́."
+    };
+        function shuffleBig(values) {
+            const copy = [...values];
+            for (let i = copy.length - 1; i > 0; i -= 1) {
+                const k = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[k]] = [copy[k], copy[i]];
+            }
+            return copy;
+        }
+        let done = new Set();
+        try {
+            const saved = JSON.parse(localStorage.getItem(bigKey) || "[]");
+            done = new Set(saved.filter((n) => bigRows.some((r) => r[0] === n)));
+        } catch (error) {
+            done = new Set();
+        }
+        let order = shuffleBig(bigRows);
+        let current = null;
+        let selectedStem = "";
+        let selectedMiddle = "";
+        let selectedEnding = "";
+        let solved = false;
+        function saveBig() {
+            try {
+                localStorage.setItem(bigKey, JSON.stringify([...done]));
+            } catch (error) {
+                console.warn("Bigen Rule progress could not be saved.", error);
+            }
+        }
+        function progressBig() {
+            updatePodiumTensEnergy("big", done.size === 9);
+            g("[data-big-progress]").textContent = `${done.size} of 9 completed`;
+            big.querySelectorAll("[data-big-light]").forEach((light, i) => {
+                light.classList.toggle("is-lit", i < done.size);
+                light.textContent = i < done.size ? "✓" : i + 1;
+            });
+            g("[data-big-mastered]").hidden = done.size !== 9;
+        }
+        function speakBig(word, rate) {
+            if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+                g("[data-big-feedback]").textContent = "Russian speech playback is unavailable.";
+                return;
+            }
+            stopEngineSpeech();
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(plain(word));
+            utterance.lang = "ru-RU";
+            utterance.rate = rate;
+            const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("ru"));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            speechSynthesis.speak(utterance);
+        }
+        function startBig() {
+            current = order.find((r) => !done.has(r[0])) || null;
+            selectedStem = "";
+            selectedMiddle = "";
+            selectedEnding = "";
+            solved = false;
+            progressBig();
+            big.classList.remove("is-solved");
+            g("[data-big-rule]").hidden = true;
+            g("[data-big-rhythm]").hidden = true;
+            g("[data-big-result]").textContent = "?";
+            g("[data-big-feedback]").textContent = current ? "Choose all three pieces." : "All challenges completed. Reset to play again.";
+            g("[data-big-check]").disabled = true;
+            g("[data-big-next]").disabled = true;
+            g("[data-big-output]").disabled = true;
+            g("[data-big-cardinal]").disabled = !current;
+            g("[data-big-help]").disabled = !current;
+            g("[data-big-target]").textContent = current ? `Build the ${current[0]}th ordinal` : "COMPLETE";
+            g("[data-big-input]").textContent = current ? current[1] : "✓";
+            const stems = current ? shuffleBig([pieces[current[0]][0], ...pieces[current[0]].slice(2)]) : [];
+            const endings = shuffleBig(["ый", "ой", "ий"]);
+            stemButtons.forEach((button, i) => {
+                button.textContent = stems[i] || "—";
+                button.disabled = !current;
+                button.setAttribute("aria-pressed", "false");
+            });
+            const middles = shuffleBig(["сот", "н", "ста"]);
+            middleButtons.forEach((button, i) => {
+                button.dataset.value = middles[i];
+                button.textContent = "-" + middles[i] + "-";
+                button.disabled = !current;
+                button.setAttribute("aria-pressed", "false");
+            });
+            endingButtons.forEach((button, i) => {
+                button.dataset.value = endings[i];
+                button.textContent = "-" + endings[i];
+                button.disabled = !current;
+                button.setAttribute("aria-pressed", "false");
+            });
+        }
+        function selectBig(button, group, isStem) {
+            if (solved || !current) {
+                return;
+            }
+            group.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+            if (group === middleButtons) {
+                selectedMiddle = button.dataset.value;
+            } else if (isStem) {
+                selectedStem = button.textContent;
+            } else {
+                selectedEnding = button.dataset.value;
+            }
+            g("[data-big-result]").textContent = (selectedStem || "?") + (selectedMiddle || "?") + (selectedEnding || "?");
+            g("[data-big-check]").disabled = !(selectedStem && selectedMiddle && selectedEnding);
+            g("[data-big-feedback]").textContent = "Verify your transformation when ready.";
+        }
+        stemButtons.forEach((b) => b.addEventListener("click", () => selectBig(b, stemButtons, true)));
+        middleButtons.forEach((b) => b.addEventListener("click", () => selectBig(b, middleButtons, false)));
+        endingButtons.forEach((b) => b.addEventListener("click", () => selectBig(b, endingButtons, false)));
+        function showBigRule() {
+            g("[data-big-rule]").textContent = explanations[current[0]];
+            g("[data-big-rule]").hidden = false;
+        }
+        g("[data-big-help]").addEventListener("click", () => {
+            if (current) {
+                showBigRule();
+            }
+        });
+        g("[data-big-check]").addEventListener("click", () => {
+            if (!current || solved) {
+                return;
+            }
+            showBigRule();
+            if (selectedStem !== pieces[current[0]][0] || selectedMiddle !== pieces[current[0]][1] || selectedEnding !== "ый") {
+                g("[data-big-feedback]").textContent = "Not quite. Read the rule and try again.";
+                return;
+            }
+            solved = true;
+            done.add(current[0]);
+            saveBig();
+            progressBig();
+            big.classList.add("is-solved");
+            g("[data-big-result]").textContent = current[2] + current[3];
+            g("[data-big-feedback]").textContent = "Correct! Circuit energized.";
+            g("[data-big-check]").disabled = true;
+            g("[data-big-next]").disabled = done.size === 9;
+            g("[data-big-output]").disabled = false;
+            [...stemButtons, ...middleButtons, ...endingButtons].forEach((b) => { b.disabled = true; });
+            const beats = rhythms[current[0]].split("|");
+            big.querySelectorAll("[data-big-beat]").forEach((beat, i) => {
+                const syllable = beats[i] || "";
+                const stressed = syllable.includes("\u0301");
+                beat.hidden = !syllable;
+                beat.classList.toggle("is-stressed", stressed);
+                beat.querySelector("[data-beat-text]").textContent = syllable;
+                beat.querySelector("[data-beat-label]").textContent = stressed ? "TAP!" : "";
+            });
+            g("[data-big-rhythm]").hidden = false;
+            speakBig(current[2] + current[3], 1);
+        });
+        g("[data-big-cardinal]").addEventListener("click", () => {
+            if (current) {
+                speakBig(current[1], 1);
+            }
+        });
+        g("[data-big-output]").addEventListener("click", () => {
+            if (solved) {
+                speakBig(current[2] + current[3], 1);
+            }
+        });
+        big.querySelectorAll("[data-big-rate]").forEach((button) => {
+            button.addEventListener("click", () => {
+                if (solved) {
+                    speakBig(current[2] + current[3], Number(button.dataset.bigRate));
+                }
+            });
+        });
+        g("[data-big-next]").addEventListener("click", startBig);
+        g("[data-big-reset]").addEventListener("click", () => {
+            done.clear();
+            saveBig();
+            order = shuffleBig(bigRows);
+            startBig();
+        });
+        page.addEventListener("ordinal-engine-set", (event) => {
+            big.hidden = event.detail !== "2";
+        });
+        startBig();
+    }
+    startGold();
+    render();
+})();
+
+// Chronos Chamber — HTML-authored choices and independent saved progress.
+(() => {
+    const chamber = document.getElementById("podium-chronos");
+    const panels = Array.from(chamber.querySelectorAll("[data-chronos-experience]"));
+    const key = "numbers-chronos-progress-v1";
+    let progress = {};
+    try {
+        progress = JSON.parse(localStorage.getItem(key) || "{}");
+    } catch (error) {
+        progress = {};
+    }
+
+    function speak(text, rate) {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            return;
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ru-RU";
+        utterance.rate = rate;
+        const voice = speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utterance);
+    }
+
+    function updateEnergy() {
+        const completed = panels.filter((panel) => progress[panel.dataset.chronosExperience] === 6).length;
+        const device = chamber.querySelector(".chronos-device-layer");
+        device.style.opacity = String((70 + completed * 10) / 100);
+        device.classList.toggle("is-active", completed === 3);
+        const board = document.getElementById("podium-landing");
+        board.classList.toggle("is-circuit-energized", completed === 3);
+        updatePodiumMainEnergy();
+        const image = device.querySelector("img");
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const source = completed === 3 && !reducedMotion
+            ? image.dataset.activatedSrc
+            : image.dataset.stationarySrc;
+        if (image.getAttribute("src") !== source) {
+            image.setAttribute("src", source);
+        }
+        try {
+            localStorage.setItem(key, JSON.stringify(progress));
+        } catch (error) {
+            console.warn("Chronos progress could not be saved.", error);
+        }
+    }
+
+    panels.forEach((panel) => {
+        const name = panel.dataset.chronosExperience;
+        const questions = Array.from(panel.querySelectorAll(".chronos-question"));
+        let count = Number(progress[name]) || 0;
+        count = Math.max(0, Math.min(6, Math.floor(count)));
+        progress[name] = count;
+        let index = count;
+
+        function render() {
+            questions.forEach((question, i) => {
+                question.hidden = i !== index;
+            });
+            panel.querySelectorAll(".chronos-progress span").forEach((cell, i) => {
+                cell.classList.toggle("is-lit", i < count);
+            });
+            panel.querySelector(".chronos-count").textContent = `${count} / 6`;
+            panel.querySelector(".chronos-complete").hidden = index !== 6;
+            progress[name] = count;
+            updateEnergy();
+        }
+
+        function clear(question) {
+            question.querySelectorAll("[data-chronos-choice]").forEach((button) => {
+                button.disabled = false;
+                button.setAttribute("aria-pressed", "false");
+            });
+            question.querySelector(".chronos-output").textContent = "________";
+            question.querySelector(".chronos-feedback").textContent = "";
+            question.querySelector("[data-chronos-check]").hidden = false;
+            question.querySelector("[data-chronos-check]").disabled = true;
+            question.querySelector("[data-chronos-next]").hidden = true;
+            question.querySelectorAll("[data-chronos-audio]").forEach((button) => {
+                button.disabled = true;
+            });
+        }
+
+        questions.forEach((question, i) => {
+            const columns = Array.from(question.querySelectorAll("[data-chronos-column]"));
+            const answer = question.dataset.answer.split("|");
+            const phrase = answer.filter((word) => word !== "None").join(" ");
+            const check = question.querySelector("[data-chronos-check]");
+            const next = question.querySelector("[data-chronos-next]");
+            const feedback = question.querySelector(".chronos-feedback");
+            const selected = () => columns.map((column) => column.querySelector('[aria-pressed="true"]')?.dataset.chronosChoice || "");
+            columns.forEach((column) => {
+                column.querySelectorAll("[data-chronos-choice]").forEach((button) => {
+                    button.addEventListener("click", () => {
+                        column.querySelectorAll("button").forEach((choice) => {
+                            choice.setAttribute("aria-pressed", String(choice === button));
+                        });
+                        const words = selected();
+                        question.querySelector(".chronos-output").textContent = words.map((word) => word === "None" ? "" : word || "________").filter(Boolean).join(" ");
+                        check.disabled = words.some((word) => !word);
+                        feedback.textContent = "";
+                    });
+                });
+            });
+            check.addEventListener("click", () => {
+                if (!selected().every((word, k) => word === answer[k])) {
+                    feedback.textContent = "Try again. Only the final word becomes ordinal.";
+                    return;
+                }
+                count = Math.max(count, i + 1);
+                feedback.textContent = "Correct! Energy cell activated.";
+                check.hidden = true;
+                next.hidden = false;
+                next.textContent = i === 5 ? "Complete Experience" : "Next Transformation";
+                question.querySelectorAll("[data-chronos-choice]").forEach((button) => {
+                    button.disabled = true;
+                });
+                question.querySelectorAll("[data-chronos-audio]").forEach((button) => {
+                    button.disabled = false;
+                });
+                speak(phrase, 1);
+                render();
+            });
+            next.addEventListener("click", () => {
+                index = i + 1;
+                render();
+            });
+            question.querySelectorAll("[data-chronos-audio]").forEach((button) => {
+                button.addEventListener("click", () => speak(phrase, Number(button.dataset.chronosAudio)));
+            });
+        });
+        panel.querySelectorAll("[data-chronos-say]").forEach((button) => {
+            button.addEventListener("click", () => speak(button.dataset.chronosSay, 1));
+        });
+        panel.querySelector("[data-chronos-reset]").addEventListener("click", () => {
+            count = 0;
+            index = 0;
+            questions.forEach(clear);
+            render();
+        });
+        render();
+    });
+})();
+
+// ENERGY CORE — HTML-authored navigation and preview panels.
+(() => {
+    const landing = document.getElementById("energy-core-landing");
+    const door = document.getElementById("numbers-door-one-landing");
+    const opener = door?.querySelector(".energy-core-open");
+    if (!landing || !door || !opener) {
+        return;
+    }
+    opener.addEventListener("click", () => {
+        door.hidden = true;
+        landing.hidden = false;
+        landing.scrollIntoView({ block: "start" });
+    });
+    landing.querySelectorAll("[data-energy-back]").forEach((button) => {
+        button.addEventListener("click", () => {
+            landing.hidden = true;
+            door.hidden = false;
+            door.scrollIntoView({ block: "start" });
+            opener.focus({ preventScroll: true });
+        });
+    });
+    landing.querySelectorAll("[data-energy-panel]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const panel = document.getElementById(`energy-${button.dataset.energyPanel}`);
+            if (panel && !panel.open) {
+                panel.showModal();
+            }
+        });
+    });
+})();
+
+
+// PORT 01 — Noun Selection Terminal. All controls are authored in HTML.
+(() => {
+    const panel = document.getElementById("energy-port-1");
+    if (!panel) {
+        return;
+    }
+    const find = (id) => document.getElementById(id);
+    const categories = [...panel.querySelectorAll("[data-p01-category]")];
+    const nouns = [...panel.querySelectorAll("[data-p01-nouns]")];
+    const modes = [...panel.querySelectorAll("[data-p01-mode]")];
+    const number = find("p01-number");
+    let category = 0;
+    let mode = "cardinal";
+    let spoken = {};
+    const small = ["", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять", "одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать", "семнадцать", "восемнадцать", "девятнадцать"];
+    const ordinal = ["", "первый", "второй", "третий", "четвёртый", "пятый", "шестой", "седьмой", "восьмой", "девятый", "десятый", "одиннадцатый", "двенадцатый", "тринадцатый", "четырнадцатый", "пятнадцатый", "шестнадцатый", "семнадцатый", "восемнадцатый", "девятнадцатый"];
+    const tens = ["", "", "двадцать", "тридцать", "сорок", "пятьдесят", "шестьдесят", "семьдесят", "восемьдесят", "девяносто"];
+    const ordinalTens = ["", "", "двадцатый", "тридцатый", "сороковой", "пятидесятый", "шестидесятый", "семидесятый", "восьмидесятый", "девяностый"];
+    const hundreds = ["", "сто", "двести", "триста", "четыреста", "пятьсот", "шестьсот", "семьсот", "восемьсот", "девятьсот"];
+    const ordinalHundreds = ["", "сотый", "двухсотый", "трёхсотый", "четырёхсотый", "пятисотый", "шестисотый", "семисотый", "восьмисотый", "девятисотый"];
+    function spell(n, isOrdinal) {
+        if (n < 20) {
+            return (isOrdinal ? ordinal : small)[n];
+        }
+        if (n < 100) {
+            const t = Math.floor(n / 10);
+            const r = n % 10;
+            return r ? `${tens[t]} ${spell(r, isOrdinal)}` : (isOrdinal ? ordinalTens : tens)[t];
+        }
+        const h = Math.floor(n / 100);
+        const r = n % 100;
+        return r ? `${hundreds[h]} ${spell(r, isOrdinal)}` : (isOrdinal ? ordinalHundreds : hundreds)[h];
+    }
+    function render() {
+        const option = nouns[category].selectedOptions[0];
+        const base = option.value;
+        const n = Number(number.value);
+        const isOrdinal = mode === "ordinal";
+        const teen = n % 100 >= 11 && n % 100 <= 14;
+        const one = !teen && n % 10 === 1;
+        const few = !teen && n % 10 >= 2 && n % 10 <= 4;
+        const noun = isOrdinal || one ? base : few ? option.dataset.genSingular : option.dataset.genPlural;
+        const numeral = spell(n, isOrdinal);
+        let split = 0;
+        while (split < base.length && split < noun.length && base[split] === noun[split]) {
+            split++;
+        }
+        find("p01-original").textContent = base;
+        find("p01-english").textContent = option.dataset.english;
+        find("p01-number-stem").textContent = isOrdinal ? numeral.slice(0, -2) : numeral;
+        find("p01-number-ending").textContent = isOrdinal ? numeral.slice(-2) : "";
+        find("p01-noun-stem").textContent = noun.slice(0, split);
+        find("p01-noun-ending").textContent = noun.slice(split);
+        find("p01-case").textContent = isOrdinal ? "Masculine · Nominative Singular" : one ? "Nominative Singular" : few ? "Genitive Singular" : "Genitive Plural";
+        find("p01-rule").textContent = isOrdinal ? "The final ordinal word agrees with the masculine singular noun." : one ? "Numbers ending in 1 (except 11) use the nominative singular." : few ? "Numbers ending in 2–4 (except 12–14) use the genitive singular." : "Numbers ending in 0 or 5–9, and 11–14, use the genitive plural.";
+        find("p01-number-label").textContent = isOrdinal ? "NOW SELECT THE POSITION" : "NOW SELECT HOW MANY YOU WANT";
+        spoken = { original: base, number: numeral, noun: noun, phrase: `${numeral} ${noun}` };
+    }
+    categories.forEach((button, index) => {
+        button.addEventListener("click", () => {
+            category = index;
+            categories.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
+            nouns.forEach((select, i) => { select.hidden = i !== index; });
+            render();
+        });
+    });
+    nouns.forEach((select) => select.addEventListener("change", render));
+    number.addEventListener("change", render);
+    modes.forEach((button) => {
+        button.addEventListener("click", () => {
+            mode = button.dataset.p01Mode;
+            modes.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+            render();
+        });
+    });
+    panel.querySelectorAll("[data-p01-speak]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(spoken[button.dataset.p01Speak]);
+            utterance.lang = "ru-RU";
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            window.speechSynthesis.speak(utterance);
+        });
+    });
+    render();
+})();
+
+
+// PORT 02 — Noun Selection Terminal. All controls are authored in HTML.
+(() => {
+    const panel = document.getElementById("energy-port-2");
+    if (!panel) {
+        return;
+    }
+    const find = (id) => document.getElementById(id);
+    const categories = [...panel.querySelectorAll("[data-p02-category]")];
+    const nouns = [...panel.querySelectorAll("[data-p02-nouns]")];
+    const modes = [...panel.querySelectorAll("[data-p02-mode]")];
+    const number = find("p02-number");
+    let category = 0;
+    let mode = "cardinal";
+    let spoken = {};
+    const small = ["", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять", "одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать", "семнадцать", "восемнадцать", "девятнадцать"];
+    const ordinal = ["", "первый", "второй", "третий", "четвёртый", "пятый", "шестой", "седьмой", "восьмой", "девятый", "десятый", "одиннадцатый", "двенадцатый", "тринадцатый", "четырнадцатый", "пятнадцатый", "шестнадцатый", "семнадцатый", "восемнадцатый", "девятнадцатый"];
+    const tens = ["", "", "двадцать", "тридцать", "сорок", "пятьдесят", "шестьдесят", "семьдесят", "восемьдесят", "девяносто"];
+    const ordinalTens = ["", "", "двадцатый", "тридцатый", "сороковой", "пятидесятый", "шестидесятый", "семидесятый", "восьмидесятый", "девяностый"];
+    const hundreds = ["", "сто", "двести", "триста", "четыреста", "пятьсот", "шестьсот", "семьсот", "восемьсот", "девятьсот"];
+    const ordinalHundreds = ["", "сотый", "двухсотый", "трёхсотый", "четырёхсотый", "пятисотый", "шестисотый", "семисотый", "восьмисотый", "девятисотый"];
+    function spell(n, isOrdinal) {
+        if (n < 20) {
+            return (isOrdinal ? ordinal : small)[n];
+        }
+        if (n < 100) {
+            const t = Math.floor(n / 10);
+            const r = n % 10;
+            return r ? `${tens[t]} ${spell(r, isOrdinal)}` : (isOrdinal ? ordinalTens : tens)[t];
+        }
+        const h = Math.floor(n / 100);
+        const r = n % 100;
+        return r ? `${hundreds[h]} ${spell(r, isOrdinal)}` : (isOrdinal ? ordinalHundreds : hundreds)[h];
+    }
+    function render() {
+        const option = nouns[category].selectedOptions[0];
+        const base = option.value;
+        const n = Number(number.value);
+        const isOrdinal = mode === "ordinal";
+        const teen = n % 100 >= 11 && n % 100 <= 14;
+        const one = !teen && n % 10 === 1;
+        const few = !teen && n % 10 >= 2 && n % 10 <= 4;
+        const noun = isOrdinal || one ? base : few ? option.dataset.genSingular : option.dataset.genPlural;
+        let numeral = spell(n, isOrdinal);
+        if (isOrdinal) {
+            numeral = numeral.endsWith("третий")
+                ? numeral.slice(0, -2) + "ья"
+                : numeral.slice(0, -2) + "ая";
+        } else if (one) {
+            numeral = numeral.replace(/один$/, "одна");
+        } else if (n % 10 === 2 && !teen) {
+            numeral = numeral.replace(/два$/, "две");
+        }
+        const numberEnding = isOrdinal ? 2 : one ? 1 : n % 10 === 2 && !teen ? 1 : 0;
+        let split = 0;
+        while (split < base.length && split < noun.length && base[split] === noun[split]) {
+            split++;
+        }
+        find("p02-original").textContent = base;
+        find("p02-english").textContent = option.dataset.english;
+        find("p02-number-stem").textContent = numberEnding ? numeral.slice(0, -numberEnding) : numeral;
+        find("p02-number-ending").textContent = numberEnding ? numeral.slice(-numberEnding) : "";
+        find("p02-noun-stem").textContent = noun.slice(0, split);
+        find("p02-noun-ending").textContent = noun.slice(split);
+        find("p02-case").textContent = isOrdinal ? "Feminine · Nominative Singular" : one ? "Nominative Singular" : few ? "Genitive Singular" : "Genitive Plural";
+        find("p02-rule").textContent = isOrdinal ? "The final ordinal word agrees with the feminine singular noun." : one ? "Numbers ending in 1 (except 11) use одна and the nominative singular." : few ? "Numbers ending in 2–4 (except 12–14) use the genitive singular. Use две for feminine nouns when the number ends in 2 (except 12)." : "Numbers ending in 0 or 5–9, and 11–14, use the genitive plural.";
+        find("p02-number-label").textContent = isOrdinal ? "NOW SELECT THE POSITION" : "NOW SELECT HOW MANY YOU WANT";
+        spoken = { original: base, number: numeral, noun: noun, phrase: `${numeral} ${noun}` };
+    }
+    categories.forEach((button, index) => {
+        button.addEventListener("click", () => {
+            category = index;
+            categories.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
+            nouns.forEach((select, i) => { select.hidden = i !== index; });
+            render();
+        });
+    });
+    nouns.forEach((select) => select.addEventListener("change", render));
+    number.addEventListener("change", render);
+    modes.forEach((button) => {
+        button.addEventListener("click", () => {
+            mode = button.dataset.p02Mode;
+            modes.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+            render();
+        });
+    });
+    panel.querySelectorAll("[data-p02-speak]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(spoken[button.dataset.p02Speak]);
+            utterance.lang = "ru-RU";
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            window.speechSynthesis.speak(utterance);
+        });
+    });
+    render();
+})();
+
+
+// PORT 03 — Noun Selection Terminal. All controls are authored in HTML.
+(() => {
+    const panel = document.getElementById("energy-port-3");
+    if (!panel) {
+        return;
+    }
+    const find = (id) => document.getElementById(id);
+    const categories = [...panel.querySelectorAll("[data-p03-category]")];
+    const nouns = [...panel.querySelectorAll("[data-p03-nouns]")];
+    const modes = [...panel.querySelectorAll("[data-p03-mode]")];
+    const number = find("p03-number");
+    let category = 0;
+    let mode = "cardinal";
+    let spoken = {};
+    const small = ["", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять", "одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать", "семнадцать", "восемнадцать", "девятнадцать"];
+    const ordinal = ["", "первый", "второй", "третий", "четвёртый", "пятый", "шестой", "седьмой", "восьмой", "девятый", "десятый", "одиннадцатый", "двенадцатый", "тринадцатый", "четырнадцатый", "пятнадцатый", "шестнадцатый", "семнадцатый", "восемнадцатый", "девятнадцатый"];
+    const tens = ["", "", "двадцать", "тридцать", "сорок", "пятьдесят", "шестьдесят", "семьдесят", "восемьдесят", "девяносто"];
+    const ordinalTens = ["", "", "двадцатый", "тридцатый", "сороковой", "пятидесятый", "шестидесятый", "семидесятый", "восьмидесятый", "девяностый"];
+    const hundreds = ["", "сто", "двести", "триста", "четыреста", "пятьсот", "шестьсот", "семьсот", "восемьсот", "девятьсот"];
+    const ordinalHundreds = ["", "сотый", "двухсотый", "трёхсотый", "четырёхсотый", "пятисотый", "шестисотый", "семисотый", "восьмисотый", "девятисотый"];
+    function spell(n, isOrdinal) {
+        if (n < 20) {
+            return (isOrdinal ? ordinal : small)[n];
+        }
+        if (n < 100) {
+            const t = Math.floor(n / 10);
+            const r = n % 10;
+            return r ? `${tens[t]} ${spell(r, isOrdinal)}` : (isOrdinal ? ordinalTens : tens)[t];
+        }
+        const h = Math.floor(n / 100);
+        const r = n % 100;
+        return r ? `${hundreds[h]} ${spell(r, isOrdinal)}` : (isOrdinal ? ordinalHundreds : hundreds)[h];
+    }
+    function render() {
+        const option = nouns[category].selectedOptions[0];
+        const base = option.value;
+        const n = Number(number.value);
+        const isOrdinal = mode === "ordinal";
+        const teen = n % 100 >= 11 && n % 100 <= 14;
+        const one = !teen && n % 10 === 1;
+        const few = !teen && n % 10 >= 2 && n % 10 <= 4;
+        const noun = isOrdinal || one ? base : few ? option.dataset.genSingular : option.dataset.genPlural;
+        let numeral = spell(n, isOrdinal);
+        if (isOrdinal) {
+            numeral = numeral.endsWith("третий")
+                ? numeral.slice(0, -2) + "ье"
+                : numeral.slice(0, -2) + "ое";
+        } else if (one) {
+            numeral = numeral.replace(/один$/, "одно");
+        }
+        const numberEnding = isOrdinal ? 2 : one ? 1 : 0;
+        let split = 0;
+        while (split < base.length && split < noun.length && base[split] === noun[split]) {
+            split++;
+        }
+        find("p03-original").textContent = base;
+        find("p03-english").textContent = option.dataset.english;
+        find("p03-number-stem").textContent = numberEnding ? numeral.slice(0, -numberEnding) : numeral;
+        find("p03-number-ending").textContent = numberEnding ? numeral.slice(-numberEnding) : "";
+        find("p03-noun-stem").textContent = noun.slice(0, split);
+        find("p03-noun-ending").textContent = noun.slice(split);
+        find("p03-case").textContent = isOrdinal ? "Neuter · Nominative Singular" : one ? "Nominative Singular" : few ? "Genitive Singular" : "Genitive Plural";
+        find("p03-rule").textContent = isOrdinal ? "The final ordinal word agrees with the neuter singular noun." : one ? "Numbers ending in 1 (except 11) use одно and the nominative singular." : few ? "Numbers ending in 2–4 (except 12–14) use the genitive singular." : "Numbers ending in 0 or 5–9, and 11–14, use the genitive plural.";
+        find("p03-number-label").textContent = isOrdinal ? "NOW SELECT THE POSITION" : "NOW SELECT HOW MANY YOU WANT";
+        spoken = { original: base, number: numeral, noun: noun, phrase: `${numeral} ${noun}` };
+    }
+    categories.forEach((button, index) => {
+        button.addEventListener("click", () => {
+            category = index;
+            categories.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
+            nouns.forEach((select, i) => { select.hidden = i !== index; });
+            render();
+        });
+    });
+    nouns.forEach((select) => select.addEventListener("change", render));
+    number.addEventListener("change", render);
+    modes.forEach((button) => {
+        button.addEventListener("click", () => {
+            mode = button.dataset.p03Mode;
+            modes.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+            render();
+        });
+    });
+    panel.querySelectorAll("[data-p03-speak]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(spoken[button.dataset.p03Speak]);
+            utterance.lang = "ru-RU";
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            window.speechSynthesis.speak(utterance);
+        });
+    });
+    render();
+})();
+
+// PORT 04 — Comparison terminal. All controls are authored in HTML.
+(() => {
+    const panel = document.getElementById("energy-port-4");
+    const find = (id) => document.getElementById(id);
+    const categories = [...panel.querySelectorAll("[data-p04-category]")];
+    const modes = [...panel.querySelectorAll("[data-p04-mode]")];
+    const rows = [...panel.querySelectorAll("[data-p04-gender]")];
+    let category = 0;
+    let mode = "cardinal";
+    const small = ["", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять", "одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать", "семнадцать", "восемнадцать", "девятнадцать"];
+    const ordinal = ["", "первый", "второй", "третий", "четвёртый", "пятый", "шестой", "седьмой", "восьмой", "девятый", "десятый", "одиннадцатый", "двенадцатый", "тринадцатый", "четырнадцатый", "пятнадцатый", "шестнадцатый", "семнадцатый", "восемнадцатый", "девятнадцатый"];
+    const tens = ["", "", "двадцать", "тридцать", "сорок", "пятьдесят", "шестьдесят", "семьдесят", "восемьдесят", "девяносто"];
+    const ordinalTens = ["", "", "двадцатый", "тридцатый", "сороковой", "пятидесятый", "шестидесятый", "семидесятый", "восьмидесятый", "девяностый"];
+    const hundreds = ["", "сто", "двести", "триста", "четыреста", "пятьсот", "шестьсот", "семьсот", "восемьсот", "девятьсот"];
+    const ordinalHundreds = ["", "сотый", "двухсотый", "трёхсотый", "четырёхсотый", "пятисотый", "шестисотый", "семисотый", "восьмисотый", "девятисотый"];
+    function spell(n, isOrdinal) {
+        if (n < 20) {
+            return (isOrdinal ? ordinal : small)[n];
+        }
+        if (n < 100) {
+            const t = Math.floor(n / 10);
+            const r = n % 10;
+            return r ? `${tens[t]} ${spell(r, isOrdinal)}` : (isOrdinal ? ordinalTens : tens)[t];
+        }
+        const h = Math.floor(n / 100);
+        const r = n % 100;
+        return r ? `${hundreds[h]} ${spell(r, isOrdinal)}` : (isOrdinal ? ordinalHundreds : hundreds)[h];
+    }
+
+    function speak(word) {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = "ru-RU";
+        const voice = window.speechSynthesis.getVoices().find((item) => item.lang.startsWith("ru"));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        window.speechSynthesis.speak(utterance);
+    }
+    function highlight(row, key, word, base) {
+        let split = 0;
+        while (split < word.length && split < base.length && word[split] === base[split]) {
+            split++;
+        }
+        row.querySelector(`[data-p04-${key}]`).textContent = word.slice(0, split);
+        row.querySelector(`[data-p04-${key}-end]`).textContent = word.slice(split);
+    }
+    function englishNumber(n) {
+        const units = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+        const decades = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+        if (n < 20) {
+            return units[n];
+        }
+        if (n < 100) {
+            return decades[Math.floor(n / 10)] + (n % 10 ? "-" + units[n % 10] : "");
+        }
+        return units[Math.floor(n / 100)] + " hundred" + (n % 100 ? " " + englishNumber(n % 100) : "");
+    }
+
+    function englishNoun(option, n) {
+        const word = option.dataset.english.toLowerCase();
+        if (n === 1) {
+            return word === "room or premises" ? "room" : word;
+        }
+        const exceptions = {
+            "child": "children",
+            "person": "people",
+            "mouse": "mice",
+            "taxi": "taxis",
+            "room or premises": "rooms",
+            "branch": "branches",
+            "bus": "buses"
+        };
+        if (exceptions[word]) {
+            return exceptions[word];
+        }
+        if (/[^aeiou]y$/.test(word)) {
+            return word.slice(0, -1) + "ies";
+        }
+        return word + (/(s|x|z|ch|sh)$/.test(word) ? "es" : "s");
+    }
+
+    function render() {
+        const n = Number(find("p04-number").value);
+        const teen = n % 100 >= 11 && n % 100 <= 14;
+        const one = !teen && n % 10 === 1;
+        const few = !teen && n % 10 >= 2 && n % 10 <= 4;
+        rows.forEach((row, i) => {
+            const option = row.querySelector(`[data-p04-nouns="${category}"]`).selectedOptions[0];
+            const base = option.value;
+            const numeral = spell(n, mode === "ordinal");
+            let first = numeral;
+            let second = base;
+            let phrase = "";
+            const owner = row.querySelector("[data-p04-owner]");
+            const ownerWord = row.querySelector("[data-p04-owner-word]");
+            const exists = row.querySelector("[data-p04-exists]");
+            const translation = row.querySelector("[data-p04-translation]");
+            const isOrdinal = mode === "ordinal";
+            owner.hidden = isOrdinal;
+            ownerWord.hidden = isOrdinal;
+            exists.hidden = isOrdinal;
+            translation.hidden = isOrdinal;
+            ownerWord.textContent = owner.value;
+            if (mode === "ordinal") {
+                const third = numeral.endsWith("третий");
+                const stem = numeral.slice(0, -2);
+                const singular = i === 0 ? numeral : stem + (third ? (i === 1 ? "ья" : "ье") : (i === 1 ? "ая" : "ое"));
+                const plural = stem + (third ? "ьи" : /[гкхжчшщ]$/.test(stem) ? "ие" : "ые");
+                first = `${singular} ${base}`;
+                second = `${plural} ${option.dataset.plural}`;
+                highlight(row, "first", first, first);
+                highlight(row, "second", second, stem);
+                phrase = second;
+                row.querySelector("[data-p04-case]").textContent = "Nominative singular → nominative plural";
+            } else {
+                if (one) {
+                    first = numeral.replace(/один$/, ["один", "одна", "одно"][i]);
+                } else if (i === 1 && !teen && n % 10 === 2) {
+                    first = numeral.replace(/два$/, "две");
+                }
+                second = one ? base : few ? option.dataset.genSingular : option.dataset.genPlural;
+                highlight(row, "first", first, numeral);
+                highlight(row, "second", second, base);
+                phrase = `${owner.value} есть ${first} ${second}`;
+                translation.textContent = `${owner.selectedOptions[0].dataset.english} ${englishNumber(n)} ${englishNoun(option, n)}.`;
+                row.querySelector("[data-p04-case]").textContent = one ? "Nominative singular" : few ? "Genitive singular" : "Genitive plural";
+            }
+            row.querySelector("[data-p04-arrow]").hidden = mode !== "ordinal";
+            row.querySelector('[data-p04-speak="first"]').dataset.word = first;
+            row.querySelector('[data-p04-speak="second"]').dataset.word = second;
+            row.querySelector('[data-p04-speak="phrase"]').dataset.word = phrase;
+        });
+        find("p04-number-label").textContent = mode === "ordinal" ? "SELECT A POSITION" : "SELECT A QUANTITY";
+        find("p04-rule").textContent = mode === "ordinal" ? "All three genders share the plural ordinal endings -ые and -ие. Plural ordinals describe groups or items sharing a position." : one ? "Ending in 1 (except 11): nominative singular. One agrees in gender." : few ? "Ending in 2–4 (except 12–14): genitive singular. Two has a feminine form." : "Ending in 0 or 5–9, or 11–14: genitive plural in all genders.";
+    }
+    categories.forEach((button, index) => {
+        button.addEventListener("click", () => {
+            category = index;
+            categories.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
+            panel.querySelectorAll("[data-p04-nouns]").forEach((select) => {
+                select.hidden = Number(select.dataset.p04Nouns) !== index;
+            });
+            render();
+        });
+    });
+    modes.forEach((button) => {
+        button.addEventListener("click", () => {
+            mode = button.dataset.p04Mode;
+            modes.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+            render();
+        });
+    });
+    panel.querySelectorAll("[data-p04-nouns], [data-p04-owner], #p04-number").forEach((select) => select.addEventListener("change", render));
+    panel.querySelectorAll("[data-p04-speak]").forEach((button) => button.addEventListener("click", () => speak(button.dataset.word)));
+    function special() {
+        const option = find("p04-special-noun").selectedOptions[0];
+        const n = Number(find("p04-special-number").value);
+        const word = ["", "одни", "двое", "трое", "четверо"][n] || spell(n, false);
+        find("p04-special-phrase").textContent = `${word} ${n === 1 ? option.value : option.dataset.gen}`;
+        find("p04-special-rule").textContent = n === 1 ? "Одни + nominative plural" : n <= 4 ? "Collective numeral + genitive plural" : "Cardinal numeral + genitive plural";
+    }
+    find("p04-special-noun").addEventListener("change", special);
+    find("p04-special-number").addEventListener("change", special);
+    find("p04-special-phrase").addEventListener("click", () => speak(find("p04-special-phrase").textContent));
+    render();
+    special();
 })();
