@@ -9710,6 +9710,11 @@ function updatePodiumTensEnergy(activity, complete) {
         landing.hidden = false;
         landing.scrollIntoView({ block: "start" });
     });
+    landing.querySelectorAll("[data-energy-return]").forEach((button) => {
+        button.addEventListener("click", () => {
+            landing.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    });
     landing.querySelectorAll("[data-energy-back]").forEach((button) => {
         button.addEventListener("click", () => {
             landing.hidden = true;
@@ -10198,4 +10203,317 @@ function updatePodiumTensEnergy(activity, complete) {
     find("p04-special-phrase").addEventListener("click", () => speak(find("p04-special-phrase").textContent));
     render();
     special();
+})();
+
+
+
+// Energy Core — station shell navigation; all buttons are authored in HTML.
+(() => {
+    document.querySelectorAll(".energy-room").forEach((room) => {
+        const areas = [...room.querySelectorAll("[data-room-area]")];
+        const environments = [...room.querySelectorAll("[data-room-environment]")];
+        const subnav = room.querySelector(".energy-room-subtabs");
+        const groups = [...room.querySelectorAll("[data-room-group]")];
+        const heading = room.querySelector("[data-room-heading]");
+        const message = room.querySelector(".energy-room-placeholder p");
+        const market = room.querySelector("#market-simulation");
+        const placeholder = room.querySelector(".energy-room-placeholder");
+        areas.forEach((button) => {
+            button.addEventListener("click", () => {
+                if (market) {
+                    market.hidden = true;
+                    placeholder.hidden = false;
+                }
+                areas.forEach((item) => {
+                    item.setAttribute("aria-pressed", String(item === button));
+                });
+                environments.forEach((item) => {
+                    item.setAttribute("aria-pressed", "false");
+                });
+                if (groups.length) {
+                    groups.forEach((group) => {
+                        group.hidden = group.dataset.roomGroup !== button.dataset.roomArea;
+                    });
+                } else if (subnav) {
+                    subnav.hidden = button.dataset.roomArea !== "1";
+                }
+                heading.textContent = button.textContent.trim();
+                message.textContent = (groups.some((group) => !group.hidden) || (subnav && !subnav.hidden))
+                    ? "Select a virtual environment."
+                    : "Learning experiences coming soon.";
+            });
+        });
+        environments.forEach((button) => {
+            button.addEventListener("click", () => {
+                environments.forEach((item) => {
+                    item.setAttribute("aria-pressed", String(item === button));
+                });
+                if (market) {
+                    market.hidden = button.dataset.roomEnvironment !== "The Marketplace";
+                    placeholder.hidden = !market.hidden;
+                }
+                heading.textContent = button.dataset.roomEnvironment;
+                message.textContent = "Learning experiences coming soon.";
+            });
+        });
+    });
+})();
+
+// Station 1 — Marketplace simulation. All interactive controls are authored in HTML.
+(() => {
+    const root = document.getElementById("market-simulation");
+    if (!root) return;
+    const find = (selector) => root.querySelector(selector);
+    const all = (selector) => [...root.querySelectorAll(selector)];
+    const at = (name, i) => find(`[data-market-${name}="${i}"]`);
+    const prices = [35, 65, 45, 90];
+    let finished = false;
+    const names = ["яблоки", "хлеб", "воду", "сыр"];
+    const prompts = ["Сколько яблок вам нужно?", "Сколько буханок хлеба вам нужно?", "Сколько бутылок воды вам нужно?", "Сколько граммов сыра вам нужно?"];
+    const translations = ["How many apples do you need?", "How many loaves of bread do you need?", "How many bottles of water do you need?", "How many grams of cheese do you need?"];
+    const questions = ["Сколько яблок вы купили?", "Сколько рублей вы потратили?", "Сколько денег у вас осталось?", "Что вы купили первым?"];
+    let bag = [0, 0, 0, 0];
+    let transactions = [];
+    let done = [false, false, false, false];
+    let selected = 0;
+    let quantity = 1;
+    let question = 0;
+    const spent = () => bag.reduce((sum, count, i) => sum + count * prices[i], 0);
+    const ready = () => finished;
+    function speak(text, rate = 0.9) {
+        if (!window.speechSynthesis) return;
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ru-RU";
+        utterance.rate = rate;
+        const voice = speechSynthesis.getVoices().find((item) => item.lang.startsWith("ru"));
+        if (voice) utterance.voice = voice;
+        speechSynthesis.speak(utterance);
+    }
+    function words(n) {
+        const ones = ["", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять"];
+        const teens = ["десять", "одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать", "семнадцать", "восемнадцать", "девятнадцать"];
+        const tens = ["", "", "двадцать", "тридцать", "сорок", "пятьдесят", "шестьдесят", "семьдесят", "восемьдесят", "девяносто"];
+        const hundreds = ["", "сто", "двести", "триста", "четыреста", "пятьсот", "шестьсот", "семьсот", "восемьсот", "девятьсот"];
+        if (n < 0) return `минус ${words(-n)}`;
+        if (!n) return "ноль";
+        if (n >= 1000) {
+            const thousands = Math.floor(n / 1000);
+            const last = thousands % 10;
+            const teen = thousands % 100 >= 11 && thousands % 100 <= 14;
+            const prefix = words(thousands).replace(/один$/, "одна").replace(/два$/, "две");
+            const noun = !teen && last === 1 ? "тысяча" : !teen && last >= 2 && last <= 4 ? "тысячи" : "тысяч";
+            return `${prefix} ${noun}${n % 1000 ? " " + words(n % 1000) : ""}`;
+        }
+        const rest = n % 100;
+        return [n >= 1000 ? "одна тысяча" : "", hundreds[Math.floor(n % 1000 / 100)], rest >= 10 && rest < 20 ? teens[rest - 10] : [tens[Math.floor(rest / 10)], ones[rest % 10]].filter(Boolean).join(" ")].filter(Boolean).join(" ");
+    }
+    let answerKey = "";
+    function answerPhrase(n, i) {
+        const last = Math.abs(n) % 10;
+        const teen = Math.abs(n) % 100 >= 11 && Math.abs(n) % 100 <= 14;
+        const form = !teen && last === 1 ? 0 : !teen && last >= 2 && last <= 4 ? 1 : 2;
+        let numeral = words(n);
+        if (i === 0 && !teen && last === 1) {
+            numeral = numeral.replace(/один$/, "одно");
+        }
+        return `${numeral} ${(i === 0 ? ["яблоко", "яблока", "яблок"] : ["рубль", "рубля", "рублей"])[form]}`;
+    }
+    function populateAnswers() {
+        if (!ready()) return;
+        const key = JSON.stringify([bag, transactions]);
+        if (key === answerKey) return;
+        answerKey = key;
+        for (let i = 0; i < 4; i++) {
+            const select = at("answer", i);
+            const target = expected(i);
+            const values = i === 3 ? [...names] : [target];
+            while (values.length < 4) {
+                const offset = i === 0 ? 1 + Math.floor(Math.random() * 9) : 5 + Math.floor(Math.random() * 150);
+                const candidate = target + (Math.random() < 0.5 ? -offset : offset);
+                if ((i === 2 || candidate >= 0) && !values.includes(candidate)) {
+                    values.push(candidate);
+                }
+            }
+            for (let k = values.length - 1; k > 0; k--) {
+                const r = Math.floor(Math.random() * (k + 1));
+                [values[k], values[r]] = [values[r], values[k]];
+            }
+            const options = [...select.options].filter((option) => option.value !== "");
+            options.forEach((option, k) => {
+                option.value = String(values[k]);
+                option.textContent = i === 3 ? values[k] : answerPhrase(values[k], i);
+            });
+            select.value = "";
+        }
+    }
+    function render() {
+        populateAnswers();
+        find("[data-market-wallet]").textContent = `${1500 - spent()} ₽`;
+        find("[data-market-prompt]").textContent = prompts[selected];
+        find("[data-market-translation]").textContent = translations[selected];
+        find("[data-market-quantity]").textContent = selected === 3 ? `${quantity * 100} г` : quantity;
+        find("[data-market-price]").textContent = `${quantity * prices[selected]} ₽`;
+        find("[data-market-buy]").disabled = quantity <= 0;
+        all("[data-market-product]").forEach((button, i) => button.setAttribute("aria-pressed", String(i === selected)));
+        bag.forEach((count, i) => {
+            const scale = i === 3 ? 100 : 1;
+            at("basket", i).textContent = `${count * scale}${i === 3 ? " г" : ""}`;
+            at("remove", i).disabled = count === 0;
+        });
+        const balance = 1500 - spent();
+        const warning = find("[data-market-budget]");
+        warning.hidden = balance > 50;
+        warning.classList.toggle("is-over", balance < 0);
+        warning.textContent = balance < 0
+            ? `Вы превысили бюджет! — You are ${-balance} ₽ over budget. Adjust your purchases.`
+            : "Осторожно! — Stop! You are about to go over budget!";
+        const finishButton = find("[data-market-finish]");
+        finishButton.disabled = !bag.some(Boolean) || finished;
+        finishButton.classList.toggle("is-finished", finished);
+        finishButton.textContent = finished ? "✓ Shopping Finished" : "Finish Shopping";
+        find("[data-market-mission]").textContent = ready()
+            ? "Your vendor is ready! Select a question to begin the conversation."
+            : "When you are satisfied with your purchases, click Finish Shopping to begin the Vendor Conversation.";
+        find("[data-market-question]").disabled = !ready();
+        all("[data-market-answer], [data-market-verify]").forEach((element) => element.disabled = !ready());
+        find("[data-market-conversation-status]").textContent = ready() ? `${done.filter(Boolean).length} of 4 questions complete` : "Click Finish Shopping to proceed.";
+        find("[data-market-prev]").disabled = !ready() || question === 0;
+        find("[data-market-next]").disabled = !ready() || question === 3;
+        find("[data-market-counter]").textContent = `${question + 1} of 4`;
+        all("[data-market-panel]").forEach((panel, i) => panel.hidden = i !== question);
+        all("[data-market-question] option").forEach((option, i) => option.textContent = `${done[i] ? "✓ " : ""}Question 0${i + 1} — ${questions[i]}`);
+    }
+    all("[data-market-product]").forEach((button, i) => button.addEventListener("click", () => {
+        selected = i;
+        quantity = 1;
+        render();
+        speak(prompts[i]);
+    }));
+    find("[data-market-minus]").addEventListener("click", () => { quantity = Math.max(1, quantity - 1); render(); });
+    find("[data-market-plus]").addEventListener("click", () => { quantity += 1; render(); });
+    find("[data-market-hear]").addEventListener("click", () => speak(prompts[selected]));
+    find("[data-market-slow]").addEventListener("click", () => speak(prompts[selected], 0.65));
+    find("[data-market-buy]").addEventListener("click", () => {
+        if (find("[data-market-buy]").disabled) return;
+        adjustBasket(selected, quantity);
+        find("[data-market-feedback]").textContent = `Purchase complete: ${quantity * prices[selected]} ₽`;
+        quantity = 1;
+        render();
+    });
+    function invalidateConversation() {
+        finished = false;
+        answerKey = "";
+        done = [false, false, false, false];
+        all("[data-market-answer]").forEach((element) => element.value = "");
+        all("[data-market-result]").forEach((element) => element.textContent = "");
+        all("[data-market-help]").forEach((element) => element.hidden = true);
+        find("[data-market-order]").value = "";
+        find("[data-market-order-feedback]").textContent = "";
+    }
+    function adjustBasket(i, delta) {
+        if (bag[i] + delta < 0) return;
+        bag[i] += delta;
+        if (delta > 0) {
+            transactions.push({ item: i, quantity: delta });
+        } else {
+            let remaining = -delta;
+            for (let k = transactions.length - 1; k >= 0 && remaining > 0; k--) {
+                const entry = transactions[k];
+                if (entry.item !== i) continue;
+                const removed = Math.min(entry.quantity, remaining);
+                entry.quantity -= removed;
+                remaining -= removed;
+                if (!entry.quantity) transactions.splice(k, 1);
+            }
+        }
+        invalidateConversation();
+        render();
+    }
+    all("[data-market-add]").forEach((button, i) => button.addEventListener("click", () => adjustBasket(i, 1)));
+    all("[data-market-remove]").forEach((button, i) => button.addEventListener("click", () => adjustBasket(i, -1)));
+    find("[data-market-finish]").addEventListener("click", () => {
+        if (!bag.some(Boolean)) return;
+        finished = true;
+        changeQuestion(0);
+        find("[data-market-conversation-status]").closest(".market-card").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
+    function changeQuestion(i) {
+        question = i;
+        find("[data-market-question]").value = String(i);
+        render();
+    }
+    find("[data-market-question]").addEventListener("change", (event) => changeQuestion(Number(event.target.value)));
+    find("[data-market-prev]").addEventListener("click", () => changeQuestion(question - 1));
+    find("[data-market-next]").addEventListener("click", () => changeQuestion(question + 1));
+    all("[data-market-question-hear]").forEach((button, i) => button.addEventListener("click", () => speak(questions[i])));
+    function expected(i) {
+        return [bag[0], spent(), 1500 - spent(), names[transactions[0]?.item]][i];
+    }
+    function formula(i) {
+        const a = Number(at("a", i).value);
+        const b = Number(at("b", i).value);
+        const op = at("op", i).value;
+        const value = op === "+" ? a + b : op === "−" ? a - b : a * b;
+        at("equation", i).textContent = `${a} ${op} ${b} = ${value}`;
+        const valid = i === 2 ? a === 1500 && b === spent() && op === "−" : i === 0 ? a === bag[0] && b === 0 && op === "+" : a === bag[0] * prices[0] + bag[1] * prices[1] && b === bag[2] * prices[2] + bag[3] * prices[3] && op === "+";
+        at("hint", i).textContent = valid ? `${words(value)}${i === 0 ? " яблок" : " рублей"}` : "Select the correct numbers and mathematical operation.";
+    }
+    function help(i) {
+        at("help", i).hidden = false;
+        const facts = [[`${bag[0]} яблок`, "0 дополнительных яблок"], [`${bag[0]} × 35 + ${bag[1]} × 65 = ${bag[0]*35+bag[1]*65} ₽`, `${bag[2]} × 45 + ${bag[3]} × 90 = ${bag[2]*45+bag[3]*90} ₽`], ["1500 ₽", `${spent()} ₽`], [transactions.map((t, index) => `${index + 1}. ${names[t.item]}`).join("\n"), "Выберите первый товар"]];
+        at("fact-a", i).textContent = facts[i][0];
+        at("fact-b", i).textContent = facts[i][1];
+        if (i < 3) formula(i);
+    }
+    all("[data-market-verify]").forEach((button, i) => button.addEventListener("click", () => {
+        const answer = at("answer", i).value.trim().toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ");
+        const target = expected(i);
+        const correct = i === 3 ? answer === target : answer !== "" && answer === String(target);
+        done[i] = correct;
+        at("result", i).textContent = correct ? "✓ Правильно!" : "Не совсем. — Try the assistance below.";
+        if (!answer) {
+            at("result", i).textContent = "Select a response first.";
+            return;
+        }
+        if (correct) {
+            at("help", i).hidden = true;
+            speak(i === 3 ? `Сначала я купил ${target}` : answerPhrase(target, i));
+        } else help(i);
+        render();
+    }));
+    for (let i = 0; i < 3; i++) {
+        ["a", "b", "op"].forEach((name) => at(name, i).addEventListener("input", () => formula(i)));
+    }
+    find("[data-market-order]").addEventListener("change", (event) => {
+        find("[data-market-order-feedback]").textContent = event.target.value !== "" && Number(event.target.value) === transactions[0]?.item ? "Правильно! " + names[transactions[0].item] : "Review the purchase sequence.";
+    });
+    const popup = find("[data-market-popup]");
+    all("[data-market-meaning]").forEach((button) => button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        popup.textContent = button.dataset.marketMeaning;
+        popup.hidden = false;
+        const parent = popup.parentElement.getBoundingClientRect();
+        const rect = button.getBoundingClientRect();
+        popup.style.left = `${Math.max(0, Math.min(rect.left - parent.left, parent.width - popup.offsetWidth - 8))}px`;
+        popup.style.top = `${rect.bottom - parent.top + 5}px`;
+    }));
+    document.addEventListener("click", () => { popup.hidden = true; });
+    find("[data-market-reset]").addEventListener("click", () => {
+        invalidateConversation();
+        bag = [0, 0, 0, 0];
+        transactions = [];
+        done = [false, false, false, false];
+        selected = 0;
+        quantity = 1;
+        all("[data-market-answer]").forEach((input) => input.value = "");
+        all("[data-market-result]").forEach((element) => element.textContent = "");
+        all("[data-market-help]").forEach((element) => element.hidden = true);
+        find("[data-market-feedback]").textContent = "";
+        changeQuestion(0);
+    });
+    render();
 })();

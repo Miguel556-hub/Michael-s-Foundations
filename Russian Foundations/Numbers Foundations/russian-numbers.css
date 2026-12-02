@@ -13226,3 +13226,442 @@ h1 {
 #energy-port-4 .p04-translation[hidden] {
     display: none;
 }
+
+
+/* Energy Core — Main page navigation */
+.energy-main-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.energy-main-nav--top {
+    float: right;
+    margin: 0 0 12px 16px;
+}
+.energy-main-nav--bottom {
+    justify-content: flex-start;
+}
+@media (max-width: 760px) {
+    .energy-main-nav--top {
+        float: none;
+        margin: 0 0 16px;
+    }
+}
+
+/* Energy Core — four immersive station shells */
+.energy-dialog.energy-room {
+    box-sizing: border-box;
+    width: 96vw;
+    height: 94vh;
+    max-width: 96vw;
+    max-height: 94vh;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid #187665;
+    border-radius: 24px;
+}
+.energy-room-shell {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    height: 100%;
+    padding: 28px 24px 16px;
+    overflow: hidden;
+}
+.energy-room-background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.7;
+    z-index: -3;
+    pointer-events: none;
+}
+.energy-room-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: -2;
+    pointer-events: none;
+}
+.energy-room-equipment {
+    position: absolute;
+    top: 10px;
+    right: 38px;
+    width: clamp(120px, 20vw, 260px);
+    height: auto;
+    max-height: 38%;
+    object-fit: contain;
+    opacity: 0.4;
+    z-index: -1;
+    pointer-events: none;
+}
+.energy-room-header {
+    padding: 4px 42px 0 8px;
+}
+.energy-room-header h3 {
+    margin: 0;
+    color: #20d9b0;
+    font-size: clamp(1rem, 1.6vw, 1.4rem);
+    font-weight: 500;
+}
+.energy-room-header p {
+    margin: 4px 0 0;
+    color: #f0f5f4;
+}
+.energy-room-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 2;
+}
+.energy-room-close .energy-close {
+    float: none;
+    width: 38px;
+    height: 38px;
+    border: 1px solid #187665;
+    border-radius: 6px;
+    background: rgba(8, 29, 30, 0.7);
+    color: white;
+    cursor: pointer;
+}
+.energy-room-tabs,
+.energy-room-subtabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0 4%;
+}
+.energy-room-subtabs[hidden] {
+    display: none;
+}
+.energy-room-tabs button,
+.energy-room-subtabs button {
+    min-height: 64px;
+    padding: 10px;
+    border: 1px solid #187665;
+    border-radius: 12px;
+    background: rgba(12, 36, 37, 0.7);
+    color: #25e4c0;
+    font: inherit;
+    cursor: pointer;
+}
+.energy-room-subtabs button {
+    min-height: 42px;
+}
+.energy-room-tabs button[aria-pressed="true"],
+.energy-room-subtabs button[aria-pressed="true"] {
+    background: rgba(15, 78, 65, 0.85);
+    border-color: #42e4b9;
+    color: white;
+}
+.energy-room-content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 20px;
+    border: 1px solid #187665;
+    border-radius: 16px;
+    background: rgba(12, 32, 33, 0.7);
+    color: white;
+}
+.energy-room-placeholder {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.energy-room-placeholder h4,
+.energy-room-placeholder p {
+    margin: 4px 0;
+}
+@media (max-width: 650px) {
+    .energy-room-shell {
+        padding: 18px 12px 12px;
+        gap: 10px;
+    }
+    .energy-room-tabs,
+    .energy-room-subtabs {
+        margin: 0;
+        gap: 6px;
+    }
+    .energy-room-tabs button,
+    .energy-room-subtabs button {
+        font-size: 0.8rem;
+        padding: 6px;
+    }
+}
+
+/* Marketplace — Station 1 only */
+.energy-room-placeholder[hidden], #market-simulation [hidden], #market-simulation[hidden] {
+    display: none !important;
+}
+#market-simulation {
+    max-width: 1200px;
+    margin: auto;
+    color: #eff8f3;
+}
+.market-card {
+    position: relative;
+    background: rgba(10, 33, 25, 0.96);
+    border: 1px solid #355b4d;
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 12px;
+}
+.market-card h3 {
+    color: #a6e9cf;
+    margin: 8px 0;
+}
+.market-card [lang="ru"], .market-card h3[data-market-prompt], .market-word {
+    font-family: "Times New Roman", serif;
+    font-size: 1.4rem;
+}
+.market-line, .market-question, .market-response {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 10px 0;
+}
+.market-line {
+    justify-content: space-between;
+}
+.market-products, .market-facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+.market-card button, .market-card select, .market-card input {
+    color: #eff8f3;
+    background: #15382c;
+    border: 1px solid #42685a;
+    border-radius: 9px;
+    padding: 10px;
+}
+.market-card button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+.market-card button[aria-pressed="true"] {
+    border-color: #65dfb0;
+    background: #205242;
+}
+.market-products button {
+    display: grid;
+    gap: 4px;
+    text-align: center;
+}
+.market-product-art {
+    font-size: clamp(2rem, 6vw, 5rem);
+    background: #24463a;
+    border-radius: 8px;
+}
+.market-card strong, .market-equation strong {
+    color: #efd184;
+}
+.market-inner, .market-help {
+    border-top: 1px solid #42685a;
+    padding-top: 12px;
+    margin-top: 16px;
+}
+.market-total {
+    margin-left: auto;
+    text-align: right;
+}
+.market-total strong, .market-line header strong {
+    display: block;
+}
+.market-wide, .market-card > select {
+    width: 100%;
+}
+.market-response input {
+    flex: 1;
+    min-width: 0;
+}
+.market-question {
+    flex-wrap: wrap;
+}
+.market-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.market-facts > div, .market-equation {
+    background: #15382c;
+    padding: 18px;
+    text-align: center;
+    border-radius: 10px;
+}
+.market-facts strong {
+    display: block;
+    font-size: 1.7rem;
+    margin: 12px 0;
+    white-space: pre-line;
+}
+.market-formula {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+}
+.market-formula input, .market-formula select {
+    display: block;
+    width: 100%;
+}
+.market-equation strong {
+    font-size: 2rem;
+}
+.market-card .market-word {
+    display: inline;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px dotted currentColor;
+    border-radius: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+}
+.market-meaning {
+    position: absolute;
+    z-index: 5;
+    background: #183c30;
+    border: 1px solid #83d9b9;
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: 0 4px 12px #0008;
+}
+@media (max-width: 650px) {
+    .market-products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .market-card {
+        padding: 12px;
+    }
+    .market-response {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* Station 1 — nested navigation and compact response selectors */
+#energy-station-1 .energy-room-shell {
+    gap: 12px;
+}
+#energy-station-1 .energy-room-header p {
+    display: none;
+}
+#energy-station-1 .energy-room-tabs {
+    margin-right: 15%;
+}
+#energy-station-1 .energy-room-tabs button {
+    min-height: 48px;
+    border-radius: 5px;
+}
+#energy-station-1 .energy-room-subtabs {
+    display: flex;
+    gap: 6px;
+    margin: 10px 5% -13px;
+    position: relative;
+    z-index: 1;
+}
+#energy-station-1 .energy-room-subtabs[hidden] {
+    display: none;
+}
+#energy-station-1 .energy-room-subtabs button {
+    min-height: 32px;
+    min-width: 16%;
+    padding: 5px 18px;
+    border-radius: 0;
+    border: 1px solid #39786c;
+    background: linear-gradient(165deg, #37675d, #123d35 35%, #10342e 75%, #24564b);
+    clip-path: polygon(0 0, 95% 0, 100% 20%, 100% 100%, 0 100%);
+}
+#energy-station-1 .energy-room-subtabs button[aria-pressed="true"] {
+    background: linear-gradient(165deg, #a3d5c6, #397b6c 28%, #21594d 80%, #357d6b);
+    color: white;
+}
+#energy-station-1 .energy-room-content {
+    padding: 28px 20px 16px;
+    scrollbar-width: thin;
+    scrollbar-color: #327a65 #102b24;
+}
+#energy-station-1 #market-simulation {
+    width: 94%;
+    max-width: 1500px;
+}
+#market-simulation .market-response select {
+    flex: 1;
+    min-width: 0;
+    font-family: "Times New Roman", serif;
+    font-size: 1.4rem;
+}
+.market-response-instruction {
+    color: #efd184;
+}
+
+/* Marketplace basket adjustments and budget warnings */
+.market-basket-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.market-basket-controls span {
+    min-width: 65px;
+    text-align: center;
+}
+[data-market-budget] {
+    color: #ffe36b;
+    font-weight: 700;
+    border: 1px solid currentColor;
+    padding: 10px;
+    border-radius: 6px;
+}
+[data-market-budget].is-over {
+    color: #ff7777;
+}
+
+
+/* Marketplace — shopping-to-conversation guidance */
+#market-simulation [data-market-mission] {
+    color: #efd184;
+    font-weight: 700;
+    margin: 12px 0 8px;
+}
+
+#market-simulation [data-market-finish].is-finished {
+    background: #176344;
+    border-color: #70d5a0;
+    color: #ffffff;
+    opacity: 1;
+    cursor: default;
+}
+
+
+/* Station 1 — Mathematical Operations tab descriptions */
+#energy-station-1 .energy-room-subtabs[data-room-group="1"] button {
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+}
+
+#energy-station-1 .energy-room-tab-title {
+    line-height: 1.2;
+}
+
+#energy-station-1 .energy-room-tab-subtitle {
+    font-size: 0.78rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: #d1e8df;
+}
