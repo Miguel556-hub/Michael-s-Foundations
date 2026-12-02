@@ -14426,3 +14426,681 @@ h1 {
     color: #ffffff;
     font-size: 1.05rem;
 }
+
+/* Crew Café — independent conversation experience */
+#crew-cafe {
+    width: 94%;
+    max-width: 1500px;
+    margin: 0 auto;
+    color: #fff4df;
+    font-size: 1.15rem;
+}
+#crew-cafe [hidden] {
+    display: none !important;
+}
+#crew-cafe .cafe-banner {
+    display: block;
+    width: 100%;
+    border-radius: 24px;
+}
+#crew-cafe .cafe-welcome,
+#crew-cafe .cafe-step,
+#crew-cafe #cafe-bank,
+#crew-cafe [data-cafe-step="7"] {
+    background: rgba(39, 27, 20, .92);
+    border: 1px solid #a17b4e;
+    border-radius: 20px;
+    padding: 24px;
+    margin: 18px 0;
+}
+#crew-cafe h3 {
+    color: #f4d49c;
+    font-size: 2rem;
+    margin: 0;
+}
+#crew-cafe .cafe-tools,
+#crew-cafe .cafe-step-nav,
+#crew-cafe .cafe-audio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+#crew-cafe .cafe-tools {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: #30251c;
+    padding: 12px;
+    border-radius: 12px;
+}
+#crew-cafe button {
+    background: #513d29;
+    border: 1px solid #b98e56;
+    color: #fff4df;
+}
+#crew-cafe button:hover,
+#crew-cafe button:focus-visible {
+    background: #795738;
+}
+#crew-cafe button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+#crew-cafe .cafe-speech {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin: 12px 0;
+}
+#crew-cafe .cafe-speech img {
+    width: 145px;
+    height: 145px;
+    object-fit: contain;
+    object-position: bottom;
+    flex-shrink: 0;
+}
+#crew-cafe .cafe-bubble {
+    flex: 1;
+    background: #49372a;
+    padding: 18px;
+    border-radius: 16px;
+    min-width: 0;
+}
+#crew-cafe .cafe-bubble strong {
+    color: #e7b775;
+}
+#crew-cafe .cafe-russian {
+    font-family: "Times New Roman", serif;
+    font-size: 1.65rem;
+    line-height: 1.5;
+}
+#crew-cafe .cafe-word {
+    display: inline;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    color: #ffd38a;
+    text-align: left;
+}
+#crew-cafe .cafe-word:hover {
+    background: transparent;
+    text-decoration: underline;
+}
+#crew-cafe .cafe-english {
+    color: #e4d5c1;
+    margin: 4px 0 10px;
+}
+#crew-cafe.cafe-no-english .cafe-english {
+    display: none;
+}
+#crew-cafe .cafe-options {
+    margin: 18px 0 18px 8%;
+}
+#crew-cafe .cafe-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid #806445;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 8px 0;
+    background: #30251d;
+}
+#crew-cafe .cafe-option.is-selected {
+    border: 2px solid #eac477;
+    background: #51452c;
+}
+#crew-cafe .cafe-choice[aria-pressed="true"] {
+    background: #41634a;
+}
+#crew-cafe .cafe-audio button {
+    font-size: .85rem;
+    padding: 4px 10px;
+}
+#crew-cafe .cafe-step-nav {
+    justify-content: space-between;
+}
+#crew-cafe .cafe-gloss {
+    position: sticky;
+    top: 65px;
+    z-index: 4;
+    background: #fff0cc;
+    color: #30251c;
+    padding: 12px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #0008;
+}
+#crew-cafe #cafe-bank ul {
+    columns: 2;
+    padding-left: 24px;
+}
+#crew-cafe #cafe-bank span {
+    color: #ffd38a;
+    font-family: "Times New Roman", serif;
+    font-size: 1.35rem;
+}
+@media (max-width: 750px) {
+    #crew-cafe .cafe-speech img {
+        width: 85px;
+        height: 100px;
+    }
+    #crew-cafe .cafe-options {
+        margin-left: 0;
+    }
+    #crew-cafe #cafe-bank ul {
+        columns: 1;
+    }
+}
+
+/* Crew Café — compact two-column response choices */
+#crew-cafe .cafe-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-left: 0;
+}
+
+#crew-cafe .cafe-options > h4 {
+    grid-column: 1 / -1;
+    margin: 0 0 4px;
+}
+
+#crew-cafe .cafe-option {
+    margin: 0;
+    min-width: 0;
+    gap: 12px;
+}
+
+#crew-cafe .cafe-option > div {
+    min-width: 0;
+    flex: 1;
+}
+
+#crew-cafe .cafe-choice {
+    flex-shrink: 0;
+}
+
+@media (max-width: 750px) {
+    #crew-cafe .cafe-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Crew Café — independent conversation experience */
+#ship-library {
+    width: 94%;
+    max-width: 1500px;
+    margin: 0 auto;
+    color: #fff4df;
+    font-size: 1.15rem;
+}
+#ship-library [hidden] {
+    display: none !important;
+}
+#ship-library .cafe-banner {
+    display: block;
+    width: 100%;
+    border-radius: 24px;
+}
+#ship-library .cafe-welcome,
+#ship-library .cafe-step,
+#ship-library #lib-bank,
+#ship-library [data-lib-step="7"] {
+    background: rgba(39, 27, 20, .92);
+    border: 1px solid #a17b4e;
+    border-radius: 20px;
+    padding: 24px;
+    margin: 18px 0;
+}
+#ship-library h3 {
+    color: #f4d49c;
+    font-size: 2rem;
+    margin: 0;
+}
+#ship-library .cafe-tools,
+#ship-library .cafe-step-nav,
+#ship-library .cafe-audio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+#ship-library .cafe-tools {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: #30251c;
+    padding: 12px;
+    border-radius: 12px;
+}
+#ship-library button {
+    background: #513d29;
+    border: 1px solid #b98e56;
+    color: #fff4df;
+}
+#ship-library button:hover,
+#ship-library button:focus-visible {
+    background: #795738;
+}
+#ship-library button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+#ship-library .cafe-speech {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin: 12px 0;
+}
+#ship-library .cafe-speech img {
+    width: 145px;
+    height: 145px;
+    object-fit: contain;
+    object-position: bottom;
+    flex-shrink: 0;
+}
+#ship-library .cafe-bubble {
+    flex: 1;
+    background: #49372a;
+    padding: 18px;
+    border-radius: 16px;
+    min-width: 0;
+}
+#ship-library .cafe-bubble strong {
+    color: #e7b775;
+}
+#ship-library .cafe-russian {
+    font-family: "Times New Roman", serif;
+    font-size: 1.65rem;
+    line-height: 1.5;
+}
+#ship-library .cafe-word {
+    display: inline;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    color: #ffd38a;
+    text-align: left;
+}
+#ship-library .cafe-word:hover {
+    background: transparent;
+    text-decoration: underline;
+}
+#ship-library .cafe-english {
+    color: #e4d5c1;
+    margin: 4px 0 10px;
+}
+#ship-library.cafe-no-english .cafe-english {
+    display: none;
+}
+#ship-library .cafe-options {
+    margin: 18px 0 18px 8%;
+}
+#ship-library .cafe-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid #806445;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 8px 0;
+    background: #30251d;
+}
+#ship-library .cafe-option.is-selected {
+    border: 2px solid #eac477;
+    background: #51452c;
+}
+#ship-library .cafe-choice[aria-pressed="true"] {
+    background: #41634a;
+}
+#ship-library .cafe-audio button {
+    font-size: .85rem;
+    padding: 4px 10px;
+}
+#ship-library .cafe-step-nav {
+    justify-content: space-between;
+}
+#ship-library .cafe-gloss {
+    position: sticky;
+    top: 65px;
+    z-index: 4;
+    background: #fff0cc;
+    color: #30251c;
+    padding: 12px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #0008;
+}
+#ship-library #lib-bank ul {
+    columns: 2;
+    padding-left: 24px;
+}
+#ship-library #lib-bank span {
+    color: #ffd38a;
+    font-family: "Times New Roman", serif;
+    font-size: 1.35rem;
+}
+@media (max-width: 750px) {
+    #ship-library .cafe-speech img {
+        width: 85px;
+        height: 100px;
+    }
+    #ship-library .cafe-options {
+        margin-left: 0;
+    }
+    #ship-library #lib-bank ul {
+        columns: 1;
+    }
+}
+
+/* Crew Café — compact two-column response choices */
+#ship-library .cafe-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-left: 0;
+}
+
+#ship-library .cafe-options > h4 {
+    grid-column: 1 / -1;
+    margin: 0 0 4px;
+}
+
+#ship-library .cafe-option {
+    margin: 0;
+    min-width: 0;
+    gap: 12px;
+}
+
+#ship-library .cafe-option > div {
+    min-width: 0;
+    flex: 1;
+}
+
+#ship-library .cafe-choice {
+    flex-shrink: 0;
+}
+
+@media (max-width: 750px) {
+    #ship-library .cafe-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+#ship-library .lib-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 1rem;
+}
+
+/* Observation Lounge — independent conversation */
+#observation-lounge {
+    width: 94%;
+    max-width: 1500px;
+    margin: 0 auto;
+    color: #fff4df;
+    font-size: 1.15rem;
+}
+#observation-lounge [hidden] {
+    display: none !important;
+}
+#observation-lounge .cafe-banner {
+    display: block;
+    width: 100%;
+    border-radius: 24px;
+}
+#observation-lounge .cafe-welcome,
+#observation-lounge .cafe-step,
+#observation-lounge #lounge-bank,
+#observation-lounge [data-lounge-step="7"] {
+    background: rgba(19, 29, 47, .94);
+    border: 1px solid #a17b4e;
+    border-radius: 20px;
+    padding: 24px;
+    margin: 18px 0;
+}
+#observation-lounge h3 {
+    color: #f4d49c;
+    font-size: 2rem;
+    margin: 0;
+}
+#observation-lounge .cafe-tools,
+#observation-lounge .cafe-step-nav,
+#observation-lounge .cafe-audio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+#observation-lounge .cafe-tools {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: #17263b;
+    padding: 12px;
+    border-radius: 12px;
+}
+#observation-lounge button {
+    background: #354c67;
+    border: 1px solid #b98e56;
+    color: #fff4df;
+}
+#observation-lounge button:hover,
+#observation-lounge button:focus-visible {
+    background: #486781;
+}
+#observation-lounge button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+#observation-lounge .cafe-speech {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin: 12px 0;
+}
+#observation-lounge .cafe-speech img {
+    width: 145px;
+    height: 145px;
+    object-fit: contain;
+    object-position: bottom;
+    flex-shrink: 0;
+}
+#observation-lounge .cafe-bubble {
+    flex: 1;
+    background: #263b55;
+    padding: 18px;
+    border-radius: 16px;
+    min-width: 0;
+}
+#observation-lounge .cafe-bubble strong {
+    color: #e7b775;
+}
+#observation-lounge .cafe-russian {
+    font-family: "Times New Roman", serif;
+    font-size: 1.65rem;
+    line-height: 1.5;
+}
+#observation-lounge .cafe-word {
+    display: inline;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    color: #ffd38a;
+    text-align: left;
+}
+#observation-lounge .cafe-word:hover {
+    background: transparent;
+    text-decoration: underline;
+}
+#observation-lounge .cafe-english {
+    color: #e4d5c1;
+    margin: 4px 0 10px;
+}
+#observation-lounge.cafe-no-english .cafe-english {
+    display: none;
+}
+#observation-lounge .cafe-options {
+    margin: 18px 0 18px 8%;
+}
+#observation-lounge .cafe-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid #806445;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 8px 0;
+    background: #1d3048;
+}
+#observation-lounge .cafe-option.is-selected {
+    border: 2px solid #eac477;
+    background: #354d62;
+}
+#observation-lounge .cafe-choice[aria-pressed="true"] {
+    background: #41634a;
+}
+#observation-lounge .cafe-audio button {
+    font-size: .85rem;
+    padding: 4px 10px;
+}
+#observation-lounge .cafe-step-nav {
+    justify-content: space-between;
+}
+#observation-lounge .cafe-gloss {
+    position: sticky;
+    top: 65px;
+    z-index: 4;
+    background: #fff0cc;
+    color: #17263b;
+    padding: 12px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #0008;
+}
+#observation-lounge #lounge-bank ul {
+    columns: 2;
+    padding-left: 24px;
+}
+#observation-lounge #lounge-bank span {
+    color: #ffd38a;
+    font-family: "Times New Roman", serif;
+    font-size: 1.35rem;
+}
+@media (max-width: 750px) {
+    #observation-lounge .cafe-speech img {
+        width: 85px;
+        height: 100px;
+    }
+    #observation-lounge .cafe-options {
+        margin-left: 0;
+    }
+    #observation-lounge #lounge-bank ul {
+        columns: 1;
+    }
+}
+
+/* Crew Café — compact two-column response choices */
+#observation-lounge .cafe-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-left: 0;
+}
+
+#observation-lounge .cafe-options > h4 {
+    grid-column: 1 / -1;
+    margin: 0 0 4px;
+}
+
+#observation-lounge .cafe-option {
+    margin: 0;
+    min-width: 0;
+    gap: 12px;
+}
+
+#observation-lounge .cafe-option > div {
+    min-width: 0;
+    flex: 1;
+}
+
+#observation-lounge .cafe-choice {
+    flex-shrink: 0;
+}
+
+@media (max-width: 750px) {
+    #observation-lounge .cafe-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+#observation-lounge .lounge-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 1rem;
+}
+
+
+/* Shared conversational pronunciation builder */
+#conversation-pron-dialog {
+    width: min(560px, 92vw);
+    max-height: 85vh;
+    overflow: auto;
+    background: #142235;
+    color: #fff;
+    border: 2px solid #c6a15b;
+    border-radius: 18px;
+    padding: 24px;
+}
+#conversation-pron-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+}
+#conversation-pron-dialog h2 {
+    margin-top: 0;
+    color: #f4d18a;
+}
+#conversation-pron-dialog h3 {
+    font-family: "Times New Roman", serif;
+    font-size: 2rem;
+    margin: 12px 0;
+}
+#conversation-pron-dialog [hidden],
+.conversation-pron-open[hidden] {
+    display: none !important;
+}
+#conversation-pron-dialog button,
+.conversation-pron-open {
+    background: #263b51;
+    color: #fff;
+    border: 1px solid #c6a15b;
+    margin: 5px;
+}
+#conversation-pron-dialog button:hover,
+.conversation-pron-open:hover {
+    background: #425b70;
+}
+.conversation-pron-stage button {
+    width: 95%;
+    text-align: left;
+    font-family: "Times New Roman", serif;
+    font-size: 1.65rem;
+    font-weight: normal;
+}
+.conversation-pron-stage strong {
+    color: #ffd16b;
+}
+.conversation-pron-stage button span {
+    float: right;
+}
+.conversation-pron-word {
+    border-top: 1px solid #c6a15b;
+    padding: 10px 0;
+}
+.conversation-pron-note {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+}

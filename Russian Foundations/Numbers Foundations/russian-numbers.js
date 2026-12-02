@@ -10219,11 +10219,23 @@ function updatePodiumTensEnergy(activity, complete) {
         const market = room.querySelector("#market-simulation");
         const engineering = room.querySelector("#engineering-workshop");
         const mission = room.querySelector("#mission-control");
+        const cafe = room.querySelector("#crew-cafe");
+        const library = room.querySelector("#ship-library");
+        const lounge = room.querySelector("#observation-lounge");
         const placeholder = room.querySelector(".energy-room-placeholder");
         areas.forEach((button) => {
             button.addEventListener("click", () => {
                 if (market) {
+                    if (lounge) {
+                        lounge.hidden = true;
+                    }
                     market.hidden = true;
+                    if (library) {
+                        library.hidden = true;
+                    }
+                    if (cafe) {
+                        cafe.hidden = true;
+                    }
                     if (mission) {
                         mission.hidden = true;
                     }
@@ -10264,7 +10276,16 @@ function updatePodiumTensEnergy(activity, complete) {
                     if (mission) {
                         mission.hidden = button.dataset.roomEnvironment !== "Mission Control";
                     }
-                    placeholder.hidden = !market.hidden || (engineering && !engineering.hidden) || (mission && !mission.hidden);
+                    if (cafe) {
+                        cafe.hidden = button.dataset.roomEnvironment !== "The Crew Café";
+                    }
+                    if (library) {
+                        library.hidden = button.dataset.roomEnvironment !== "The Ship's Library";
+                    }
+                    if (lounge) {
+                        lounge.hidden = button.dataset.roomEnvironment !== "The Observation Lounge";
+                    }
+                    placeholder.hidden = (lounge && !lounge.hidden) || (library && !library.hidden) || !market.hidden || (engineering && !engineering.hidden) || (mission && !mission.hidden) || (cafe && !cafe.hidden);
                     room.querySelector(".energy-room-content").scrollTop = 0;
                 }
                 heading.textContent = button.dataset.roomEnvironment;
@@ -11010,4 +11031,500 @@ function updatePodiumTensEnergy(activity, complete) {
     stations.forEach((station, i) => renderStation(i));
     renderBank();
     save();
+})();
+
+// Crew Café — all dialogue variants, vocabulary and controls are authored in HTML.
+(() => {
+    const root = document.getElementById("crew-cafe");
+    if (!root) {
+        return;
+    }
+    const all = (selector) => Array.from(root.querySelectorAll(selector));
+    const steps = all("[data-cafe-step]");
+    const scrollPanel = root.closest(".energy-room-content");
+    const key = "numbers-crew-cafe-v1";
+    let choices = Array(7).fill(null);
+    let stage = 0;
+    let encountered = new Set();
+    try {
+        const saved = JSON.parse(localStorage.getItem(key) || "{}");
+        if (Array.isArray(saved.choices) && saved.choices.length === 7) {
+            choices = saved.choices;
+            stage = Math.max(0, Math.min(7, Number(saved.stage) || 0));
+        }
+        encountered = new Set(saved.encountered || []);
+    } catch (error) {
+        console.warn("Café progress unavailable", error);
+    }
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify({ choices, stage, encountered: [...encountered] }));
+        } catch (error) {
+            console.warn("Café progress could not be saved", error);
+        }
+    }
+    function top() {
+        scrollPanel.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function sugarApplies() {
+        return choices[0] !== null && choices[0] < 3 && [1, 2].includes(choices[3]);
+    }
+    function render() {
+        const kind = choices[0] < 3 ? "hot" : "cold";
+        steps.forEach((step, i) => {
+            step.hidden = i > stage || (i === 4 && !sugarApplies());
+        });
+        all("[data-cafe-drink]").forEach((el) => {
+            el.hidden = Number(el.dataset.cafeDrink) !== choices[0];
+        });
+        all("[data-cafe-kind]").forEach((el) => {
+            el.hidden = el.dataset.cafeKind !== kind;
+        });
+        all("[data-cafe-reaction]").forEach((el) => {
+            const [i, value] = el.dataset.cafeReaction.split(":").map(Number);
+            el.hidden = choices[i] !== value;
+        });
+        all(".cafe-choice").forEach((button) => {
+            const i = Number(button.closest("[data-cafe-step]").dataset.cafeStep);
+            const selected = choices[i] === Number(button.dataset.choice);
+            button.setAttribute("aria-pressed", String(selected));
+            button.textContent = selected ? "Selected ✓" : "Choose";
+            button.closest(".cafe-option").classList.toggle("is-selected", selected);
+        });
+        all("[data-cafe-next]").forEach((button) => {
+            const i = Number(button.closest("[data-cafe-step]").dataset.cafeStep);
+            button.disabled = choices[i] === null;
+            button.hidden = i < stage;
+        });
+        all(".cafe-word").forEach((word) => {
+            const hiddenParent = word.closest("[hidden]");
+            if (!hiddenParent || hiddenParent === root) {
+                encountered.add(word.textContent.trim());
+            }
+        });
+        all("[data-cafe-bank]").forEach((item) => {
+            item.hidden = !encountered.has(item.dataset.cafeBank);
+        });
+        save();
+    }
+    function speak(text, rate) {
+        const status = root.querySelector(".cafe-audio-status");
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            status.textContent = "Russian speech is unavailable in this browser.";
+            return;
+        }
+        const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("ru"));
+        if (!voice) {
+            status.textContent = "A Russian speech voice is required. Please enable one in your browser or system.";
+            return;
+        }
+        status.textContent = "";
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ru-RU";
+        utterance.voice = voice;
+        utterance.rate = rate;
+        speechSynthesis.speak(utterance);
+    }
+    root.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) {
+            return;
+        }
+        const gloss = root.querySelector(".cafe-gloss");
+        if (button.matches(".cafe-word")) {
+            gloss.querySelector(".conversation-gloss-text").textContent = `${button.textContent} — ${button.dataset.gloss}`;
+            const pronunciation = gloss.querySelector(".conversation-pron-open");
+            const words = button.textContent.toLowerCase().match(/[а-яё]+/g) || [];
+            const available = Array.from(document.querySelectorAll("[data-pron-word]")).filter((item) => words.includes(item.dataset.pronWord));
+            pronunciation.dataset.words = available.map((item) => item.dataset.pronWord).join(" ");
+            pronunciation.hidden = available.length === 0;
+            gloss.hidden = false;
+            speak(button.textContent, 1);
+            return;
+        }
+        gloss.hidden = true;
+        if (button.matches("[data-cafe-top]")) {
+            top();
+        } else if (button.matches(".cafe-choice")) {
+            const i = Number(button.closest("[data-cafe-step]").dataset.cafeStep);
+            choices[i] = Number(button.dataset.choice);
+            if (stage === 4 && !sugarApplies()) {
+                stage = 5;
+            }
+            if (stage > 4 && sugarApplies() && choices[4] === null) {
+                stage = 4;
+            }
+            render();
+        } else if (button.matches("[data-cafe-next]")) {
+            const i = Number(button.closest("[data-cafe-step]").dataset.cafeStep);
+            if (choices[i] === null) {
+                return;
+            }
+            stage = i === 3 && !sugarApplies() ? 5 : i + 1;
+            render();
+            steps[stage].scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (button.matches("[data-cafe-audio]")) {
+            const text = Array.from(button.closest(".cafe-audio").parentElement.querySelectorAll(".cafe-word")).map((word) => word.textContent.trim()).join(" ");
+            speak(text, Number(button.dataset.cafeAudio));
+        } else if (button.id === "cafe-bank-toggle") {
+            const bank = root.querySelector("#cafe-bank");
+            bank.open = !bank.open;
+            button.setAttribute("aria-expanded", String(bank.open));
+        } else if (button.id === "cafe-reset") {
+            choices = Array(7).fill(null);
+            stage = 0;
+            render();
+            top();
+        }
+    });
+    root.querySelector("#cafe-english").addEventListener("change", (event) => {
+        root.classList.toggle("cafe-no-english", !event.target.checked);
+    });
+    render();
+})();
+
+// Ship Library — all dialogue variants, vocabulary and controls are authored in HTML.
+(() => {
+    const root = document.getElementById("ship-library");
+    if (!root) {
+        return;
+    }
+    const all = (selector) => Array.from(root.querySelectorAll(selector));
+    const steps = all("[data-lib-step]");
+    const scrollPanel = root.closest(".energy-room-content");
+    const key = "numbers-ship-library-v1";
+    let choices = Array(7).fill(null);
+    let stage = 0;
+    let encountered = new Set();
+    try {
+        const saved = JSON.parse(localStorage.getItem(key) || "{}");
+        if (Array.isArray(saved.choices) && saved.choices.length === 7) {
+            choices = saved.choices;
+            stage = Math.max(0, Math.min(7, Number(saved.stage) || 0));
+        }
+        encountered = new Set(saved.encountered || []);
+    } catch (error) {
+        console.warn("Café progress unavailable", error);
+    }
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify({ choices, stage, encountered: [...encountered] }));
+        } catch (error) {
+            console.warn("Café progress could not be saved", error);
+        }
+    }
+    function top() {
+        scrollPanel.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function render() {
+        const kind = choices[0] === 9 ? "audio" : [1, 6, 7, 8].includes(choices[0]) ? "short" : "print";
+        steps.forEach((step, i) => {
+            step.hidden = i > stage;
+        });
+        all("[data-lib-genre]").forEach((el) => {
+            el.hidden = Number(el.dataset.libGenre) !== choices[0];
+        });
+        all("[data-lib-kind]").forEach((el) => {
+            el.hidden = el.dataset.libKind !== kind;
+        });
+        all("[data-lib-reaction]").forEach((el) => {
+            const [i, value] = el.dataset.libReaction.split(":").map(Number);
+            el.hidden = choices[i] !== value;
+        });
+        all(".cafe-choice").forEach((button) => {
+            const i = Number(button.closest("[data-lib-step]").dataset.libStep);
+            const selected = choices[i] === Number(button.dataset.choice);
+            button.setAttribute("aria-pressed", String(selected));
+            button.textContent = selected ? "Selected ✓" : "Choose";
+            button.closest(".cafe-option").classList.toggle("is-selected", selected);
+        });
+        all("[data-lib-next]").forEach((button) => {
+            const i = Number(button.closest("[data-lib-step]").dataset.libStep);
+            button.disabled = choices[i] === null;
+            button.hidden = i < stage;
+        });
+        all(".cafe-word").forEach((word) => {
+            const hiddenParent = word.closest("[hidden]");
+            if (!hiddenParent || hiddenParent === root) {
+                encountered.add(word.textContent.trim());
+            }
+        });
+        all("[data-lib-bank]").forEach((item) => {
+            item.hidden = !encountered.has(item.dataset.libBank);
+        });
+        save();
+    }
+    function speak(text, rate) {
+        const status = root.querySelector(".cafe-audio-status");
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            status.textContent = "Russian speech is unavailable in this browser.";
+            return;
+        }
+        const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("ru"));
+        if (!voice) {
+            status.textContent = "A Russian speech voice is required. Please enable one in your browser or system.";
+            return;
+        }
+        status.textContent = "";
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ru-RU";
+        utterance.voice = voice;
+        utterance.rate = rate;
+        speechSynthesis.speak(utterance);
+    }
+    root.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) {
+            return;
+        }
+        const gloss = root.querySelector(".cafe-gloss");
+        if (button.matches(".cafe-word")) {
+            gloss.querySelector(".conversation-gloss-text").textContent = `${button.textContent} — ${button.dataset.gloss}`;
+            const pronunciation = gloss.querySelector(".conversation-pron-open");
+            const words = button.textContent.toLowerCase().match(/[а-яё]+/g) || [];
+            const available = Array.from(document.querySelectorAll("[data-pron-word]")).filter((item) => words.includes(item.dataset.pronWord));
+            pronunciation.dataset.words = available.map((item) => item.dataset.pronWord).join(" ");
+            pronunciation.hidden = available.length === 0;
+            gloss.hidden = false;
+            speak(button.textContent, 1);
+            return;
+        }
+        gloss.hidden = true;
+        if (button.matches("[data-lib-top]")) {
+            top();
+        } else if (button.matches(".cafe-choice")) {
+            const i = Number(button.closest("[data-lib-step]").dataset.libStep);
+            choices[i] = Number(button.dataset.choice);
+            // Earlier selections remain editable; reset only incompatible downstream choices.
+            if (i === 0 && stage > 0) {
+                choices = choices.map((value, index) => index === 0 ? value : null);
+                stage = 1;
+            }
+            render();
+        } else if (button.matches("[data-lib-next]")) {
+            const i = Number(button.closest("[data-lib-step]").dataset.libStep);
+            if (choices[i] === null) {
+                return;
+            }
+            stage = i + 1;
+            render();
+            steps[stage].scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (button.matches("[data-lib-audio]")) {
+            const text = Array.from(button.closest(".cafe-audio").parentElement.querySelectorAll(".cafe-russian .cafe-word")).map((word) => word.textContent.trim()).join(" ");
+            speak(text, Number(button.dataset.libAudio));
+        } else if (button.id === "lib-bank-toggle") {
+            const bank = root.querySelector("#lib-bank");
+            bank.open = !bank.open;
+            button.setAttribute("aria-expanded", String(bank.open));
+        } else if (button.id === "lib-reset") {
+            choices = Array(7).fill(null);
+            stage = 0;
+            render();
+            top();
+        }
+    });
+    root.querySelector("#lib-english").addEventListener("change", (event) => {
+        root.classList.toggle("cafe-no-english", !event.target.checked);
+    });
+    new MutationObserver(() => {
+        if (!root.hidden) {
+            render();
+        }
+    }).observe(root, { attributes: true, attributeFilter: ["hidden"] });
+    render();
+})();
+
+// Observation Lounge — all dialogue variants, vocabulary and controls are authored in HTML.
+(() => {
+    const root = document.getElementById("observation-lounge");
+    if (!root) {
+        return;
+    }
+    const all = (selector) => Array.from(root.querySelectorAll(selector));
+    const steps = all("[data-lounge-step]");
+    const scrollPanel = root.closest(".energy-room-content");
+    const key = "numbers-observation-lounge-v1";
+    let choices = Array(7).fill(null);
+    let stage = 0;
+    let encountered = new Set();
+    try {
+        const saved = JSON.parse(localStorage.getItem(key) || "{}");
+        if (Array.isArray(saved.choices) && saved.choices.length === 7) {
+            choices = saved.choices;
+            stage = Math.max(0, Math.min(7, Number(saved.stage) || 0));
+        }
+        encountered = new Set(saved.encountered || []);
+    } catch (error) {
+        console.warn("Lounge progress unavailable", error);
+    }
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify({ choices, stage, encountered: [...encountered] }));
+        } catch (error) {
+            console.warn("Lounge progress could not be saved", error);
+        }
+    }
+    function top() {
+        scrollPanel.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function render() {
+        steps.forEach((step, i) => {
+            step.hidden = i > stage;
+        });
+        all("[data-lounge-reaction]").forEach((el) => {
+            const [i, value] = el.dataset.loungeReaction.split(":").map(Number);
+            el.hidden = choices[i] !== value;
+        });
+        all(".cafe-choice").forEach((button) => {
+            const i = Number(button.closest("[data-lounge-step]").dataset.loungeStep);
+            const selected = choices[i] === Number(button.dataset.choice);
+            button.setAttribute("aria-pressed", String(selected));
+            button.textContent = selected ? "Selected ✓" : "Choose";
+            button.closest(".cafe-option").classList.toggle("is-selected", selected);
+        });
+        all("[data-lounge-next]").forEach((button) => {
+            const i = Number(button.closest("[data-lounge-step]").dataset.loungeStep);
+            button.disabled = choices[i] === null;
+            button.hidden = i < stage;
+        });
+        all(".cafe-word").forEach((word) => {
+            const hiddenParent = word.closest("[hidden]");
+            if (!hiddenParent || hiddenParent === root) {
+                encountered.add(word.textContent.trim());
+            }
+        });
+        all("[data-lounge-bank]").forEach((item) => {
+            item.hidden = !encountered.has(item.dataset.loungeBank);
+        });
+        save();
+    }
+    function speak(text, rate) {
+        const status = root.querySelector(".cafe-audio-status");
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            status.textContent = "Russian speech is unavailable in this browser.";
+            return;
+        }
+        const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("ru"));
+        if (!voice) {
+            status.textContent = "A Russian speech voice is required. Please enable one in your browser or system.";
+            return;
+        }
+        status.textContent = "";
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ru-RU";
+        utterance.voice = voice;
+        utterance.rate = rate;
+        speechSynthesis.speak(utterance);
+    }
+    root.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) {
+            return;
+        }
+        const gloss = root.querySelector(".cafe-gloss");
+        if (button.matches(".cafe-word")) {
+            gloss.querySelector(".conversation-gloss-text").textContent = `${button.textContent} — ${button.dataset.gloss}`;
+            const pronunciation = gloss.querySelector(".conversation-pron-open");
+            const words = button.textContent.toLowerCase().match(/[а-яё]+/g) || [];
+            const available = Array.from(document.querySelectorAll("[data-pron-word]")).filter((item) => words.includes(item.dataset.pronWord));
+            pronunciation.dataset.words = available.map((item) => item.dataset.pronWord).join(" ");
+            pronunciation.hidden = available.length === 0;
+            gloss.hidden = false;
+            speak(button.textContent, 1);
+            return;
+        }
+        gloss.hidden = true;
+        if (button.matches("[data-lounge-top]")) {
+            top();
+        } else if (button.matches(".cafe-choice")) {
+            const i = Number(button.closest("[data-lounge-step]").dataset.loungeStep);
+            choices[i] = Number(button.dataset.choice);
+            render();
+        } else if (button.matches("[data-lounge-next]")) {
+            const i = Number(button.closest("[data-lounge-step]").dataset.loungeStep);
+            if (choices[i] === null) {
+                return;
+            }
+            stage = i + 1;
+            render();
+            steps[stage].scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (button.matches("[data-lounge-audio]")) {
+            const text = Array.from(button.closest(".cafe-audio").parentElement.querySelectorAll(".cafe-russian .cafe-word")).map((word) => word.textContent.trim()).join(" ");
+            speak(text, Number(button.dataset.loungeAudio));
+        } else if (button.id === "lounge-bank-toggle") {
+            const bank = root.querySelector("#lounge-bank");
+            bank.open = !bank.open;
+            button.setAttribute("aria-expanded", String(bank.open));
+        } else if (button.id === "lounge-reset") {
+            choices = Array(7).fill(null);
+            stage = 0;
+            render();
+            top();
+        }
+    });
+    root.querySelector("#lounge-english").addEventListener("change", (event) => {
+        root.classList.toggle("cafe-no-english", !event.target.checked);
+    });
+    new MutationObserver(() => {
+        if (!root.hidden) {
+            render();
+        }
+    }).observe(root, { attributes: true, attributeFilter: ["hidden"] });
+    render();
+})();
+
+
+// Shared optional backwards pronunciation builder for all three conversations.
+(() => {
+    const dialog = document.getElementById("conversation-pron-dialog");
+    if (!dialog) {
+        return;
+    }
+    const cards = Array.from(dialog.querySelectorAll("[data-pron-word]"));
+    document.querySelectorAll(".conversation-pron-open").forEach((button) => {
+        button.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const selected = button.dataset.words.split(" ");
+            cards.forEach((card) => {
+                card.hidden = !selected.includes(card.dataset.pronWord);
+                card.querySelectorAll(".conversation-pron-stage").forEach((stage, index) => {
+                    stage.hidden = index !== 0;
+                });
+                card.querySelector(".conversation-pron-next").hidden = false;
+            });
+            dialog.showModal();
+        });
+    });
+    dialog.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) {
+            return;
+        }
+        if (button.matches(".conversation-pron-next")) {
+            const card = button.closest("[data-pron-word]");
+            const remaining = Array.from(card.querySelectorAll(".conversation-pron-stage[hidden]"));
+            if (remaining.length) {
+                remaining[0].hidden = false;
+            }
+            button.hidden = remaining.length <= 1;
+        }
+        if (button.dataset.pronAudio && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+            const speech = window.speechSynthesis;
+            speech.cancel();
+            const utterance = new SpeechSynthesisUtterance(button.dataset.pronAudio);
+            utterance.lang = "ru-RU";
+            utterance.rate = Number(button.dataset.pronRate || 0.65);
+            const voice = speech.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            speech.speak(utterance);
+        }
+    });
+    dialog.addEventListener("close", () => {
+        window.speechSynthesis?.cancel();
+    });
 })();
