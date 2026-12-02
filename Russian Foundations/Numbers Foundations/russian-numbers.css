@@ -13665,3 +13665,764 @@ h1 {
     line-height: 1.2;
     color: #d1e8df;
 }
+
+
+/* Engineering Workshop — Learning Center 01 */
+#engineering-workshop[hidden] {
+    display: none !important;
+}
+#engineering-workshop {
+    max-width: 1200px;
+    margin: auto;
+    color: #eff8f3;
+}
+.eng-card {
+    background: rgba(10, 33, 25, 0.7);
+    border: 1px solid #355b4d;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 12px;
+}
+.eng-card h2, .eng-card h3 {
+    color: #63dcb2;
+    margin: 6px 0 10px;
+}
+.eng-card h4, .eng-card p {
+    margin: 8px 0;
+}
+.eng-card [lang="ru"] {
+    font-family: "Times New Roman", serif;
+    font-size: 1.35rem;
+}
+.eng-vocab, .eng-values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.eng-card button, .eng-card select {
+    color: #eff8f3;
+    background: #15382c;
+    border: 1px solid #42685a;
+    border-radius: 8px;
+    padding: 7px 12px;
+}
+.eng-card button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.eng-vocab button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 5px;
+}
+.eng-vocab button span {
+    font-weight: 400;
+}
+.eng-vocab button[aria-pressed="true"] {
+    background: #205242;
+    border-color: #65dfb0;
+}
+.eng-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 10px 0;
+}
+.eng-controls input {
+    width: min(75%, 850px);
+    accent-color: #63dcb2;
+}
+.eng-values > div {
+    text-align: center;
+}
+.eng-values strong {
+    display: block;
+    font-size: 1.8rem;
+    color: #63dcb2;
+}
+.eng-values > div:last-child strong, .eng-gold {
+    color: #ffd36b;
+}
+.eng-ruler {
+    width: 100%;
+    display: block;
+    max-height: 210px;
+}
+.eng-comparison, .eng-phrase {
+    text-align: center;
+    background: rgba(9, 24, 19, 0.7);
+    border: 1px solid #386450;
+    border-radius: 10px;
+    padding: 10px;
+    margin: 10px 0;
+}
+.eng-comparison {
+    font-size: 1.5rem;
+    color: #ffd36b;
+}
+.eng-phrase strong[lang="ru"] {
+    font-size: 2rem;
+}
+.eng-phrase p {
+    color: #63dcb2;
+}
+.eng-discovery {
+    border: 1px solid #897347;
+    border-radius: 12px;
+    padding: 16px;
+}
+.eng-discovery h4 {
+    color: #ffd36b;
+    font-size: 1.25rem;
+}
+.eng-table-wrap {
+    overflow-x: auto;
+}
+.eng-discovery table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.eng-discovery th, .eng-discovery td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #355b4d;
+    white-space: nowrap;
+}
+.eng-discovery select {
+    display: block;
+    margin-top: 5px;
+    max-width: 100%;
+}
+.eng-rules {
+    display: grid;
+    gap: 4px;
+}
+.eng-rules > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(22, 50, 39, 0.7);
+    padding: 6px 10px;
+}
+.eng-rules strong {
+    color: #ffd36b;
+}
+@media (max-width: 650px) {
+    .eng-vocab {
+        grid-template-columns: 1fr;
+    }
+    .eng-card {
+        padding: 12px;
+    }
+}
+
+
+/* Engineering Workshop — Learning Center 02 */
+.eng-dim-object {
+    margin: 18px 0;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #355b4d;
+}
+.eng-dim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+.eng-dim-vocab button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 3px 10px;
+    margin-bottom: 3px;
+    text-align: left;
+}
+.eng-dim-vocab button span {
+    font-weight: 400;
+}
+.eng-dim-vocab button[aria-pressed="true"] {
+    background: #205242;
+    border-color: #65dfb0;
+}
+.eng-dim-display {
+    text-align: center;
+    background: rgba(9, 24, 19, 0.7);
+    border: 1px solid #386450;
+    border-radius: 12px;
+    padding: 12px;
+}
+.eng-dim-display h4 {
+    color: #ffd36b;
+}
+.eng-dim-art {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    margin: auto;
+    overflow: visible;
+}
+.eng-dim-art g {
+    stroke: #ffd36b;
+    stroke-width: 2.5;
+    fill: none;
+    stroke-linejoin: round;
+}
+.eng-dim-art text {
+    stroke: #10231d;
+    stroke-width: 2px;
+    paint-order: stroke;
+    fill: #ffd36b;
+    font: bold 15px Arial, sans-serif;
+}
+.eng-dim-display .eng-dim-meaning {
+    color: #ffd36b;
+    font: inherit;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px dotted currentColor;
+    padding: 0;
+}
+.eng-dim-translation {
+    font-style: italic;
+}
+.eng-dim-display [hidden] {
+    display: none !important;
+}
+@media (max-width: 760px) {
+    .eng-dim-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Engineering Workshop — Beyond the Basics preview */
+.eng-connections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 34%);
+    align-items: center;
+    gap: 24px;
+}
+.eng-connections .eng-preview-trigger {
+    display: grid;
+    gap: 12px;
+    padding: 22px;
+    background: #104439;
+    border: 1px solid #e8c54b;
+    border-radius: 22px;
+    color: #fff;
+    text-align: center;
+    font-weight: 400;
+    font-size: 1.05rem;
+}
+.eng-preview-trigger strong,
+.eng-preview-trigger small {
+    color: #ffd36b;
+}
+.eng-connections .eng-preview-trigger:hover,
+.eng-connections .eng-preview-trigger:focus-visible {
+    background: #205b49;
+    border-color: #ffe49a;
+}
+#eng-advanced-preview {
+    width: min(760px, 92vw);
+    max-height: 88vh;
+    overflow: auto;
+    padding: 24px;
+    background: #102b23;
+    color: #fff;
+    border: 1px solid #e8c54b;
+    border-radius: 18px;
+}
+#eng-advanced-preview::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+}
+.eng-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+#eng-advanced-preview h2,
+#eng-advanced-preview h3,
+.eng-preview-status {
+    color: #ffd36b;
+    margin: 0;
+}
+#eng-advanced-preview [lang="ru"] {
+    font-family: "Times New Roman", serif;
+    font-size: 1.4rem;
+}
+.eng-preview-example {
+    display: grid;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+}
+.eng-preview-example svg {
+    width: 100%;
+}
+.eng-preview-formula {
+    font-size: 1.8rem;
+    color: #ffd36b;
+}
+.eng-preview-note {
+    border: 1px solid #8c7545;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+}
+#eng-advanced-preview button {
+    background: #104439;
+    color: #fff;
+    border: 1px solid #e8c54b;
+}
+#eng-advanced-preview button:hover {
+    background: #205b49;
+}
+.eng-preview-back {
+    width: 100%;
+}
+@media (max-width: 700px) {
+    .eng-connections,
+    .eng-preview-example {
+        grid-template-columns: 1fr;
+    }
+    .eng-preview-example svg {
+        max-width: 220px;
+        margin: auto;
+    }
+}
+
+
+/* Engineering Workshop — return to the top of the scrollable content. */
+#engineering-workshop .eng-top-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: 8px 0 14px;
+}
+
+#engineering-workshop .eng-back-top {
+    background: linear-gradient(160deg, #285b49, #12392e);
+    border: 1px solid #c9a85b;
+    border-radius: 8px;
+    color: #f5d47b;
+    padding: 8px 16px;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+#engineering-workshop .eng-back-top:hover,
+#engineering-workshop .eng-back-top:focus-visible {
+    background: #326b55;
+    color: #fff1c7;
+}
+
+/* Mission Control — spacecraft header and system restoration. */
+#mission-control {
+    color: #f1fff9;
+    width: 100%;
+}
+#mission-control [hidden], #mission-control[hidden] {
+    display: none !important;
+}
+.mc-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 30px;
+}
+.mc-hero > img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3.7 / 1;
+    object-fit: cover;
+}
+.mc-gauges {
+    position: absolute;
+    right: 3%;
+    bottom: 5%;
+    width: 40%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    padding: 5px;
+    background: rgba(5, 22, 19, .72);
+    border-radius: 12px;
+}
+.mc-gauge {
+    --mc-level: #ff4545;
+    text-align: center;
+    border: 1px solid #54776d;
+    border-radius: 8px;
+    padding: 4px;
+    background: rgba(15, 45, 38, .45);
+}
+.mc-gauge.mc-active {
+    border-color: #ffda80;
+}
+.mc-gauge strong, .mc-gauge small, .mc-status {
+    display: block;
+    font-size: clamp(9px, .8vw, 14px);
+}
+.mc-gauge strong {
+    color: #ffe09a;
+    font-family: 'Times New Roman', serif;
+}
+.mc-gauge svg {
+    display: block;
+    width: 100%;
+    max-height: 90px;
+}
+.mc-track, .mc-arc {
+    fill: none;
+    stroke-width: 10;
+}
+.mc-track {
+    stroke: #41635b;
+}
+.mc-arc {
+    stroke: var(--mc-level);
+    stroke-dasharray: 0 100;
+    filter: drop-shadow(0 0 4px var(--mc-level));
+    transition: stroke-dasharray .6s ease, stroke .3s ease;
+}
+.mc-percent {
+    fill: white;
+    font-size: 32px;
+    font-weight: bold;
+}
+.mc-status {
+    color: var(--mc-level);
+    font-weight: bold;
+}
+.mc-legend {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: clamp(8px, .7vw, 12px);
+}
+.mc-legend span:nth-child(1) { color: #ff4545; }
+.mc-legend span:nth-child(2) { color: #ffda36; }
+.mc-legend span:nth-child(3) { color: #39ff88; }
+.mc-toolbar, .mc-response, .mc-audio {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.mc-toolbar {
+    justify-content: space-between;
+    margin-top: 12px;
+    color: #7cf3cc;
+}
+.mc-note {
+    color: #eacb82;
+    font-size: .9rem;
+    margin: 5px 0;
+}
+.mc-question {
+    background: rgba(8, 29, 24, .85);
+    border: 1px solid #32745e;
+    border-radius: 10px;
+    padding: 12px 16px;
+}
+.mc-question-heading {
+    color: #7cf3cc;
+    font-size: .85rem;
+    font-weight: bold;
+}
+#mission-control .mc-word {
+    display: inline;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+}
+#mission-control .mc-word:hover, #mission-control .mc-word:focus-visible {
+    color: #ffda80;
+    background: transparent;
+}
+.mc-scenario, .mc-english-question, .mc-question-ru {
+    margin: 6px 0;
+}
+.mc-question-ru, .mc-response, #mc-popup-ru {
+    font-family: 'Times New Roman', serif;
+    font-size: 1.5rem;
+    color: #ffe09a;
+}
+.mc-response select {
+    flex: 1;
+    min-width: 180px;
+    font: inherit;
+    color: white;
+    background: #15372e;
+    border: 1px solid #548c79;
+    padding: 5px;
+}
+#mission-control button:not(.mc-word) {
+    background: #16483c;
+    color: white;
+    border: 1px solid #4f9b83;
+    padding: 6px 12px;
+}
+#mission-control #mc-transmit {
+    width: 100%;
+    margin-top: 6px;
+}
+#mission-control #mc-transmit.mc-next {
+    background: #15803d;
+    border-color: #39ff88;
+}
+#mission-control button:disabled {
+    opacity: .5;
+    cursor: default;
+}
+#mc-feedback {
+    color: #ffda80;
+    margin-top: 6px;
+}
+#mc-feedback.mc-success {
+    color: #8bffb4;
+}
+.mc-bank {
+    margin-top: 10px;
+    color: #ffe09a;
+}
+#mc-bank-list {
+    white-space: pre-line;
+    columns: 2;
+    font-family: 'Times New Roman', serif;
+    color: white;
+}
+#mc-popup {
+    background: #102b24;
+    color: white;
+    border: 1px solid #ffda80;
+    border-radius: 12px;
+    padding: 20px;
+}
+#mc-popup::backdrop {
+    background: rgba(0, 0, 0, .45);
+}
+#mc-complete {
+    text-align: center;
+    color: #39ff88;
+    padding: 18px;
+    text-shadow: 0 0 14px #39ff88;
+}
+@media (max-width: 700px) {
+    .mc-gauges {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        width: 100%;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mc-arc {
+        transition: none;
+    }
+}
+
+
+/* Mission Control — reading comfort and response spacing. */
+#mission-control {
+    width: 90%;
+    margin-inline: auto;
+}
+
+#mission-control .mc-question {
+    padding: 22px 28px;
+}
+
+#mission-control .mc-scenario,
+#mission-control .mc-english-question {
+    font-size: 1.35rem;
+    line-height: 1.85;
+    color: #ffffff;
+    margin: 12px 0;
+}
+
+#mission-control .mc-audio {
+    margin: 16px 0 22px;
+    gap: 12px;
+}
+
+#mission-control .mc-response {
+    gap: 16px;
+    margin: 12px 0 8px;
+    line-height: 1.5;
+}
+
+#mission-control .mc-response select {
+    flex: 0 1 520px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px 14px;
+    border-radius: 6px;
+}
+
+#mission-control #mc-transmit {
+    margin-top: 16px;
+}
+
+#mission-control #mc-bank-list {
+    font-family: Arial, sans-serif;
+    font-size: 1.15rem;
+    line-height: 1.65;
+    column-gap: 32px;
+    margin-top: 14px;
+}
+
+#mission-control .mc-bank-entry {
+    break-inside: avoid;
+    margin-bottom: 10px;
+}
+
+#mission-control .mc-bank-ru,
+#mission-control #mc-popup-ru {
+    font-family: "Times New Roman", serif;
+    font-size: 1.5rem;
+    color: #ffb45e;
+}
+
+#mission-control .mc-bank-en,
+#mission-control #mc-popup-en {
+    color: #ffffff;
+    font-size: 1.2rem;
+}
+
+#mission-control #mc-popup-ru {
+    font-size: 1.85rem;
+}
+
+@media (max-width: 700px) {
+    #mission-control .mc-question {
+        padding: 16px;
+    }
+
+    #mission-control #mc-bank-list {
+        columns: 1;
+    }
+}
+
+/* Mission Control — independent side-by-side stations. */
+#mission-control .mc-stations {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+    margin-top: 18px;
+}
+#mission-control .mc-station {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+    border: 2px solid #328c82;
+    border-radius: 24px;
+    background: rgba(8, 29, 24, .85);
+}
+#mission-control .mc-station h3 {
+    color: #ffbf38;
+    text-align: center;
+    font-family: "Times New Roman", serif;
+    font-size: 2rem;
+    font-weight: normal;
+    margin: 0 0 18px;
+}
+#mission-control .mc-station-questions {
+    flex: 1;
+}
+#mission-control .mc-station .mc-question {
+    border: 0;
+    background: transparent;
+    padding: 0;
+}
+#mission-control .mc-station .mc-response {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+#mission-control .mc-station .mc-response select {
+    flex: 1 1 180px;
+    width: 100%;
+    font-size: 1.2rem;
+}
+#mission-control .mc-transmit {
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+}
+#mission-control .mc-transmit.mc-next {
+    background: #15803d;
+    border-color: #39ff88;
+}
+#mission-control .mc-feedback {
+    color: #ffda80;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+#mission-control .mc-feedback.mc-success,
+#mission-control .mc-system-complete {
+    color: #8bffb4;
+}
+#mission-control .mc-system-complete {
+    text-align: center;
+    font-weight: bold;
+    padding: 24px 0;
+}
+@media (max-width: 1000px) {
+    #mission-control .mc-stations {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Mission Control — centered independent completion and replay. */
+#mission-control .mc-station {
+    min-height: 420px;
+}
+
+#mission-control .mc-system-complete {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 8px;
+    color: #8bffb4;
+}
+
+#mission-control .mc-system-complete strong {
+    font-size: 1.65rem;
+    color: #49ff91;
+}
+
+#mission-control .mc-complete-check {
+    font-size: 2.6rem;
+    line-height: 1;
+    color: #49ff91;
+}
+
+#mission-control .mc-complete-percent {
+    font-size: 2.5rem;
+    color: #ffffff;
+}
+
+#mission-control .mc-station-reset {
+    margin-top: 12px;
+    padding: 12px 20px;
+    border: 1px solid #328c82;
+    border-radius: 10px;
+    background: #123b32;
+    color: #ffffff;
+    font-size: 1.05rem;
+}

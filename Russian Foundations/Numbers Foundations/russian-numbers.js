@@ -10217,11 +10217,19 @@ function updatePodiumTensEnergy(activity, complete) {
         const heading = room.querySelector("[data-room-heading]");
         const message = room.querySelector(".energy-room-placeholder p");
         const market = room.querySelector("#market-simulation");
+        const engineering = room.querySelector("#engineering-workshop");
+        const mission = room.querySelector("#mission-control");
         const placeholder = room.querySelector(".energy-room-placeholder");
         areas.forEach((button) => {
             button.addEventListener("click", () => {
                 if (market) {
                     market.hidden = true;
+                    if (mission) {
+                        mission.hidden = true;
+                    }
+                    if (engineering) {
+                        engineering.hidden = true;
+                    }
                     placeholder.hidden = false;
                 }
                 areas.forEach((item) => {
@@ -10250,7 +10258,14 @@ function updatePodiumTensEnergy(activity, complete) {
                 });
                 if (market) {
                     market.hidden = button.dataset.roomEnvironment !== "The Marketplace";
-                    placeholder.hidden = !market.hidden;
+                    if (engineering) {
+                        engineering.hidden = button.dataset.roomEnvironment !== "Engineering Workshop";
+                    }
+                    if (mission) {
+                        mission.hidden = button.dataset.roomEnvironment !== "Mission Control";
+                    }
+                    placeholder.hidden = !market.hidden || (engineering && !engineering.hidden) || (mission && !mission.hidden);
+                    room.querySelector(".energy-room-content").scrollTop = 0;
                 }
                 heading.textContent = button.dataset.roomEnvironment;
                 message.textContent = "Learning experiences coming soon.";
@@ -10516,4 +10531,483 @@ function updatePodiumTensEnergy(activity, complete) {
         changeQuestion(0);
     });
     render();
+})();
+
+
+// Engineering Workshop — Understanding Measurements.
+(() => {
+    const root = document.getElementById("engineering-workshop");
+    if (!root) {
+        return;
+    }
+    const find = (selector) => root.querySelector(selector);
+    const all = (selector) => [...root.querySelectorAll(selector)];
+    // Each pair uses the same physical distance on both scales.
+    const units = [
+        { stem: "миллиметр", en: "millimeter", symbol: "мм", other: "in", ratio: 1 / 25.4, max: 50, major: 10, minor: 1, otherMajor: 0.5, otherMinor: 0.0625 },
+        { stem: "сантиметр", en: "centimeter", symbol: "см", other: "in", ratio: 1 / 2.54, max: 30, major: 5, minor: 0.1, otherMajor: 2, otherMinor: 0.125 },
+        { stem: "дециметр", en: "decimeter", symbol: "дм", other: "in", ratio: 10 / 2.54, max: 30, major: 5, minor: 1, otherMajor: 20, otherMinor: 2 },
+        { stem: "метр", en: "meter", symbol: "м", other: "yd", ratio: 1 / 0.9144, max: 30, major: 5, minor: 1, otherMajor: 5, otherMinor: 1 },
+        { stem: "километр", en: "kilometer", symbol: "км", other: "mi", ratio: 1 / 1.609344, max: 30, major: 5, minor: 1, otherMajor: 5, otherMinor: 1 },
+        { stem: "дюйм", en: "inch", plural: "inches", symbol: "in", other: "см", ratio: 2.54, max: 30, major: 5, minor: 0.125, otherMajor: 10, otherMinor: 1 },
+        { stem: "фут", en: "foot", plural: "feet", symbol: "ft", other: "см", ratio: 30.48, max: 30, major: 5, minor: 1, otherMajor: 100, otherMinor: 10 },
+        { stem: "ярд", en: "yard", symbol: "yd", other: "м", ratio: 0.9144, max: 30, major: 5, minor: 1, otherMajor: 5, otherMinor: 1 },
+        { stem: "мил", en: "mile", symbol: "mi", other: "км", ratio: 1.609344, max: 30, major: 5, minor: 1, otherMajor: 5, otherMinor: 1 }
+    ];
+    const small = ["ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять", "одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать", "семнадцать", "восемнадцать", "девятнадцать"];
+    const tens = ["", "", "двадцать", "тридцать", "сорок", "пятьдесят"];
+    let selected = 5;
+    let quantity = 6;
+    const range = find("[data-eng-range]");
+    const table = find("[data-eng-table-unit]");
+    function grammar(n) {
+        if (n % 100 >= 11 && n % 100 <= 14) {
+            return 2;
+        }
+        return n % 10 === 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 ? 1 : 2;
+    }
+    function ending(index, n) {
+        return (index === 8 ? ["я", "и", "ь"] : ["", "а", "ов"])[grammar(n)];
+    }
+    function number(n, index) {
+        let word = n < 20 ? small[n] : tens[Math.floor(n / 10)] + (n % 10 ? " " + small[n % 10] : "");
+        if (index === 8 && grammar(n) === 0) {
+            word = word.replace(/один$/, "одна");
+        }
+        if (index === 8 && grammar(n) === 1) {
+            word = word.replace(/два$/, "две");
+        }
+        return word;
+    }
+    function speak(text, slow) {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            return;
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ru-RU";
+        utterance.rate = slow ? 0.65 : 1;
+        const voice = speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utterance);
+    }
+    // Only noninteractive SVG scale marks are drawn programmatically.
+    function drawScale(group, max, major, minor, upper) {
+        group.replaceChildren();
+        const ns = "http://www.w3.org/2000/svg";
+        for (let i = 0; i <= Math.floor(max / minor + 0.000001); i += 1) {
+            const value = i * minor;
+            const x = 45 + value / max * 910;
+            const isMajor = Math.abs(value / major - Math.round(value / major)) < 0.000001;
+            const line = document.createElementNS(ns, "line");
+            line.setAttribute("x1", x);
+            line.setAttribute("x2", x);
+            line.setAttribute("y1", upper ? 27 : 153);
+            line.setAttribute("y2", upper ? (isMajor ? 58 : 40) : (isMajor ? 122 : 140));
+            line.setAttribute("stroke", "#27342f");
+            line.setAttribute("stroke-width", isMajor ? 1.8 : 0.8);
+            group.appendChild(line);
+            if (isMajor) {
+                const label = document.createElementNS(ns, "text");
+                label.setAttribute("x", x);
+                label.setAttribute("y", upper ? 77 : 112);
+                label.setAttribute("text-anchor", "middle");
+                label.setAttribute("font-size", "15");
+                label.setAttribute("fill", "#17231f");
+                label.textContent = Number(value.toFixed(4));
+                group.appendChild(label);
+            }
+        }
+    }
+    function renderTable() {
+        const index = Number(table.value);
+        all("[data-eng-row]").forEach((cell) => {
+            cell.children[0].textContent = units[index].stem;
+            cell.children[1].textContent = ending(index, Number(cell.dataset.engRow));
+        });
+    }
+    function render() {
+        const unit = units[selected];
+        const equivalent = quantity * unit.ratio;
+        const rounded = Number(equivalent.toFixed(4));
+        range.max = unit.max;
+        range.value = quantity;
+        find("[data-eng-primary]").textContent = `${quantity} ${unit.symbol}`;
+        find("[data-eng-equivalent]").textContent = `${rounded} ${unit.other}`;
+        find("[data-eng-comparison]").textContent = `${quantity} ${unit.symbol} ${Math.abs(equivalent - rounded) < 1e-9 ? "=" : "≈"} ${rounded} ${unit.other}`;
+        find("[data-eng-number]").textContent = number(quantity, selected);
+        find("[data-eng-stem]").textContent = unit.stem;
+        find("[data-eng-ending]").textContent = ending(selected, quantity);
+        find("[data-eng-english]").textContent = `— ${quantity} ${quantity === 1 ? unit.en : unit.plural || unit.en + "s"}`;
+        find("[data-eng-case]").textContent = ["Nominative Singular", "Genitive Singular", "Genitive Plural"][grammar(quantity)];
+        const width = quantity / unit.max * 910;
+        find("[data-eng-fill]").setAttribute("width", width);
+        const marker = find("[data-eng-marker]");
+        marker.setAttribute("x1", 45 + width);
+        marker.setAttribute("x2", 45 + width);
+        find("[data-eng-minus]").disabled = quantity <= 1;
+        find("[data-eng-plus]").disabled = quantity >= unit.max;
+    }
+    function configure() {
+        const unit = units[selected];
+        drawScale(find("[data-eng-top]"), unit.max, unit.major, unit.minor, true);
+        drawScale(find("[data-eng-bottom]"), unit.max * unit.ratio, unit.otherMajor, unit.otherMinor, false);
+        find("[data-eng-top-unit]").textContent = unit.symbol;
+        find("[data-eng-bottom-unit]").textContent = unit.other;
+        all("[data-eng-unit]").forEach((button) => {
+            button.setAttribute("aria-pressed", String(Number(button.dataset.engUnit) === selected));
+        });
+        render();
+    }
+    all("[data-eng-unit]").forEach((button) => {
+        button.addEventListener("click", () => {
+            selected = Number(button.dataset.engUnit);
+            quantity = Math.min(quantity, units[selected].max);
+            configure();
+            speak(units[selected].stem + ending(selected, 1), false);
+        });
+    });
+    range.addEventListener("input", () => {
+        quantity = Number(range.value);
+        render();
+    });
+    find("[data-eng-minus]").addEventListener("click", () => {
+        quantity = Math.max(1, quantity - 1);
+        render();
+    });
+    find("[data-eng-plus]").addEventListener("click", () => {
+        quantity = Math.min(units[selected].max, quantity + 1);
+        render();
+    });
+    all("[data-eng-audio]").forEach((button) => {
+        button.addEventListener("click", () => {
+            speak(units[selected].stem + ending(selected, 1), button.dataset.engAudio === "slow");
+        });
+    });
+    all("[data-eng-phrase-audio]").forEach((button) => {
+        button.addEventListener("click", () => {
+            speak(number(quantity, selected) + " " + units[selected].stem + ending(selected, quantity), button.dataset.engPhraseAudio === "slow");
+        });
+    });
+    table.addEventListener("change", renderTable);
+    configure();
+    renderTable();
+})();
+
+
+// Engineering Workshop — Learning Center 02
+(() => {
+    const center = document.getElementById("eng-dimensions");
+    if (!center) {
+        return;
+    }
+
+    center.querySelectorAll("[data-dim-object]").forEach((object) => {
+        const choices = Array.from(object.querySelectorAll("[data-dim-choice]"));
+        const overlays = Array.from(object.querySelectorAll("[data-dim-overlay]"));
+        const examples = Array.from(object.querySelectorAll("[data-dim-example]"));
+        const title = object.querySelector("[data-dim-title]");
+        const caption = object.querySelector("[data-dim-caption]");
+        let selected = choices.findIndex((choice) => choice.getAttribute("aria-pressed") === "true");
+
+        function speak(text, rate) {
+            if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text.replace(/\u0301/g, ""));
+            utterance.lang = "ru-RU";
+            utterance.rate = rate;
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function render() {
+            choices.forEach((choice, index) => {
+                choice.setAttribute("aria-pressed", String(index === selected));
+            });
+            overlays.forEach((overlay, index) => {
+                overlay.style.display = index === selected ? "" : "none";
+            });
+            examples.forEach((example, index) => {
+                example.hidden = index !== selected;
+                example.querySelector(".eng-dim-translation").hidden = true;
+            });
+            title.textContent = choices[selected].querySelector("strong").textContent;
+            if (object.dataset.dimObject === "cube") {
+                caption.textContent = selected === 4 ? "Hollow cube — wall thickness exaggerated" : "Cube with 20 cm edges";
+            } else {
+                caption.textContent = [0, 1, 8, 10, 11, 12, 15].includes(selected) ? "Flat circular cross-section — radius 10 cm" : "Sphere with a 10 cm radius";
+            }
+        }
+
+        choices.forEach((choice, index) => {
+            choice.addEventListener("click", () => {
+                selected = index;
+                render();
+                speak(title.textContent, 1);
+            });
+        });
+        object.querySelectorAll("[data-dim-audio]").forEach((button) => {
+            button.addEventListener("click", () => {
+                const text = button.hasAttribute("data-dim-word") ? title.textContent : examples[selected].querySelector("[data-dim-meaning]").textContent;
+                speak(text, Number(button.dataset.dimAudio));
+            });
+        });
+        examples.forEach((example) => {
+            example.querySelector("[data-dim-meaning]").addEventListener("click", () => {
+                const translation = example.querySelector(".eng-dim-translation");
+                translation.hidden = !translation.hidden;
+            });
+        });
+        render();
+    });
+})();
+
+
+// Engineering Workshop — optional advanced preview.
+(() => {
+    const preview = document.getElementById("eng-advanced-preview");
+    const trigger = document.querySelector("[data-eng-preview-open]");
+
+    if (!preview || !trigger) {
+        return;
+    }
+
+    trigger.addEventListener("click", () => {
+        if (!preview.open) {
+            preview.showModal();
+        }
+    });
+})();
+
+
+// Engineering Workshop — scroll without changing learner selections.
+(() => {
+    const workshop = document.getElementById("engineering-workshop");
+    if (!workshop) {
+        return;
+    }
+
+    const scrollPanel = workshop.closest(".energy-room-content");
+    if (!scrollPanel) {
+        return;
+    }
+
+    workshop.querySelectorAll("[data-eng-back-top]").forEach((button) => {
+        button.addEventListener("click", () => {
+            scrollPanel.scrollTo({
+                top: 0,
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+            });
+        });
+    });
+})();
+
+// Mission Control — three independent, persistent restoration stations.
+(() => {
+    const root = document.getElementById("mission-control");
+    if (!root) {
+        return;
+    }
+    const find = (selector) => root.querySelector(selector);
+    const stations = [...root.querySelectorAll(".mc-station")];
+    const gauges = [...root.querySelectorAll(".mc-gauge")];
+    const key = "numbers-mission-control-v2";
+    const fresh = () => stations.map(() => ({ index: 0, solved: 0 }));
+    let state = fresh();
+    function valid(item) {
+        return item && Number.isInteger(item.index) && Number.isInteger(item.solved)
+            && item.index >= 0 && item.solved <= 10 && item.index <= item.solved
+            && item.solved - item.index <= 1;
+    }
+    try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(saved) && saved.length === 3 && saved.every(valid)) {
+            state = saved;
+        } else {
+            const legacy = JSON.parse(localStorage.getItem("numbers-mission-control-v1"));
+            if (legacy && Number.isInteger(legacy.index) && Number.isInteger(legacy.solved)) {
+                const migrated = stations.map((station, i) => ({
+                    index: Math.max(0, Math.min(10, legacy.index - i * 10)),
+                    solved: Math.max(0, Math.min(10, legacy.solved - i * 10))
+                }));
+                if (migrated.every(valid)) {
+                    state = migrated;
+                }
+            }
+        }
+    } catch (error) {
+        console.warn("Mission progress unavailable", error);
+    }
+    state.forEach((item) => {
+        if (item.solved === 10) {
+            item.index = 10;
+        }
+    });
+    const popup = find("#mc-popup");
+    const vocabularyKey = "numbers-mission-control-vocabulary-v1";
+    let seen = new Map();
+    try {
+        const savedVocabulary = JSON.parse(localStorage.getItem(vocabularyKey));
+        if (Array.isArray(savedVocabulary)) {
+            seen = new Map(savedVocabulary);
+        }
+    } catch (error) {
+        console.warn("Mission vocabulary unavailable", error);
+    }
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify(state));
+        } catch (error) {
+            console.warn("Mission progress could not be saved", error);
+        }
+    }
+    function speak(text, rate = 0.9) {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ru-RU";
+        utterance.rate = rate;
+        const voice = speechSynthesis.getVoices().find((item) => item.lang.startsWith("ru"));
+        if (voice) utterance.voice = voice;
+        speechSynthesis.speak(utterance);
+    }
+    function renderBank() {
+        stations.forEach((station, i) => {
+            const questions = [...station.querySelectorAll(".mc-question")];
+            questions.slice(0, Math.min(10, state[i].index + 1)).forEach((question) => {
+                question.querySelectorAll(".mc-word").forEach((word) => {
+                    seen.set(word.dataset.mcRu, word.dataset.mcEn);
+                });
+            });
+        });
+        try {
+            localStorage.setItem(vocabularyKey, JSON.stringify([...seen]));
+        } catch (error) {
+            console.warn("Mission vocabulary could not be saved", error);
+        }
+        const bank = find("#mc-bank-list");
+        bank.replaceChildren();
+        seen.forEach((en, ru) => {
+            const entry = document.createElement("div");
+            entry.className = "mc-bank-entry";
+            const russian = document.createElement("span");
+            russian.lang = "ru";
+            russian.className = "mc-bank-ru";
+            russian.textContent = ru;
+            const english = document.createElement("span");
+            english.className = "mc-bank-en";
+            english.textContent = ` — ${en}`;
+            entry.append(russian, english);
+            bank.appendChild(entry);
+        });
+    }
+    function renderStation(i) {
+        const station = stations[i];
+        const progress = state[i];
+        const questions = [...station.querySelectorAll(".mc-question")];
+        const transmit = station.querySelector(".mc-transmit");
+        const feedback = station.querySelector(".mc-feedback");
+        const gauge = gauges[i];
+        const percent = progress.solved * 10;
+        const complete = progress.index === 10;
+        const accepted = progress.solved > progress.index;
+        gauge.style.setProperty("--mc-level", percent <= 35 ? "#ff4545" : percent <= 70 ? "#ffda36" : "#39ff88");
+        gauge.querySelector(".mc-arc").style.strokeDasharray = `${percent} 100`;
+        gauge.querySelector(".mc-percent").textContent = `${percent}%`;
+        gauge.querySelector(".mc-status").textContent = percent === 100 ? "RESTORED" : percent <= 35 ? "CRITICAL" : percent <= 70 ? "CAUTION" : "STRONG";
+        gauge.querySelector(".mc-count").textContent = `${progress.solved} of 10 challenges`;
+        gauge.classList.toggle("mc-active", false);
+        questions.forEach((question, n) => {
+            question.hidden = complete || n !== progress.index;
+        });
+        station.querySelector(".mc-system-complete").hidden = !complete;
+        station.querySelector(".mc-station-questions").hidden = complete;
+        feedback.hidden = complete;
+        transmit.hidden = complete;
+        feedback.textContent = "";
+        feedback.classList.toggle("mc-success", accepted);
+        transmit.classList.toggle("mc-next", accepted);
+        if (!complete) {
+            const question = questions[progress.index];
+            const select = question.querySelector("select");
+            select.disabled = accepted;
+            if (accepted) {
+                select.value = question.dataset.answer;
+                feedback.textContent = `Transmission Accepted! ${question.dataset.response} ${question.dataset.hint} System strength +10 percentage points.`;
+            }
+            transmit.textContent = accepted ? "Next Question" : "Transmit Response";
+            transmit.disabled = !accepted && !select.value;
+        }
+        find("#mc-complete").hidden = !state.every((item) => item.solved === 10);
+    }
+    stations.forEach((station, i) => {
+        const questions = [...station.querySelectorAll(".mc-question")];
+        const transmit = station.querySelector(".mc-transmit");
+        const feedback = station.querySelector(".mc-feedback");
+        questions.forEach((question) => {
+            question.querySelector("select").addEventListener("change", () => {
+                feedback.textContent = "";
+                transmit.disabled = !question.querySelector("select").value;
+            });
+        });
+        transmit.addEventListener("click", () => {
+            const progress = state[i];
+            if (progress.index >= 10) {
+                return;
+            }
+            if (progress.solved > progress.index) {
+                progress.index += 1;
+            } else {
+                const question = questions[progress.index];
+                if (question.querySelector("select").value !== question.dataset.answer) {
+                    feedback.textContent = `Try again. ${question.dataset.hint}`;
+                    return;
+                }
+                progress.solved += 1;
+                if (progress.solved === 10) {
+                    progress.index = 10;
+                }
+            }
+            save();
+            renderStation(i);
+            renderBank();
+        });
+    });
+    root.querySelectorAll(".mc-word").forEach((word) => {
+        word.addEventListener("click", () => {
+            find("#mc-popup-ru").textContent = word.dataset.mcRu;
+            find("#mc-popup-en").textContent = word.dataset.mcEn;
+            popup.showModal();
+        });
+    });
+    root.querySelectorAll("[data-mc-say]").forEach((button) => {
+        button.addEventListener("click", () => speak(button.dataset.mcSay, button.dataset.slow ? 0.65 : 0.9));
+    });
+    find("#mc-popup-hear").addEventListener("click", () => speak(find("#mc-popup-ru").textContent));
+    find("#mc-popup-close").addEventListener("click", () => popup.close());
+    stations.forEach((station, i) => {
+        station.querySelector(".mc-station-reset").addEventListener("click", () => {
+            if (state[i].solved !== 10) {
+                return;
+            }
+            state[i] = { index: 0, solved: 0 };
+            station.querySelectorAll(".mc-question select").forEach((select) => {
+                select.value = "";
+                select.disabled = false;
+            });
+            save();
+            renderStation(i);
+            renderBank();
+        });
+    });
+    stations.forEach((station, i) => renderStation(i));
+    renderBank();
+    save();
 })();
