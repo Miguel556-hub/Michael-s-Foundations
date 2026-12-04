@@ -10222,10 +10222,18 @@ function updatePodiumTensEnergy(activity, complete) {
         const cafe = room.querySelector("#crew-cafe");
         const library = room.querySelector("#ship-library");
         const lounge = room.querySelector("#observation-lounge");
+        const conference = room.querySelector("#captain-conference");
+        const treasures = room.querySelector("#russia-treasures");
+        const crypto = room.querySelector("#cryptography-lab");
         const placeholder = room.querySelector(".energy-room-placeholder");
         areas.forEach((button) => {
             button.addEventListener("click", () => {
                 if (market) {
+                    if (crypto) crypto.hidden = true;
+                    if (treasures) treasures.hidden = true;
+                    if (conference) {
+                        conference.hidden = true;
+                    }
                     if (lounge) {
                         lounge.hidden = true;
                     }
@@ -10285,7 +10293,12 @@ function updatePodiumTensEnergy(activity, complete) {
                     if (lounge) {
                         lounge.hidden = button.dataset.roomEnvironment !== "The Observation Lounge";
                     }
-                    placeholder.hidden = (lounge && !lounge.hidden) || (library && !library.hidden) || !market.hidden || (engineering && !engineering.hidden) || (mission && !mission.hidden) || (cafe && !cafe.hidden);
+                    if (conference) {
+                        conference.hidden = button.dataset.roomEnvironment !== "The Captain’s Conference Room";
+                    }
+                    if (treasures) treasures.hidden = button.dataset.roomEnvironment !== "The Treasures of Russia";
+                    if (crypto) crypto.hidden = button.dataset.roomEnvironment !== "The Cryptography Lab";
+                    placeholder.hidden = (crypto && !crypto.hidden) || (treasures && !treasures.hidden) || (conference && !conference.hidden) || (lounge && !lounge.hidden) || (library && !library.hidden) || !market.hidden || (engineering && !engineering.hidden) || (mission && !mission.hidden) || (cafe && !cafe.hidden);
                     room.querySelector(".energy-room-content").scrollTop = 0;
                 }
                 heading.textContent = button.dataset.roomEnvironment;
@@ -11495,6 +11508,7 @@ function updatePodiumTensEnergy(activity, complete) {
                 });
                 card.querySelector(".conversation-pron-next").hidden = false;
             });
+            dialog.querySelector("form[method=dialog] button").textContent = button.hasAttribute("data-tr-pron") ? "Back to the Game" : "Back to Conversation";
             dialog.showModal();
         });
     });
@@ -11527,4 +11541,2007 @@ function updatePodiumTensEnergy(activity, complete) {
     dialog.addEventListener("close", () => {
         window.speechSynthesis?.cancel();
     });
+})();
+
+// Captain's Conference Room — static HTML controls, independent saved briefing.
+(() => {
+    const root = document.getElementById('captain-conference');
+    if (!root) return;
+    const find = (selector) => root.querySelector(selector);
+    const all = (selector) => Array.from(root.querySelectorAll(selector));
+    const steps = all('[data-cf-stage]');
+    const key = 'numbers-captain-conference-v1';
+    const limits = [3, 3, 2, 3, 3, 3, 3, 2];
+    let choices = Array(8).fill(null);
+    let stage = 0;
+    let approved = false;
+    let encountered = new Set();
+    try {
+        const saved = JSON.parse(localStorage.getItem(key) || '{}');
+        if (Array.isArray(saved.choices)) {
+            choices = limits.map((limit, i) => Number.isInteger(saved.choices[i]) && saved.choices[i] >= 0 && saved.choices[i] < limit ? saved.choices[i] : null);
+        }
+        stage = Math.min(7, Math.max(0, Number(saved.stage) || 0));
+        approved = saved.approved === true;
+        encountered = new Set(Array.isArray(saved.encountered) ? saved.encountered : []);
+    } catch (error) {
+        console.warn('Conference progress unavailable.', error);
+    }
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify({ choices, stage, approved, encountered: [...encountered] }));
+        } catch (error) {
+            console.warn('Conference progress could not be saved.', error);
+        }
+    }
+    function plan() {
+        let destination = choices[1];
+        let speed = choices[2] === null ? null : [60, 120][choices[2]];
+        let crew = choices[4] === null ? null : [4, 6, 8][choices[4]];
+        if (choices[5] === 1) destination = 0;
+        if (choices[5] === 2) speed = 60;
+        if (choices[6] === 1 || choices[6] === 2) {
+            destination = 0;
+            speed = 60;
+        }
+        if (choices[6] === 2) crew = 4;
+        const distance = destination === null ? null : [120, 240, 360][destination];
+        const time = distance === null || speed === null ? null : distance * 2 / speed;
+        const fuel = time === null ? null : 100 - distance * 2 / 120 * (speed === 60 ? 10 : 20);
+        const oxygen = time === null || crew === null ? null : 200 - time * crew * 2;
+        const energy = time === null ? null : (stage >= 5 ? 90 : 100) - time * 5;
+        const reserve = choices[3] === null ? null : [10, 20, 30][choices[3]];
+        const feasible = [fuel, oxygen, energy, reserve].every(value => value !== null) && fuel >= reserve && oxygen >= 0 && energy >= 0;
+        return { destination, distance, speed, crew, time, fuel, oxygen, energy, reserve, feasible };
+    }
+    function metric(id, value, suffix = '') {
+        find('#cf-' + id).textContent = value === null || value === undefined ? '—' : value + suffix;
+    }
+    function render() {
+        const data = plan();
+        metric('objective', ['Exploration', 'Equipment delivery', 'Satellite inspection'][choices[0]]);
+        metric('destination', ['Alpha', 'Beta', 'Gamma'][data.destination]);
+        metric('distance', data.distance, ' km');
+        metric('time', data.time, ' h');
+        metric('fuel', data.fuel, ' units');
+        metric('oxygen', data.oxygen, ' units');
+        metric('energy', data.energy, ' units');
+        metric('reserve', data.reserve, ' units');
+        find('#cf-status').textContent = stage < 4 ? 'Planning in progress.' : data.feasible ? 'Resources support this plan.' : 'Review the plan: fuel reserve, oxygen or energy may be insufficient.';
+        steps.forEach((step, i) => {
+            step.hidden = i > stage;
+            step.querySelectorAll('[data-cf-if]').forEach(item => {
+                const [index, value] = item.dataset.cfIf.split(':').map(Number);
+                item.hidden = choices[index] !== value;
+            });
+            step.querySelectorAll('[data-cf-choice]').forEach(button => {
+                const selected = choices[i] === Number(button.dataset.cfChoice);
+                button.setAttribute('aria-pressed', String(selected));
+                button.closest('.cf-option').classList.toggle('is-selected', selected);
+            });
+            const next = step.querySelector('[data-cf-next]');
+            next.disabled = choices[i] === null;
+            const feedback = step.querySelector('.cf-feedback');
+            feedback.textContent = choices[i] === null ? '' : 'Recommendation recorded. You may change it at any time.';
+            if (i === 7 && choices[i] === 0 && !data.feasible) {
+                feedback.textContent = 'Арджун: План нужно изменить. — The plan needs revision. Return to an earlier choice or choose a shorter route in stage 7.';
+            }
+            if (i === 7 && choices[i] === 1) {
+                feedback.textContent = 'Review the mission display and revise any earlier recommendation.';
+            }
+            if (!step.hidden) {
+                step.querySelectorAll('.cf-word').forEach(button => {
+                    if (!button.closest('[hidden]')) encountered.add(button.textContent.trim());
+                });
+            }
+        });
+        // The station itself can be hidden while initializing; record visible stage content on entry.
+        all('[data-cf-bank]').forEach(item => {
+            item.hidden = !encountered.has(item.dataset.cfBank);
+        });
+        find('#cf-complete').hidden = !(approved && data.feasible && choices[7] === 0);
+        save();
+    }
+    function speak(text, rate) {
+        const status = find('#cf-audio-status');
+        const speech = window.speechSynthesis;
+        if (!speech || !window.SpeechSynthesisUtterance) {
+            status.textContent = 'Speech playback is unavailable.';
+            return;
+        }
+        const voice = speech.getVoices().find(item => item.lang.toLowerCase().startsWith('ru'));
+        if (!voice) {
+            status.textContent = 'Please enable a Russian speech voice.';
+            return;
+        }
+        status.textContent = '';
+        speech.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ru-RU';
+        utterance.voice = voice;
+        utterance.rate = rate;
+        speech.speak(utterance);
+    }
+    function top() {
+        root.closest('.energy-room-content').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    root.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        const gloss = find('.cf-gloss');
+        if (button.matches('.cf-word')) {
+            find('#cf-gloss-text').textContent = button.textContent + ' — ' + button.dataset.gloss;
+            const words = button.textContent.toLowerCase().match(/[а-яё]+/g) || [];
+            const available = Array.from(document.querySelectorAll('[data-pron-word]')).filter(card => words.includes(card.dataset.pronWord));
+            const opener = gloss.querySelector('.conversation-pron-open');
+            opener.dataset.words = available.map(card => card.dataset.pronWord).join(' ');
+            opener.hidden = !available.length;
+            gloss.hidden = false;
+            speak(button.textContent, 1);
+        } else if (button.matches('[data-cf-close]')) {
+            gloss.hidden = true;
+        } else if (button.matches('[data-cf-say]')) {
+            speak(button.dataset.cfSay, Number(button.dataset.rate));
+        } else if (button.matches('[data-cf-top]')) {
+            top();
+        } else if (button.matches('[data-cf-choice]')) {
+            const i = Number(button.closest('[data-cf-stage]').dataset.cfStage);
+            choices[i] = Number(button.dataset.cfChoice);
+            approved = false;
+            render();
+        } else if (button.matches('[data-cf-next]')) {
+            const i = Number(button.closest('[data-cf-stage]').dataset.cfStage);
+            if (choices[i] === null) return;
+            if (i < 7) {
+                stage = Math.max(stage, i + 1);
+                render();
+                steps[i + 1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                approved = choices[7] === 0 && plan().feasible;
+                render();
+                if (approved) find('#cf-complete').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                else if (choices[7] === 1) top();
+            }
+        } else if (button.id === 'cf-reset') {
+            if (!window.confirm('Reset only this conference briefing and its vocabulary bank?')) return;
+            choices = Array(8).fill(null);
+            stage = 0;
+            approved = false;
+            encountered.clear();
+            gloss.hidden = true;
+            render();
+            top();
+        }
+    });
+    find('#cf-english').addEventListener('change', event => {
+        root.classList.toggle('cf-no-english', !event.target.checked);
+    });
+    new MutationObserver(() => {
+        if (!root.hidden) render();
+    }).observe(root, { attributes: true, attributeFilter: ['hidden'] });
+    render();
+})();
+
+
+// Treasures of Russia — fixed HTML tiles, adaptive vocabulary and persistent boards.
+(() => {
+    const root = document.getElementById("russia-treasures");
+    if (!root) return;
+    const key = "numbers-door1-treasures-v1";
+    const vocabulary = [
+    [
+        "стул",
+        "chair",
+        0
+    ],
+    [
+        "стол",
+        "table",
+        0
+    ],
+    [
+        "шкаф",
+        "cabinet",
+        0
+    ],
+    [
+        "ключ",
+        "key",
+        0
+    ],
+    [
+        "холодильник",
+        "refrigerator",
+        0
+    ],
+    [
+        "брат",
+        "brother",
+        0
+    ],
+    [
+        "сын",
+        "son",
+        0
+    ],
+    [
+        "отец",
+        "father",
+        0
+    ],
+    [
+        "дедушка",
+        "grandfather",
+        0
+    ],
+    [
+        "дядя",
+        "uncle",
+        0
+    ],
+    [
+        "внук",
+        "grandson",
+        0
+    ],
+    [
+        "ребёнок",
+        "child",
+        0
+    ],
+    [
+        "дом",
+        "house",
+        0
+    ],
+    [
+        "этаж",
+        "floor",
+        0
+    ],
+    [
+        "кабинет",
+        "office",
+        0
+    ],
+    [
+        "магазин",
+        "store",
+        0
+    ],
+    [
+        "ресторан",
+        "restaurant",
+        0
+    ],
+    [
+        "аэропорт",
+        "airport",
+        0
+    ],
+    [
+        "вокзал",
+        "station",
+        0
+    ],
+    [
+        "поезд",
+        "train",
+        0
+    ],
+    [
+        "вагон",
+        "railcar",
+        0
+    ],
+    [
+        "автобус",
+        "bus",
+        0
+    ],
+    [
+        "самолёт",
+        "airplane",
+        0
+    ],
+    [
+        "билет",
+        "ticket",
+        0
+    ],
+    [
+        "чемодан",
+        "suitcase",
+        0
+    ],
+    [
+        "телефон",
+        "phone",
+        0
+    ],
+    [
+        "компьютер",
+        "computer",
+        0
+    ],
+    [
+        "экран",
+        "screen",
+        0
+    ],
+    [
+        "урок",
+        "lesson",
+        0
+    ],
+    [
+        "вопрос",
+        "question",
+        0
+    ],
+    [
+        "ответ",
+        "answer",
+        0
+    ],
+    [
+        "карандаш",
+        "pencil",
+        0
+    ],
+    [
+        "день",
+        "day",
+        0
+    ],
+    [
+        "лампа",
+        "lamp",
+        0
+    ],
+    [
+        "чашка",
+        "cup",
+        0
+    ],
+    [
+        "тарелка",
+        "plate",
+        0
+    ],
+    [
+        "ложка",
+        "spoon",
+        0
+    ],
+    [
+        "вилка",
+        "fork",
+        0
+    ],
+    [
+        "сестра",
+        "sister",
+        0
+    ],
+    [
+        "дочь",
+        "daughter",
+        0
+    ],
+    [
+        "мать",
+        "mother",
+        0
+    ],
+    [
+        "бабушка",
+        "grandmother",
+        0
+    ],
+    [
+        "тётя",
+        "aunt",
+        0
+    ],
+    [
+        "внучка",
+        "granddaughter",
+        0
+    ],
+    [
+        "девочка",
+        "girl",
+        0
+    ],
+    [
+        "комната",
+        "room",
+        0
+    ],
+    [
+        "квартира",
+        "apartment",
+        0
+    ],
+    [
+        "дверь",
+        "door",
+        0
+    ],
+    [
+        "улица",
+        "street",
+        0
+    ],
+    [
+        "школа",
+        "school",
+        0
+    ],
+    [
+        "библиотека",
+        "library",
+        0
+    ],
+    [
+        "аптека",
+        "pharmacy",
+        0
+    ],
+    [
+        "машина",
+        "car",
+        0
+    ],
+    [
+        "остановка",
+        "stop",
+        0
+    ],
+    [
+        "станция",
+        "station",
+        0
+    ],
+    [
+        "дорога",
+        "road",
+        0
+    ],
+    [
+        "сумка",
+        "bag",
+        0
+    ],
+    [
+        "платформа",
+        "platform",
+        0
+    ],
+    [
+        "клавиатура",
+        "keyboard",
+        0
+    ],
+    [
+        "мышь",
+        "mouse",
+        0
+    ],
+    [
+        "камера",
+        "camera",
+        0
+    ],
+    [
+        "книга",
+        "book",
+        0
+    ],
+    [
+        "тетрадь",
+        "notebook",
+        0
+    ],
+    [
+        "ручка",
+        "pen",
+        0
+    ],
+    [
+        "страница",
+        "page",
+        0
+    ],
+    [
+        "неделя",
+        "week",
+        0
+    ],
+    [
+        "окно",
+        "window",
+        0
+    ],
+    [
+        "зеркало",
+        "mirror",
+        0
+    ],
+    [
+        "кресло",
+        "armchair",
+        0
+    ],
+    [
+        "одеяло",
+        "blanket",
+        0
+    ],
+    [
+        "полотенце",
+        "towel",
+        0
+    ],
+    [
+        "имя",
+        "name",
+        0
+    ],
+    [
+        "отчество",
+        "patronymic",
+        0
+    ],
+    [
+        "лицо",
+        "face",
+        0
+    ],
+    [
+        "поколение",
+        "generation",
+        0
+    ],
+    [
+        "семейство",
+        "family group",
+        0
+    ],
+    [
+        "существо",
+        "being",
+        0
+    ],
+    [
+        "животное",
+        "animal",
+        0
+    ],
+    [
+        "здание",
+        "building",
+        0
+    ],
+    [
+        "село",
+        "village",
+        0
+    ],
+    [
+        "место",
+        "place",
+        0
+    ],
+    [
+        "помещение",
+        "room or premises",
+        0
+    ],
+    [
+        "общежитие",
+        "dormitory",
+        0
+    ],
+    [
+        "кафе",
+        "café",
+        0
+    ],
+    [
+        "отделение",
+        "branch",
+        0
+    ],
+    [
+        "такси",
+        "taxi",
+        0
+    ],
+    [
+        "колесо",
+        "wheel",
+        0
+    ],
+    [
+        "сиденье",
+        "seat",
+        0
+    ],
+    [
+        "судно",
+        "vessel",
+        0
+    ],
+    [
+        "крыло",
+        "wing",
+        0
+    ],
+    [
+        "расписание",
+        "schedule",
+        0
+    ],
+    [
+        "устройство",
+        "device",
+        0
+    ],
+    [
+        "сообщение",
+        "message",
+        0
+    ],
+    [
+        "приложение",
+        "application",
+        0
+    ],
+    [
+        "слово",
+        "word",
+        0
+    ],
+    [
+        "упражнение",
+        "exercise",
+        0
+    ],
+    [
+        "задание",
+        "task",
+        0
+    ],
+    [
+        "письмо",
+        "letter",
+        0
+    ],
+    [
+        "яблоко",
+        "apple",
+        0
+    ],
+    [
+        "кофе",
+        "coffee",
+        1
+    ],
+    [
+        "чай",
+        "tea",
+        1
+    ],
+    [
+        "сахар",
+        "sugar",
+        1
+    ],
+    [
+        "хлеб",
+        "bread",
+        1
+    ],
+    [
+        "сыр",
+        "cheese",
+        1
+    ],
+    [
+        "бутылка",
+        "bottle",
+        1
+    ],
+    [
+        "глава",
+        "chapter",
+        1
+    ],
+    [
+        "путешествие",
+        "journey",
+        1
+    ],
+    [
+        "оборудование",
+        "equipment",
+        1
+    ],
+    [
+        "спутник",
+        "satellite",
+        1
+    ],
+    [
+        "данные",
+        "data",
+        1
+    ],
+    [
+        "топливо",
+        "fuel",
+        1
+    ],
+    [
+        "кислород",
+        "oxygen",
+        1
+    ],
+    [
+        "расстояние",
+        "distance",
+        1
+    ],
+    [
+        "время",
+        "time",
+        1
+    ],
+    [
+        "экипаж",
+        "crew",
+        1
+    ],
+    [
+        "резерв",
+        "reserve",
+        1
+    ],
+    [
+        "скорость",
+        "speed",
+        1
+    ],
+    [
+        "час",
+        "hour",
+        1
+    ],
+    [
+        "рубль",
+        "ruble",
+        1
+    ],
+    [
+        "сумма",
+        "amount",
+        2
+    ],
+    [
+        "число",
+        "number",
+        2
+    ],
+    [
+        "процент",
+        "percent",
+        2
+    ],
+    [
+        "метр",
+        "meter",
+        2
+    ],
+    [
+        "сантиметр",
+        "centimeter",
+        2
+    ],
+    [
+        "миллиметр",
+        "millimeter",
+        2
+    ],
+    [
+        "километр",
+        "kilometer",
+        2
+    ],
+    [
+        "миля",
+        "mile",
+        2
+    ],
+    [
+        "дюйм",
+        "inch",
+        2
+    ],
+    [
+        "ярд",
+        "yard",
+        2
+    ],
+    [
+        "грамм",
+        "gram",
+        2
+    ],
+    [
+        "литр",
+        "liter",
+        2
+    ],
+    [
+        "куб",
+        "cube",
+        2
+    ],
+    [
+        "сфера",
+        "sphere",
+        2
+    ],
+    [
+        "шар",
+        "solid ball",
+        2
+    ],
+    [
+        "радиус",
+        "radius",
+        2
+    ],
+    [
+        "диаметр",
+        "diameter",
+        2
+    ],
+    [
+        "окружность",
+        "circumference",
+        2
+    ],
+    [
+        "длина",
+        "length",
+        2
+    ],
+    [
+        "ширина",
+        "width",
+        2
+    ],
+    [
+        "высота",
+        "height",
+        2
+    ],
+    [
+        "глубина",
+        "depth",
+        2
+    ],
+    [
+        "толщина",
+        "thickness",
+        2
+    ],
+    [
+        "ребро",
+        "edge",
+        2
+    ],
+    [
+        "грань",
+        "face",
+        2
+    ],
+    [
+        "вершина",
+        "vertex",
+        2
+    ],
+    [
+        "диагональ",
+        "diagonal",
+        2
+    ],
+    [
+        "площадь",
+        "area",
+        2
+    ],
+    [
+        "объём",
+        "volume",
+        2
+    ]
+];
+    const small = ["", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять", "десять", "одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать", "семнадцать", "восемнадцать", "девятнадцать"];
+    const ordinal = ["", "первый", "второй", "третий", "четвёртый", "пятый", "шестой", "седьмой", "восьмой", "девятый", "десятый", "одиннадцатый", "двенадцатый", "тринадцатый", "четырнадцатый", "пятнадцатый", "шестнадцатый", "семнадцатый", "восемнадцатый", "девятнадцатый"];
+    const tens = ["", "", "двадцать", "тридцать", "сорок", "пятьдесят", "шестьдесят", "семьдесят", "восемьдесят", "девяносто"];
+    const ordinalTens = ["", "", "двадцатый", "тридцатый", "сороковой", "пятидесятый", "шестидесятый", "семидесятый", "восьмидесятый", "девяностый"];
+    const hundreds = ["", "сто", "двести", "триста", "четыреста", "пятьсот", "шестьсот", "семьсот", "восемьсот", "девятьсот"];
+    const ordinalHundreds = ["", "сотый", "двухсотый", "трёхсотый", "четырёхсотый", "пятисотый", "шестисотый", "семисотый", "восьмисотый", "девятисотый"];
+    function spell(n, isOrdinal) {
+        if (n < 20) {
+            return (isOrdinal ? ordinal : small)[n];
+        }
+        if (n < 100) {
+            const t = Math.floor(n / 10);
+            const r = n % 10;
+            return r ? `${tens[t]} ${spell(r, isOrdinal)}` : (isOrdinal ? ordinalTens : tens)[t];
+        }
+        const h = Math.floor(n / 100);
+        const r = n % 100;
+        return r ? `${hundreds[h]} ${spell(r, isOrdinal)}` : (isOrdinal ? ordinalHundreds : hundreds)[h];
+    }
+    for (let n = 0; n <= 999; n++) {
+        vocabulary.push([n === 0 ? "ноль" : spell(n, false), String(n), 2]);
+        if (n > 0) {
+            const suffix = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n % 10] || "th");
+            vocabulary.push([spell(n, true), n + suffix, 2]);
+        }
+    }
+    const byWord = new Map(vocabulary.map(word => [word[0], word]));
+    const sizes = [12, 18, 24, 24];
+    const treasures = {
+    "st-basil": {
+        "ru": "Собо́р Васи́лия Блаже́нного",
+        "name": "Saint Basil’s Cathedral",
+        "location": "Moscow",
+        "history": "Commissioned by Ivan IV, the cathedral was built between 1555 and 1561 to commemorate the conquest of Kazan.",
+        "fact": "Its colorful domes crown a group of interconnected churches."
+    },
+    "hermitage": {
+        "ru": "Эрмита́ж",
+        "name": "The Hermitage",
+        "location": "Saint Petersburg",
+        "history": "Catherine II began the imperial art collection in 1764. The museum now occupies several buildings, including the Winter Palace.",
+        "fact": "The Winter Palace was once a residence of Russian emperors."
+    },
+    "bolshoi-theater": {
+        "ru": "Большо́й теа́тр",
+        "name": "Bolshoi Theatre",
+        "location": "Moscow",
+        "history": "The theatre traces its history to 1776. Its present historic building reopened in 1856 after a fire.",
+        "fact": "Bolshoi means large or grand in Russian."
+    },
+    "garibaldi": {
+        "ru": "За́мок Гариба́льди",
+        "name": "Garibaldi Castle",
+        "location": "Khryashchevka, Samara region",
+        "history": "This modern castle was designed in a romantic Gothic Revival style, drawing inspiration from medieval European architecture.",
+        "fact": "Despite its medieval appearance, it is a modern creation."
+    },
+    "cathedral-peter-paul": {
+        "ru": "Собо́р Святы́х Петра́ и Па́вла",
+        "name": "Cathedral of Saints Peter and Paul",
+        "location": "Peterhof",
+        "history": "Built between 1894 and 1905, the cathedral stands near Olga’s Pond and exemplifies Russian Revival architecture.",
+        "fact": "It is distinct from the cathedral inside the Peter and Paul Fortress."
+    },
+    "catherine-palace": {
+        "ru": "Екатери́нинский дворе́ц",
+        "name": "Catherine Palace",
+        "location": "Pushkin, Saint Petersburg",
+        "history": "Established in 1717 for Catherine I, the palace was transformed under Empress Elizabeth into a Russian Baroque masterpiece.",
+        "fact": "It houses the reconstructed Amber Room."
+    },
+    "izmailovo-kremlin": {
+        "ru": "Изма́йловский кремль",
+        "name": "Izmailovo Kremlin",
+        "location": "Moscow",
+        "history": "This modern cultural complex draws inspiration from traditional Russian wooden architecture and fairy-tale imagery.",
+        "fact": "It is not the historic Moscow Kremlin; it is a separate cultural and entertainment complex."
+    },
+    "mikhailovsky-castle": {
+        "ru": "Миха́йловский за́мок",
+        "name": "Mikhailovsky Castle",
+        "location": "Saint Petersburg",
+        "history": "Built for Emperor Paul I and completed in 1801, the castle served briefly as his imperial residence.",
+        "fact": "It is also known as the Engineers’ Castle and now houses collections of the Russian Museum."
+    },
+    "peter-paul-fortress": {
+        "ru": "Петропа́вловская кре́пость",
+        "name": "Peter and Paul Fortress",
+        "location": "Saint Petersburg",
+        "history": "Founded in 1703 under Peter the Great, the fortress marks the beginnings of Saint Petersburg.",
+        "fact": "Its cathedral is the burial place of many Russian emperors and empresses."
+    },
+    "peterhof": {
+        "ru": "Петерго́ф",
+        "name": "Peterhof",
+        "location": "Peterhof, Saint Petersburg",
+        "history": "Peter the Great established this imperial residence in the early eighteenth century, with elaborate gardens and fountains.",
+        "fact": "Many of its fountains operate using gravity rather than pumps."
+    },
+    "russian-embassy": {
+        "ru": "Посо́льство Росси́и",
+        "name": "Russian Embassy",
+        "location": "Location to be confirmed",
+        "history": "An embassy represents a country abroad and supports diplomatic relations with its host country.",
+        "fact": "The Russian word посольство means embassy. The specific building’s history depends on its location."
+    },
+    "smolny-cathedral": {
+        "ru": "Смо́льный собо́р",
+        "name": "Smolny Cathedral",
+        "location": "Saint Petersburg",
+        "history": "Begun in 1748 under Empress Elizabeth, the cathedral was designed by Bartolomeo Rastrelli in the Baroque style and completed in the nineteenth century.",
+        "fact": "Its blue-and-white exterior is a distinctive feature of the Smolny ensemble."
+    }
+};
+    const images = Object.keys(treasures);
+    const originalImages = images.slice(0, 4);
+    const imagePath = image => `../../Images/numbers/door-1-image-reveal-${image}.png`;
+    let state = { boards: {}, mastery: {}, discovered: {} };
+    try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved && saved.boards && saved.mastery && saved.discovered) state = saved;
+    } catch (error) {
+        console.warn("Treasure progress could not be loaded", error);
+    }
+    originalImages.forEach((image, i) => {
+        if (state.boards[i] && !treasures[state.boards[i].image]) state.boards[i].image = image;
+        if (state.discovered[i]) {
+            state.discovered[image] = true;
+            delete state.discovered[i];
+        }
+    });
+    function nextImage(i) {
+        const previous = state.boards[i]?.image;
+        const occupied = Object.entries(state.boards).filter(([index]) => Number(index) !== i).map(([, board]) => board.image);
+        const candidates = images.filter(image => image !== previous);
+        const pools = [
+            candidates.filter(image => !state.discovered[image] && !occupied.includes(image)),
+            candidates.filter(image => !state.discovered[image]),
+            candidates.filter(image => !occupied.includes(image)),
+            candidates
+        ];
+        const pool = pools.find(items => items.length);
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
+    const save = () => {
+        try { localStorage.setItem(key, JSON.stringify(state)); }
+        catch (error) { console.warn("Treasure progress could not be saved", error); }
+    };
+    const shuffle = list => {
+        for (let i = list.length - 1; i > 0; i--) {
+            const k = Math.floor(Math.random() * (i + 1));
+            [list[i], list[k]] = [list[k], list[i]];
+        }
+        return list;
+    };
+    function choose(pool, count, used, meanings) {
+        const result = [];
+        while (result.length < count) {
+            const available = pool.filter(w => !used.has(w[0]) && !meanings.has(w[1]));
+            if (!available.length) break;
+            const weights = available.map(w => {
+                const m = state.mastery[w[0]] || { good: 0, bad: 0 };
+                return Math.max(0.2, (1 + m.bad * 2) / (1 + m.good));
+            });
+            let draw = Math.random() * weights.reduce((a, b) => a + b, 0);
+            let index = 0;
+            while (index < weights.length - 1 && (draw -= weights[index]) >= 0) index++;
+            const word = available[index];
+            used.add(word[0]);
+            meanings.add(word[1]);
+            result.push(word);
+        }
+        return result;
+    }
+    function fresh(i) {
+        const used = new Set();
+        const meanings = new Set();
+        const ordinary = vocabulary.filter(w => w[2] < 2);
+        const technical = vocabulary.filter(w => w[2] === 2 && !/^\d/.test(w[1]));
+        const numbers = vocabulary.filter(w => /^\d/.test(w[1]));
+        let words;
+        if (i === 0) words = choose(vocabulary.filter(w => w[2] === 0), sizes[i], used, meanings);
+        else if (i === 1) words = choose(ordinary.concat(technical), sizes[i], used, meanings);
+        else if (i === 2) words = choose(technical, 12, used, meanings).concat(choose(numbers, 12, used, meanings));
+        else words = choose(ordinary, 12, used, meanings).concat(choose(technical, 6, used, meanings), choose(numbers, 6, used, meanings));
+        words = words.concat(choose(vocabulary, sizes[i] - words.length, used, meanings));
+        const tiles = shuffle(words.flatMap(w => [{word:w[0], side:0}, {word:w[0], side:1}]));
+        state.boards[i] = { tiles, matched: [], misses: 0, image: state.boards[i] ? nextImage(i) : (Object.values(state.boards).some(board => board.image === originalImages[i]) ? nextImage(i) : originalImages[i]) };
+        save();
+    }
+    function fillStory(container, image) {
+        const story = treasures[image];
+        if (!story) return;
+        Object.entries(story).forEach(([field, value]) => {
+            container.querySelector(`[data-tr-story-field="${field}"]`).textContent = value;
+        });
+        container.querySelector("[data-tr-story-audio]").dataset.name = story.ru;
+    }
+    function gallery() {
+        root.querySelector(".tr-count").textContent = `Treasures discovered: ${images.filter(image => state.discovered[image]).length} of ${images.length}`;
+        originalImages.forEach((image, i) => {
+            const board = state.boards[i];
+            const complete = board && board.matched.length === sizes[i] * 2;
+            const cover = root.querySelector(`[data-tr-cover="${i}"]`);
+            cover.style.backgroundImage = complete ? `url(${imagePath(board.image)})` : "";
+            cover.textContent = complete ? "" : "?";
+            root.querySelector(`[data-tr-status="${i}"]`).textContent = complete ? "Discovered • View story" : "Undiscovered";
+        });
+        root.querySelectorAll("[data-tr-collection]").forEach(button => {
+            const image = button.dataset.trCollection;
+            const discovered = !!state.discovered[image];
+            button.disabled = !discovered;
+            button.querySelector(".tr-collection-cover").style.backgroundImage = discovered ? `url(${imagePath(image)})` : "";
+            button.querySelector(".tr-collection-cover").textContent = discovered ? "" : "?";
+            button.querySelector(".tr-collection-name").textContent = discovered ? treasures[image].name : "Hidden treasure";
+        });
+    }
+    function speak(word) {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+        const utterance = new SpeechSynthesisUtterance(word.replace(/\u0301/g, ""));
+        utterance.lang = "ru-RU";
+        utterance.rate = 0.85;
+        const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith("ru"));
+        if (voice) utterance.voice = voice;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(utterance);
+    }
+    root.querySelectorAll("[data-tr-board]").forEach(panel => {
+        const i = Number(panel.dataset.trBoard);
+        const buttons = [...panel.querySelectorAll("[data-tr-tile]")];
+        const feedback = panel.querySelector(".tr-feedback");
+        let selected = -1;
+        let busy = false;
+        let timer;
+        let lastRussian = "";
+        const pronButton = panel.querySelector("[data-tr-pron]");
+        function updatePronunciation() {
+            const words = lastRussian.toLowerCase().replace(/\u0301/g, "").split(/\s+/);
+            const available = words.filter(word => document.querySelector(`#conversation-pron-dialog [data-pron-word="${word}"]`));
+            pronButton.dataset.words = available.join(" ");
+            pronButton.hidden = !available.length;
+        }
+        function render() {
+            const board = state.boards[i];
+            buttons.forEach((button, index) => {
+                const tile = board.tiles[index];
+                const word = byWord.get(tile.word);
+                button.textContent = word[tile.side];
+                button.lang = tile.side ? "en" : "ru";
+                button.disabled = board.matched.includes(index);
+                button.classList.toggle("tr-matched", button.disabled);
+                button.classList.toggle("tr-selected", selected === index);
+                button.setAttribute("aria-pressed", String(selected === index));
+            });
+            const count = board.matched.length / 2;
+            const percent = Math.round(count / sizes[i] * 100);
+            panel.querySelector(".tr-progress").textContent = `${count} / ${sizes[i]} pairs • ${percent}% revealed • ${board.misses} missed matches`;
+            panel.querySelector(".tr-meter").value = percent;
+            panel.querySelector(".tr-board").style.setProperty("--tr-image", `url(${imagePath(board.image)})`);
+            const reward = panel.querySelector(".tr-reward");
+            reward.hidden = count !== sizes[i];
+            if (!reward.hidden) fillStory(reward, board.image);
+        }
+        function clear() {
+            clearTimeout(timer);
+            busy = false;
+            selected = -1;
+            buttons.forEach(b => b.classList.remove("tr-wrong", "tr-right"));
+        }
+        root.querySelector(`[data-tr-open="${i}"]`).addEventListener("click", () => {
+            if (!state.boards[i]) fresh(i);
+            root.querySelector(".tr-gallery").hidden = true;
+            root.querySelectorAll("[data-tr-board]").forEach(p => p.hidden = p !== panel);
+            clear();
+            lastRussian = "";
+            updatePronunciation();
+            render();
+            feedback.textContent = state.boards[i].matched.length === buttons.length ? "Treasure discovered! Read its story below the picture." : "Select two matching tiles.";
+            root.closest(".energy-room-content").scrollTop = 0;
+        });
+        buttons.forEach((button, index) => button.addEventListener("click", () => {
+            if (busy || button.disabled) return;
+            const board = state.boards[i];
+            const tile = board.tiles[index];
+            if (!tile.side) {
+                lastRussian = tile.word;
+                updatePronunciation();
+                if (i < 2) speak(tile.word);
+            }
+            if (selected === index) { selected = -1; render(); return; }
+            if (selected < 0 || board.tiles[selected].side === tile.side) {
+                selected = index;
+                render();
+                return;
+            }
+            const first = selected;
+            const other = board.tiles[first];
+            const correct = other.word === tile.word;
+            const russian = tile.side ? other.word : tile.word;
+            const record = state.mastery[russian] ||= { good: 0, bad: 0 };
+            busy = true;
+            selected = -1;
+            if (correct) {
+                record.good++;
+                board.matched.push(first, index);
+                if (board.matched.length === buttons.length) state.discovered[board.image] = true;
+            } else {
+                record.bad++;
+                board.misses++;
+            }
+            save();
+            const css = correct ? "tr-right" : "tr-wrong";
+            buttons[first].classList.add(css);
+            button.classList.add(css);
+            feedback.textContent = correct ? "Correct match!" : "Not quite. Try again.";
+            timer = setTimeout(() => {
+                clear();
+                render();
+                gallery();
+                if (board.matched.length === buttons.length) feedback.textContent = "Treasure discovered!";
+            }, 450);
+        }));
+        panel.querySelector("[data-tr-reset]").addEventListener("click", () => {
+            clear();
+            fresh(i);
+            lastRussian = "";
+            updatePronunciation();
+            render();
+            feedback.textContent = "A fresh vocabulary board and a different hidden treasure await you!";
+        });
+        panel.querySelector("[data-tr-back]").addEventListener("click", () => {
+            clear();
+            panel.hidden = true;
+            root.querySelector(".tr-gallery").hidden = false;
+            gallery();
+        });
+        panel.querySelector("[data-tr-audio]").addEventListener("click", () => {
+            if (lastRussian) speak(lastRussian);
+            else feedback.textContent = "Select a Russian tile first.";
+        });
+        panel.querySelector("[data-tr-top]").addEventListener("click", () => root.closest(".energy-room-content").scrollTo({top:0, behavior:"smooth"}));
+    });
+    root.querySelector("[data-tr-mastery-reset]").addEventListener("click", () => {
+        if (window.confirm("Clear vocabulary mastery records? Your boards and discovered pictures will remain.")) {
+            state.mastery = {};
+            save();
+        }
+    });
+    const storyDialog = root.querySelector("[data-tr-story-dialog]");
+    root.querySelectorAll("[data-tr-story-audio]").forEach(button => {
+        button.addEventListener("click", () => speak(button.dataset.name || ""));
+    });
+    root.querySelectorAll("[data-tr-collection]").forEach(button => {
+        button.addEventListener("click", () => {
+            const image = button.dataset.trCollection;
+            if (!state.discovered[image]) return;
+            fillStory(storyDialog, image);
+            const photo = storyDialog.querySelector("img");
+            photo.src = imagePath(image);
+            photo.alt = treasures[image].name;
+            storyDialog.showModal();
+        });
+    });
+    storyDialog.querySelector("[data-tr-story-close]").addEventListener("click", () => storyDialog.close());
+    save();
+    gallery();
+})();
+
+// Cryptography Lab — all controls are authored in HTML.
+(() => {
+    const root = document.getElementById("cryptography-lab");
+    if (!root) return;
+    const pools = {
+    "3": [
+        [
+            "сын",
+            "son"
+        ],
+        [
+            "дом",
+            "house"
+        ],
+        [
+            "имя",
+            "name"
+        ],
+        [
+            "чай",
+            "tea"
+        ],
+        [
+            "сыр",
+            "cheese"
+        ],
+        [
+            "час",
+            "hour"
+        ],
+        [
+            "ярд",
+            "yard"
+        ],
+        [
+            "куб",
+            "cube"
+        ],
+        [
+            "шар",
+            "solid ball"
+        ],
+        [
+            "три",
+            "three"
+        ],
+        [
+            "два",
+            "two"
+        ],
+        [
+            "сто",
+            "one hundred"
+        ]
+    ],
+    "5": [
+        [
+            "поезд",
+            "train"
+        ],
+        [
+            "вагон",
+            "railcar"
+        ],
+        [
+            "билет",
+            "ticket"
+        ],
+        [
+            "экран",
+            "screen"
+        ],
+        [
+            "ответ",
+            "answer"
+        ],
+        [
+            "лампа",
+            "lamp"
+        ],
+        [
+            "чашка",
+            "cup"
+        ],
+        [
+            "ложка",
+            "spoon"
+        ],
+        [
+            "вилка",
+            "fork"
+        ],
+        [
+            "дверь",
+            "door"
+        ],
+        [
+            "улица",
+            "street"
+        ],
+        [
+            "школа",
+            "school"
+        ],
+        [
+            "сумка",
+            "bag"
+        ],
+        [
+            "книга",
+            "book"
+        ],
+        [
+            "ручка",
+            "pen"
+        ],
+        [
+            "место",
+            "place"
+        ],
+        [
+            "такси",
+            "taxi"
+        ],
+        [
+            "судно",
+            "vessel"
+        ],
+        [
+            "крыло",
+            "wing"
+        ],
+        [
+            "слово",
+            "word"
+        ],
+        [
+            "сахар",
+            "sugar"
+        ],
+        [
+            "глава",
+            "chapter"
+        ],
+        [
+            "время",
+            "time"
+        ],
+        [
+            "рубль",
+            "ruble"
+        ],
+        [
+            "сумма",
+            "amount"
+        ],
+        [
+            "число",
+            "number"
+        ],
+        [
+            "грамм",
+            "gram"
+        ],
+        [
+            "сфера",
+            "sphere"
+        ],
+        [
+            "длина",
+            "length"
+        ],
+        [
+            "ребро",
+            "edge"
+        ],
+        [
+            "грань",
+            "face"
+        ],
+        [
+            "объём",
+            "volume"
+        ]
+    ],
+    "7": [
+        [
+            "дедушка",
+            "grandfather"
+        ],
+        [
+            "ребёнок",
+            "child"
+        ],
+        [
+            "кабинет",
+            "office"
+        ],
+        [
+            "магазин",
+            "store"
+        ],
+        [
+            "автобус",
+            "bus"
+        ],
+        [
+            "самолёт",
+            "airplane"
+        ],
+        [
+            "чемодан",
+            "suitcase"
+        ],
+        [
+            "телефон",
+            "phone"
+        ],
+        [
+            "тарелка",
+            "plate"
+        ],
+        [
+            "бабушка",
+            "grandmother"
+        ],
+        [
+            "девочка",
+            "girl"
+        ],
+        [
+            "комната",
+            "room"
+        ],
+        [
+            "станция",
+            "station"
+        ],
+        [
+            "тетрадь",
+            "notebook"
+        ],
+        [
+            "зеркало",
+            "mirror"
+        ],
+        [
+            "сиденье",
+            "seat"
+        ],
+        [
+            "задание",
+            "task"
+        ],
+        [
+            "бутылка",
+            "bottle"
+        ],
+        [
+            "спутник",
+            "satellite"
+        ],
+        [
+            "топливо",
+            "fuel"
+        ],
+        [
+            "процент",
+            "percent"
+        ],
+        [
+            "диаметр",
+            "diameter"
+        ],
+        [
+            "глубина",
+            "depth"
+        ],
+        [
+            "толщина",
+            "thickness"
+        ],
+        [
+            "вершина",
+            "vertex"
+        ],
+        [
+            "площадь",
+            "area"
+        ]
+    ],
+    "9": [
+        [
+            "компьютер",
+            "computer"
+        ],
+        [
+            "остановка",
+            "stop"
+        ],
+        [
+            "платформа",
+            "platform"
+        ],
+        [
+            "полотенце",
+            "towel"
+        ],
+        [
+            "поколение",
+            "generation"
+        ],
+        [
+            "семейство",
+            "family group"
+        ],
+        [
+            "помещение",
+            "room or premises"
+        ],
+        [
+            "общежитие",
+            "dormitory"
+        ],
+        [
+            "отделение",
+            "branch"
+        ],
+        [
+            "сообщение",
+            "message"
+        ],
+        [
+            "сантиметр",
+            "centimeter"
+        ],
+        [
+            "миллиметр",
+            "millimeter"
+        ],
+        [
+            "диагональ",
+            "diagonal"
+        ],
+        [
+            "пятьдесят",
+            "fifty"
+        ],
+        [
+            "семьдесят",
+            "seventy"
+        ]
+    ],
+    "12": [
+        [
+            "оборудование",
+            "equipment"
+        ],
+        [
+            "четырнадцать",
+            "fourteen"
+        ],
+        [
+            "восемнадцать",
+            "eighteen"
+        ],
+        [
+            "девятнадцать",
+            "nineteen"
+        ]
+    ]
+};
+    const phrases = [
+    [
+        "У нас три книги",
+        "We have three books"
+    ],
+    [
+        "У меня два стула",
+        "I have two chairs"
+    ],
+    [
+        "У нас пять яблок",
+        "We have five apples"
+    ],
+    [
+        "У меня один билет",
+        "I have one ticket"
+    ],
+    [
+        "У нас четыре чашки",
+        "We have four cups"
+    ],
+    [
+        "У меня три брата",
+        "I have three brothers"
+    ],
+    [
+        "У нас два телефона",
+        "We have two phones"
+    ],
+    [
+        "У меня пять рублей",
+        "I have five rubles"
+    ],
+    [
+        "У нас десять минут",
+        "We have ten minutes"
+    ],
+    [
+        "У меня одна книга",
+        "I have one book"
+    ],
+    [
+        "У нас три окна",
+        "We have three windows"
+    ],
+    [
+        "У меня два ключа",
+        "I have two keys"
+    ],
+    [
+        "У нас семь столов",
+        "We have seven tables"
+    ],
+    [
+        "У меня четыре яблока",
+        "I have four apples"
+    ],
+    [
+        "У нас шесть стульев",
+        "We have six chairs"
+    ],
+    [
+        "У меня один чемодан",
+        "I have one suitcase"
+    ],
+    [
+        "У нас восемь книг",
+        "We have eight books"
+    ],
+    [
+        "У меня девять рублей",
+        "I have nine rubles"
+    ],
+    [
+        "У нас два билета",
+        "We have two tickets"
+    ],
+    [
+        "У меня три сестры",
+        "I have three sisters"
+    ],
+    [
+        "У нас пять минут",
+        "We have five minutes"
+    ],
+    [
+        "У меня одна чашка",
+        "I have one cup"
+    ],
+    [
+        "У нас два компьютера",
+        "We have two computers"
+    ],
+    [
+        "У меня четыре книги",
+        "I have four books"
+    ],
+    [
+        "У нас три вагона",
+        "We have three railcars"
+    ],
+    [
+        "У меня два карандаша",
+        "I have two pencils"
+    ],
+    [
+        "У нас десять яблок",
+        "We have ten apples"
+    ],
+    [
+        "У меня один телефон",
+        "I have one phone"
+    ],
+    [
+        "У нас семь билетов",
+        "We have seven tickets"
+    ],
+    [
+        "У меня три ключа",
+        "I have three keys"
+    ]
+];
+    const alphabet = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+    const names = 'а бэ вэ гэ дэ е ё жэ зэ и и-краткое ка эл эм эн о пэ эр эс тэ у эф ха цэ че ша ща твёрдый-знак ы мягкий-знак э ю я'.split(' ');
+    const numbers = ['','один','два','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать','двадцать','двадцать один','двадцать два','двадцать три','двадцать четыре','двадцать пять','двадцать шесть','двадцать семь','двадцать восемь','двадцать девять','тридцать','тридцать один','тридцать два','тридцать три'];
+    const q = selector => root.querySelector(selector);
+    const all = selector => [...root.querySelectorAll(selector)];
+    const action = name => q(`[data-cl-action="${name}"]`);
+    const field = name => q(`[data-cl-${name}]`);
+    const storage = 'numbers-cryptography-v1';
+    let state = {level:'3', rounds:{}, earned:{}};
+    try {
+        const saved = JSON.parse(localStorage.getItem(storage));
+        if (saved && saved.rounds && saved.earned) state = saved;
+    } catch (error) { /* Storage unavailable. */ }
+    let selected = 0;
+    let generation = 0;
+    const round = () => state.rounds[state.level];
+    const master = () => state.level === 'master';
+    const bank = () => master() ? phrases : pools[state.level];
+    function save() {
+        try { localStorage.setItem(storage, JSON.stringify(state)); } catch (error) { /* Storage unavailable. */ }
+    }
+    function fresh(previous, retry = false) {
+        const choices = bank().filter(pair => pair[0] !== previous?.pair[0]);
+        const pair = retry && previous ? previous.pair : (choices.length ? choices : bank())[Math.floor(Math.random() * (choices.length || bank().length))];
+        return {pair, fullPhrase:true, index:0, nums:[], letters:[], verified:false, done:false, accepted:!master() || retry};
+    }
+    function word() {
+        return round().pair[0].replaceAll(' ', '').toUpperCase();
+    }
+    function codes() {
+        return [...word()].map(letter => alphabet.indexOf(letter) + 1);
+    }
+    function stop() {
+        generation++;
+        window.speechSynthesis?.cancel();
+        root.classList.remove('cl-speaking');
+        updateMonitor();
+    }
+    function speak(items, rate = .85, boundaries = [], transmission = false) {
+        stop();
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            field('feedback').textContent = 'Russian speech is unavailable in this browser.';
+            return;
+        }
+        const token = generation;
+        root.classList.add('cl-speaking');
+        updateMonitor();
+        function play(i) {
+            if (token !== generation) return;
+            if (i >= items.length) {
+                if (transmission) {
+                    round().heard = true;
+                    save();
+                }
+                root.classList.remove('cl-speaking');
+        updateMonitor();
+                return;
+            }
+            const u = new SpeechSynthesisUtterance(items[i]);
+            u.lang = 'ru-RU';
+            u.rate = rate;
+            const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('ru'));
+            if (voice) u.voice = voice;
+            u.onend = () => setTimeout(() => play(i + 1), boundaries.includes(i + 1) ? 1800 : 850);
+            u.onerror = () => {
+                if (token === generation) {
+                    root.classList.remove('cl-speaking');
+        updateMonitor();
+                    field('feedback').textContent = 'Audio interrupted or unavailable. Try again.';
+                }
+            };
+            speechSynthesis.speak(u);
+        }
+        play(0);
+    }
+    function wordBoundaries() {
+        let count = 0;
+        return round().pair[0].split(' ').slice(0, -1).map(part => {
+            count += part.length;
+            return count;
+        });
+    }
+    function updateMonitor() {
+        const r = round();
+        const total = word().length;
+        const entered = r.letters.slice(0, total).filter(Boolean).length;
+        const verified = r.verified ? total : 0;
+        field('monitor-numbers').textContent = `${verified} / ${total}`;
+        field('monitor-letters').textContent = `${entered} / ${total}`;
+        q('#cl-monitor-numbers').max = total;
+        q('#cl-monitor-numbers').value = verified;
+        q('#cl-monitor-letters').max = total;
+        q('#cl-monitor-letters').value = entered;
+        const intercepted = Boolean(r.heard || r.verified);
+        const speaking = root.classList.contains('cl-speaking');
+        field('monitor-signal').textContent = r.done ? 'MESSAGE DECIPHERED' :
+            speaking ? 'AUDIO PLAYBACK ACTIVE' : r.verified ? 'DECODING ACTIVE' :
+            intercepted ? 'SIGNAL ACQUIRED' : 'AWAITING TRANSMISSION';
+        const steps = [intercepted, r.verified, r.done, r.done];
+        all('[data-cl-monitor-step]').forEach((item, index) => {
+            item.classList.toggle('is-done', Boolean(steps[index]));
+            item.classList.toggle('is-active', index === 2 && r.verified && !r.done);
+        });
+        q('.cl-monitor').classList.toggle('is-complete', r.done);
+    }
+    function render() {
+        const r = round();
+        const complete = r.done;
+        const boundaries = wordBoundaries();
+        field('intro').hidden = r.accepted;
+        field('work').hidden = !r.accepted;
+        root.classList.toggle('cl-complete', master() && complete);
+        all('[data-cl-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.clLevel === state.level)));
+        field('stage').textContent = master() ? `Classified message · ${word().length} numerical clues · ${r.pair[0].split(' ').length} words` : `${word().length} numerical clues`;
+        all('[data-cl-slot]').forEach((slot,i) => {
+            slot.hidden = i >= word().length;
+            const input = slot.querySelector('input');
+            input.value = r.nums[i] || '';
+            input.disabled = r.verified;
+            slot.classList.toggle('cl-word-start', boundaries.includes(i));
+        });
+        all('[data-cl-letter-slot]').forEach((slot, i) => {
+            slot.hidden = i >= word().length;
+            slot.classList.toggle('cl-word-start', boundaries.includes(i));
+            slot.querySelector('[data-cl-code]').textContent = r.verified ? r.nums[i] : '—';
+            const pick = slot.querySelector('[data-cl-pick]');
+            pick.textContent = r.letters[i] || '?';
+            pick.disabled = !r.verified || r.done;
+            pick.classList.toggle('cl-selected', r.verified && !r.done && i === selected);
+        });
+        action('verify').disabled = r.verified;
+        action('decode').disabled = !r.verified || r.done;
+        field('result').hidden = !r.done;
+        field('result-title').textContent = complete ? (master() ? 'MISSION ACCOMPLISHED — MASTER CRYPTOGRAPHER' : 'Transmission deciphered!') : 'Word deciphered!';
+        field('russian').textContent = complete ? r.pair[0] : word();
+        field('english').textContent = complete ? r.pair[1] : 'Continue decoding to reveal the complete message.';
+        action('reset').textContent = master() ? 'Accept a New Mission' : 'Reset Transmission';
+        field('progress').textContent = `Completed transmissions: ${state.earned[state.level] || 0}`;
+        updateMonitor();
+        save();
+    }
+    function reset(retry) {
+        stop();
+        state.rounds[state.level] = fresh(round(), retry);
+        selected = 0;
+        field('feedback').textContent = '';
+        render();
+    }
+    all('[data-cl-level]').forEach(b => b.addEventListener('click', () => {
+        stop();
+        state.level = b.dataset.clLevel;
+        if (!round()) state.rounds[state.level] = fresh();
+        selected = 0;
+        field('feedback').textContent = '';
+        render();
+    }));
+    all('[data-cl-number]').forEach((input,i) => input.addEventListener('input', () => {
+        round().nums[i] = input.value;
+        save();
+    }));
+    all('[data-cl-hear]').forEach((b,i) => b.addEventListener('click', () => speak([numbers[codes()[i]]], .7, [], true)));
+    all('[data-cl-pick]').forEach((b,i) => b.addEventListener('click', () => {
+        selected = i;
+        render();
+    }));
+    all('[data-cl-letter]').forEach((b,i) => b.addEventListener('click', () => {
+        const r = round();
+        if (r.accepted && r.verified && !r.done) {
+            r.letters[selected] = b.dataset.clLetter;
+            selected = Math.min(selected + 1, word().length - 1);
+            render();
+        }
+        speak([names[i].replaceAll('-', ' ')]);
+    }));
+    action('accept').addEventListener('click', () => { round().accepted = true; render(); });
+    action('listen').addEventListener('click', () => speak(codes().map(n => numbers[n]), .85, wordBoundaries(), true));
+    action('slow').addEventListener('click', () => speak(codes().map(n => numbers[n]), .65, wordBoundaries(), true));
+    action('stop').addEventListener('click', stop);
+    action('verify').addEventListener('click', () => {
+        const r = round();
+        r.verified = codes().every((n,i) => Number(r.nums[i]) === n);
+        field('feedback').textContent = r.verified ? 'Sequence verified. Select the letters using the Cipher Key.' : 'Sequence not recognized. Listen again and check your numbers.';
+        selected = 0;
+        render();
+    });
+    action('decode').addEventListener('click', () => {
+        const r = round();
+        if (!r.verified || r.done) return;
+        r.done = [...word()].every((letter,i) => r.letters[i] === letter);
+        field('feedback').textContent = r.done ? 'Correct! Transmission deciphered.' : 'Check your letter selections against the Cipher Key.';
+        if (r.done) state.earned[state.level] = (state.earned[state.level] || 0) + 1;
+        render();
+    });
+    action('word').addEventListener('click', () => speak([field('russian').textContent]));
+    action('wordslow').addEventListener('click', () => speak([field('russian').textContent], .65));
+    action('retry').addEventListener('click', () => reset(true));
+    action('reset').addEventListener('click', () => reset(false));
+    const oldMaster = state.rounds.master;
+    if (oldMaster && !oldMaster.fullPhrase) {
+        const finished = oldMaster.done && oldMaster.index === oldMaster.pair[0].split(' ').length - 1;
+        const letters = [...oldMaster.pair[0].replaceAll(' ', '').toUpperCase()];
+        Object.assign(oldMaster, {
+            index: 0,
+            nums: finished ? letters.map(letter => alphabet.indexOf(letter) + 1) : [],
+            letters: finished ? letters : [],
+            verified: finished,
+            done: finished,
+            fullPhrase: true
+        });
+    }
+    if (!round()) state.rounds[state.level] = fresh();
+    render();
 })();

@@ -15104,3 +15104,689 @@ h1 {
     font-size: 0.85rem;
     color: #cbd5e1;
 }
+
+/* Captain's Conference Room */
+#captain-conference {
+    color: #f4f5f7;
+    padding: 16px;
+    background: #111d2b;
+    border-radius: 18px;
+}
+#captain-conference[hidden],
+#captain-conference [hidden] {
+    display: none !important;
+}
+#captain-conference .cf-banner {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: 16px;
+}
+#captain-conference h2,
+#captain-conference h3,
+#captain-conference h4 {
+    color: #f5d48d;
+}
+#captain-conference .cf-toolbar,
+#captain-conference .cf-audio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+#captain-conference button {
+    background: #233e50;
+    color: #fff;
+    border: 1px solid #7997a6;
+    border-radius: 7px;
+}
+#captain-conference button:hover {
+    background: #36586d;
+}
+#captain-conference button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+#captain-conference .cf-display,
+#captain-conference .cf-stage,
+#captain-conference details,
+#captain-conference #cf-complete {
+    background: #142b3b;
+    border: 1px solid #557c90;
+    border-radius: 14px;
+    padding: 18px;
+    margin: 16px 0;
+}
+#captain-conference .cf-metrics,
+#captain-conference .cf-options,
+#captain-conference .cf-bank {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+#captain-conference .cf-metrics > div {
+    background: #0a1c29;
+    border: 1px solid #446d81;
+    padding: 10px;
+    border-radius: 8px;
+}
+#captain-conference .cf-metrics strong {
+    display: block;
+    color: #b5f3e7;
+    font-size: 1.25rem;
+}
+#captain-conference .cf-speech {
+    display: grid;
+    grid-template-columns: 135px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    background: #1b3445;
+    border-radius: 12px;
+    margin: 12px 0;
+    padding: 12px;
+}
+#captain-conference .cf-speech img {
+    width: 135px;
+    height: 145px;
+    object-fit: contain;
+}
+#captain-conference .cf-word {
+    font-family: 'Times New Roman', serif;
+    font-size: 1.45rem;
+    font-weight: normal;
+    color: #f5d48d;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    padding: 2px 0;
+}
+#captain-conference .cf-word:hover {
+    color: #fff0c4;
+    text-decoration: underline;
+    background: transparent;
+}
+#captain-conference .cf-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+#captain-conference .cf-words .cf-word {
+    font-size: 1.15rem;
+    color: #e9bc80;
+    border-bottom: 1px dotted #e9bc80;
+}
+#captain-conference .cf-english {
+    margin: 6px 0 10px;
+    color: #e6edf4;
+}
+#captain-conference.cf-no-english .cf-english {
+    display: none;
+}
+#captain-conference .cf-option {
+    padding: 12px;
+    border: 1px solid #557c90;
+    border-radius: 10px;
+    background: #102331;
+}
+#captain-conference .cf-option.is-selected {
+    border: 2px solid #f5d48d;
+}
+#captain-conference [data-cf-choice] {
+    margin-top: 10px;
+}
+#captain-conference [data-cf-choice][aria-pressed="true"] {
+    background: #28694e;
+}
+#captain-conference .cf-gloss {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #071723;
+    border: 1px solid #f5d48d;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 4px 14px #0008;
+}
+#captain-conference .cf-bank span {
+    font-family: 'Times New Roman', serif;
+    color: #f5d48d;
+    font-size: 1.25rem;
+}
+#captain-conference #cf-complete {
+    border: 2px solid #79e6b3;
+}
+@media (max-width: 850px) {
+    #captain-conference .cf-options,
+    #captain-conference .cf-bank,
+    #captain-conference .cf-metrics {
+        grid-template-columns: 1fr;
+    }
+    #captain-conference .cf-speech {
+        grid-template-columns: 85px minmax(0, 1fr);
+    }
+    #captain-conference .cf-speech img {
+        width: 85px;
+        height: 100px;
+    }
+}
+
+/* Treasures of Russia */
+#russia-treasures {
+    color: #f6e6c5;
+    background: linear-gradient(145deg, #142b28, #203d35);
+    border: 1px solid #b99b60;
+    border-radius: 12px;
+    padding: clamp(12px, 2vw, 30px);
+    max-width: 1450px;
+    margin: 0 auto;
+}
+#russia-treasures [hidden], #russia-treasures[hidden] {
+    display: none !important;
+}
+#russia-treasures .tr-header, #russia-treasures .tr-reward {
+    text-align: center;
+}
+#russia-treasures h2, #russia-treasures h3, #russia-treasures h4 {
+    color: #f3d59a;
+    font-family: Georgia, serif;
+}
+#russia-treasures h2 {
+    font-size: clamp(26px, 3vw, 42px);
+    margin: 0;
+}
+#russia-treasures .tr-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 1000px;
+    margin: auto;
+}
+#russia-treasures button {
+    border: 1px solid #b99b60;
+    color: #f5e4c2;
+    background: #29483d;
+}
+#russia-treasures .tr-card {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    text-align: center;
+    font-size: 18px;
+}
+#russia-treasures .tr-cover {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    background: repeating-linear-gradient(0deg, transparent 0 23px, #a98c55 24px 25px), repeating-linear-gradient(90deg, #e5d1a7 0 35px, #a98c55 36px 37px);
+    background-size: cover;
+    background-position: center;
+    color: #49351e;
+    font: bold 64px Georgia, serif;
+    border-radius: 5px;
+}
+#russia-treasures .tr-tools {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+#russia-treasures .tr-meter {
+    width: 100%;
+    accent-color: #d4b56d;
+    margin-bottom: 12px;
+}
+#russia-treasures .tr-board {
+    display: grid;
+    grid-template-columns: repeat(var(--tr-cols), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--tr-rows), minmax(0, 1fr));
+    aspect-ratio: 16 / 9;
+    background: #10231e var(--tr-image) center / cover no-repeat;
+    border: 3px solid #b99b60;
+    overflow: hidden;
+}
+#russia-treasures .tr-tile {
+    min-width: 0;
+    min-height: 0;
+    padding: 4px;
+    border: 1px solid #a88b51;
+    border-radius: 3px;
+    background: linear-gradient(145deg, #fff4d9, #dfc99e);
+    box-shadow: inset 0 -5px 0 #b69a68, inset 0 2px 0 #fff8e6;
+    color: #42321d;
+    font-size: clamp(12px, 1.25vw, 20px);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    transition: background-color .15s, opacity .2s;
+}
+#russia-treasures .tr-tile[lang="ru"] {
+    font-family: "Times New Roman", serif;
+    font-size: clamp(14px, 1.5vw, 23px);
+}
+#russia-treasures .tr-tile.tr-selected {
+    background: #e9b952;
+    outline: 2px solid #fff0ad;
+    outline-offset: -3px;
+}
+#russia-treasures .tr-tile.tr-right {
+    background: #75bf88;
+}
+#russia-treasures .tr-tile.tr-wrong {
+    background: #e68a83;
+}
+#russia-treasures .tr-tile.tr-matched {
+    visibility: hidden;
+}
+#russia-treasures .tr-feedback {
+    min-height: 1.5em;
+    color: #f5d995;
+}
+#russia-treasures .tr-reward {
+    border: 1px solid #c5a76c;
+    padding: 16px;
+    margin: 16px 0;
+    background: #193a2d;
+}
+@media (max-width: 650px) {
+    #russia-treasures .tr-cards {
+        grid-template-columns: 1fr;
+    }
+    #russia-treasures .tr-board {
+        aspect-ratio: 1 / 1;
+    }
+    #russia-treasures .tr-tile {
+        font-size: 11px;
+    }
+}
+
+/* Treasures of Russia — cultural discoveries and permanent collection */
+#russia-treasures .tr-invitation {
+    border-top: 1px solid #a88b4d;
+    margin: 18px auto 0;
+    padding-top: 12px;
+    max-width: 900px;
+}
+#russia-treasures .tr-invitation h3,
+#russia-treasures .tr-collection h3,
+#russia-treasures .tr-reward h4,
+#russia-treasures .tr-story-dialog h4 {
+    color: #efd18a;
+}
+#russia-treasures .tr-story-russian {
+    font-family: "Times New Roman", serif;
+    font-size: 1.65rem;
+    color: #efd18a;
+    background: transparent;
+    border: 1px solid #a88b4d;
+}
+#russia-treasures .tr-location {
+    color: #d9c9a4;
+}
+#russia-treasures .tr-collection {
+    margin: 24px 0;
+    padding: 18px;
+    border: 1px solid #a88b4d;
+    border-radius: 12px;
+}
+#russia-treasures .tr-collection-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+#russia-treasures [data-tr-collection] {
+    display: grid;
+    gap: 8px;
+    background: #123c30;
+    color: #f5e5bd;
+    border: 1px solid #a88b4d;
+    padding: 8px;
+}
+#russia-treasures [data-tr-collection]:disabled {
+    cursor: default;
+    opacity: .75;
+}
+#russia-treasures .tr-collection-cover {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    background: #c9b58a center / cover no-repeat;
+    color: #574628;
+    font-size: 2rem;
+    border-radius: 5px;
+}
+#russia-treasures .tr-story-dialog {
+    width: min(800px, 90vw);
+    max-height: 88vh;
+    overflow: auto;
+    padding: 24px;
+    background: #092e24;
+    color: #fff;
+    border: 2px solid #a88b4d;
+    border-radius: 14px;
+}
+#russia-treasures .tr-story-dialog::backdrop {
+    background: #000b;
+}
+#russia-treasures .tr-story-dialog img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    margin: 16px 0;
+}
+
+/* Cryptography Lab — isolated terminal styling */
+#cryptography-lab {
+    background: #091c24;
+    color: #e6f3f2;
+    padding: 24px;
+    border: 2px solid #416c68;
+    border-radius: 16px;
+    width: 100%;
+}
+#cryptography-lab [hidden] {
+    display: none !important;
+}
+#cryptography-lab header {
+    text-align: center;
+    color: #83dfc1;
+}
+#cryptography-lab h2 {
+    font-size: 2rem;
+    margin: 0;
+}
+#cryptography-lab h3 {
+    color: #83dfc1;
+}
+#cryptography-lab .cl-layout {
+    display: grid;
+    grid-template-columns: minmax(250px, 1fr) minmax(0, 1.6fr);
+    gap: 20px;
+}
+#cryptography-lab .cl-panel {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #416c68;
+    border-radius: 12px;
+    background: #10252e;
+}
+#cryptography-lab .cl-levels {
+    display: grid;
+    gap: 8px;
+}
+#cryptography-lab button {
+    background: #19343d;
+    color: #e8f5f2;
+    border: 1px solid #477773;
+    padding: 9px;
+    border-radius: 6px;
+}
+#cryptography-lab button:hover:not(:disabled),
+#cryptography-lab button[aria-pressed="true"] {
+    background: #286257;
+    border-color: #83dfc1;
+}
+#cryptography-lab button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+#cryptography-lab .cl-key {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+}
+#cryptography-lab .cl-key button {
+    padding: 5px 0;
+    border-color: #8b7548;
+    color: #e5c47b;
+}
+#cryptography-lab .cl-key small,
+#cryptography-lab .cl-key span {
+    display: block;
+}
+#cryptography-lab [lang="ru"] {
+    font-family: "Times New Roman", serif;
+    font-size: 1.5rem;
+}
+#cryptography-lab .cl-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+    gap: 8px;
+    margin: 16px 0;
+}
+#cryptography-lab .cl-slot {
+    display: grid;
+    gap: 5px;
+    text-align: center;
+}
+#cryptography-lab input {
+    width: 100%;
+    color: #83dfc1;
+    background: #07191f;
+    border: 1px solid #477773;
+    border-radius: 5px;
+    text-align: center;
+    padding: 8px 0;
+}
+#cryptography-lab [data-cl-pick],
+#cryptography-lab .cl-gold {
+    color: #e5c47b;
+    border-color: #8b7548;
+}
+#cryptography-lab .cl-selected {
+    outline: 2px solid #e5c47b;
+}
+#cryptography-lab .cl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+#cryptography-lab .cl-wave {
+    color: #83dfc1;
+    font-size: clamp(1rem, 2vw, 2rem);
+    text-align: center;
+    letter-spacing: 2px;
+}
+#cryptography-lab.cl-speaking .cl-wave {
+    animation: cl-pulse .65s infinite alternate;
+}
+#cryptography-lab [data-cl-result] {
+    border: 1px solid #e5c47b;
+    padding: 18px;
+    border-radius: 10px;
+    text-align: center;
+    color: #e5c47b;
+}
+#cryptography-lab.cl-complete {
+    border-color: #ffdc80;
+    animation: cl-gold 1.8s infinite alternate;
+}
+@keyframes cl-pulse {
+    from { opacity: .4; }
+    to { opacity: 1; }
+}
+@keyframes cl-gold {
+    from { box-shadow: inset 0 0 12px #d5aa45, 0 0 12px #d5aa45; }
+    to { box-shadow: inset 0 0 35px #e5c47b, 0 0 28px #e5c47b; }
+}
+@media (max-width: 800px) {
+    #cryptography-lab .cl-layout {
+        grid-template-columns: 1fr;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #cryptography-lab.cl-complete,
+    #cryptography-lab.cl-speaking .cl-wave {
+        animation: none;
+    }
+    #cryptography-lab.cl-complete {
+        box-shadow: inset 0 0 20px #e5c47b;
+    }
+}
+
+/* Cryptography Lab — complete phrase on one terminal */
+#cryptography-lab .cl-reset-note {
+    color: #e5c47b;
+    max-width: 900px;
+    margin: 12px auto 20px;
+}
+#cryptography-lab .cl-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: flex-end;
+}
+#cryptography-lab .cl-slot,
+#cryptography-lab .cl-letter-slot {
+    flex: 0 0 42px;
+    min-width: 0;
+    text-align: center;
+}
+#cryptography-lab .cl-slot input {
+    padding: 4px 0;
+    appearance: textfield;
+}
+#cryptography-lab .cl-slot input::-webkit-inner-spin-button,
+#cryptography-lab .cl-slot input::-webkit-outer-spin-button {
+    appearance: none;
+}
+#cryptography-lab .cl-slot button {
+    padding: 2px;
+}
+#cryptography-lab .cl-letter-slot button {
+    width: 100%;
+    padding: 3px;
+}
+#cryptography-lab .cl-word-start {
+    margin-left: 9px;
+    border-left: 2px solid #a98b50;
+    padding-left: 4px;
+}
+#cryptography-lab .cl-layout {
+    grid-template-columns: minmax(240px, 0.8fr) minmax(0, 2fr);
+}
+@media (max-width: 800px) {
+    #cryptography-lab .cl-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Cryptography Lab — live transmission monitor */
+#cryptography-lab .cl-work-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 28%);
+    gap: 20px;
+    align-items: start;
+}
+#cryptography-lab .cl-work-main {
+    min-width: 0;
+    font-size: 1.08rem;
+}
+#cryptography-lab .cl-work-main h3 {
+    font-size: 1.25rem;
+}
+#cryptography-lab .cl-slot,
+#cryptography-lab .cl-letter-slot {
+    flex-basis: 48px;
+}
+#cryptography-lab .cl-slot input {
+    font-size: 1.15rem;
+    min-height: 36px;
+}
+#cryptography-lab .cl-letter-slot button {
+    min-height: 40px;
+    font-size: 1.6rem;
+}
+#cryptography-lab .cl-monitor {
+    --monitor-color: #83dfc1;
+    color: var(--monitor-color);
+    background: #091c24;
+    border: 1px solid #416c68;
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 0;
+}
+#cryptography-lab .cl-monitor h3 {
+    color: inherit;
+    margin: 0 0 6px;
+    font-size: 1.2rem;
+}
+#cryptography-lab .cl-monitor-caption,
+#cryptography-lab .cl-signal-status {
+    font-size: .78rem;
+    letter-spacing: .08em;
+}
+#cryptography-lab .cl-monitor label,
+#cryptography-lab .cl-monitor strong {
+    display: block;
+    margin-top: 10px;
+}
+#cryptography-lab .cl-monitor strong {
+    font-size: 1.65rem;
+    margin-top: 0;
+}
+#cryptography-lab .cl-monitor progress {
+    width: 100%;
+    height: 12px;
+    accent-color: var(--monitor-color);
+}
+#cryptography-lab #cl-monitor-letters {
+    accent-color: #e5c47b;
+}
+#cryptography-lab .cl-radar {
+    max-width: 220px;
+    margin: 12px auto 0;
+}
+#cryptography-lab .cl-radar svg {
+    display: block;
+    width: 100%;
+}
+#cryptography-lab .cl-radar-sweep {
+    transform-origin: 120px 120px;
+}
+#cryptography-lab.cl-speaking .cl-radar-sweep {
+    animation: cl-radar-rotate 2s linear infinite;
+}
+@keyframes cl-radar-rotate {
+    to { transform: rotate(360deg); }
+}
+#cryptography-lab .cl-monitor-steps {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+    border-top: 1px solid #416c68;
+}
+#cryptography-lab .cl-monitor-steps li {
+    padding: 8px 0;
+    color: #a1b3b9;
+    font-size: .95rem;
+}
+#cryptography-lab .cl-monitor-steps li::before {
+    content: "○";
+    margin-right: 8px;
+}
+#cryptography-lab .cl-monitor-steps li.is-active {
+    color: #e5c47b;
+}
+#cryptography-lab .cl-monitor-steps li.is-done {
+    color: var(--monitor-color);
+}
+#cryptography-lab .cl-monitor-steps li.is-done::before {
+    content: "✓";
+}
+#cryptography-lab .cl-monitor.is-complete {
+    --monitor-color: #ffdc80;
+    border-color: #ffdc80;
+    box-shadow: inset 0 0 18px #d5aa4540, 0 0 12px #d5aa4540;
+}
+@media (max-width: 1100px) {
+    #cryptography-lab .cl-work-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #cryptography-lab.cl-speaking .cl-radar-sweep {
+        animation: none;
+    }
+}
