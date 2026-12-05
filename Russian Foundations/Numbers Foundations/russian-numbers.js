@@ -1,3 +1,257 @@
+// ============================================================
+// OPTIONAL SPEAKING PRACTICE — shared across the Numbers Foundation
+// Existing audio supplies the current model; all controls are authored in HTML.
+// ============================================================
+let nfAudioPanel = null;
+let nfActiveRecognition = null;
+let nfActivePanel = null;
+const nfModels = new WeakMap();
+
+function nfCaptureModel(utterance) {
+    if (nfAudioPanel && utterance && /^ru/i.test(utterance.lang || '') && /[а-яё]/i.test(utterance.text)) {
+        nfModels.set(nfAudioPanel, utterance.text);
+    }
+}
+
+function nfNumberWords(value) {
+    const units = ['ноль', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать', 'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'];
+    const tens = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
+    const hundreds = ['', 'сто', 'двести', 'триста', 'четыреста', 'пятьсот', 'шестьсот', 'семьсот', 'восемьсот', 'девятьсот'];
+    if (value < 20) return units[value];
+    const parts = [];
+    if (value >= 100) parts.push(hundreds[Math.floor(value / 100)]);
+    const rest = value % 100;
+    if (rest >= 20) {
+        parts.push(tens[Math.floor(rest / 10)]);
+        if (rest % 10) parts.push(units[rest % 10]);
+    } else if (rest) {
+        parts.push(units[rest]);
+    }
+    return parts.join(' ');
+}
+
+function nfNormalize(text) {
+    return String(text).toLowerCase().normalize('NFD').replace(/\u0301/g, '').normalize('NFC')
+        .replace(/ё/g, 'е').replace(/\b\d{1,3}\b/g, digit => nfNumberWords(Number(digit)))
+        .replace(/[^а-яa-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function nfMatches(expected, heard) {
+    const a = nfNormalize(expected);
+    const b = nfNormalize(heard);
+    if (a === b) return true;
+    if (/^\d{1,3}$/.test(String(heard).trim())) {
+        const cardinal = a.split(' ').map(word => ({одна: 'один', одно: 'один', две: 'два'}[word] || word)).join(' ');
+        if (cardinal === b) return true;
+    }
+    // The existential verb is optional in the Noun Exchange possession pattern.
+    if (/^у (меня|тебя|него|нее|нас|вас|них) /.test(a)) {
+        return a.replace(/ есть /g, ' ') === b.replace(/ есть /g, ' ');
+    }
+    return false;
+}
+
+function nfFeedback(panel, message, status = '') {
+    panel.querySelector('.nf-result').textContent = message;
+    panel.dataset.nfStatus = status;
+}
+
+function nfStop() {
+    if (!nfActiveRecognition) return;
+    const recognition = nfActiveRecognition;
+    const panel = nfActivePanel;
+    nfActiveRecognition = null;
+    nfActivePanel = null;
+    panel.querySelector('.nf-say').textContent = '🎙 Say It';
+    panel.querySelector('.nf-say').disabled = false;
+    nfFeedback(panel, 'Speaking practice stopped. Try again whenever you wish.');
+    try { recognition.abort(); } catch (error) { /* Already ended. */ }
+}
+
+// Read the live model, never a hidden answer or a previous challenge.
+function nfResolveTarget(panel) {
+    if (panel.dataset.nfTarget) {
+        return panel.dataset.nfTarget;
+    }
+    const audio = panel.previousElementSibling;
+    if (audio && (audio.hidden || audio.disabled)) {
+        return '';
+    }
+    const source = panel.dataset.nfSource;
+    if (source) {
+        return document.querySelector(source)?.textContent.trim() || '';
+    }
+    if (audio?.dataset.say && /[а-яё]/i.test(audio.dataset.say)) {
+        return audio.dataset.say;
+    }
+    const visibleRussian = element => element && element.getClientRects().length &&
+        getComputedStyle(element).visibility !== 'hidden' &&
+        /[а-яё]/i.test(element.textContent);
+    const inside = audio ? [...audio.querySelectorAll('[lang="ru"]')].filter(visibleRussian) : [];
+    if (inside.length === 1) {
+        return inside[0].textContent.trim();
+    }
+    return nfModels.get(panel) || '';
+}
+
+function nfCloseFeedback(panel) {
+    if (nfActivePanel === panel) {
+        nfStop();
+    }
+    panel.querySelector('.nf-heard').hidden = true;
+    panel.querySelector('.nf-say').focus();
+}
+
+function nfStart(panel) {
+    panel.querySelector('.nf-heard').hidden = false;
+    if (nfActivePanel === panel) {
+        nfFeedback(panel, 'Processing your speech…');
+        panel.querySelector('.nf-say').disabled = true;
+        try {
+            nfActiveRecognition.stop();
+        } catch (error) {
+            nfStop();
+        }
+        return;
+    }
+    nfStop();
+    const audio = panel.previousElementSibling;
+    if (panel.hasAttribute('data-nf-model') && audio && (audio.hidden || audio.disabled)) {
+        nfFeedback(panel, 'Complete the current challenge first.');
+        return;
+    }
+    const transcript = panel.querySelector('.nf-transcript');
+    transcript.textContent = '—';
+    let expected = nfResolveTarget(panel);
+    if (panel.hasAttribute('data-nf-noun')) {
+        const number = document.getElementById('noun-exchange-number-result').textContent.trim();
+        const noun = document.getElementById('noun-exchange-form-result').textContent.trim();
+        const person = document.getElementById('noun-exchange-person-result').textContent.trim();
+        expected = number !== '—' && noun ? `У ${person} есть ${number} ${noun}` : '';
+    }
+    // Recognition is useful even when an exercise has no exposed model.
+    // In that case report the transcript without grading it.
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) {
+        nfFeedback(panel, 'Speech recognition is unavailable in this browser. You can still practice aloud and continue.');
+        return;
+    }
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    const recognition = new Recognition();
+    recognition.lang = 'ru-RU';
+    // Match the standalone diagnostic: continuous capture and explicit finish.
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    nfActiveRecognition = recognition;
+    nfActivePanel = panel;
+    const button = panel.querySelector('.nf-say');
+    button.textContent = 'Starting…';
+    button.disabled = true;
+    nfFeedback(panel, 'Starting microphone… wait for Listening.');
+    let finalText = '';
+    let interimText = '';
+    let errorText = '';
+    recognition.onstart = () => {
+        if (nfActiveRecognition !== recognition) return;
+        button.textContent = '■ Finish Speaking';
+        button.disabled = false;
+        nfFeedback(panel, 'Listening… speak now, then select Finish Speaking.');
+    };
+    recognition.onresult = event => {
+        if (nfActiveRecognition !== recognition) return;
+        interimText = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            const result = event.results[i];
+            const text = result[0].transcript;
+            if (result.isFinal) {
+                finalText += text + ' ';
+            } else {
+                interimText += text + ' ';
+            }
+        }
+        transcript.textContent = (finalText + interimText).trim() || '—';
+        nfFeedback(panel, button.disabled ? 'Processing your speech…' : 'Listening… select Finish Speaking when done.');
+    };
+    recognition.onerror = event => {
+        if (nfActiveRecognition !== recognition) return;
+        const messages = {
+            'not-allowed': 'Microphone permission was denied.',
+            'audio-capture': 'No microphone was detected.',
+            'no-speech': 'No speech was detected.',
+            'network': 'Speech recognition service is unavailable.'
+        };
+        errorText = messages[event.error] || `Speech recognition error: ${event.error}`;
+        nfFeedback(panel, errorText);
+    };
+    recognition.onend = () => {
+        if (nfActiveRecognition !== recognition) return;
+        nfActiveRecognition = null;
+        nfActivePanel = null;
+        button.textContent = '🎙 Say It';
+        button.disabled = false;
+        const heard = finalText.trim();
+        if (!heard) {
+            nfFeedback(panel, errorText || (interimText.trim() ? 'Only a provisional transcription was received. Try again.' : 'No final recognition result was received. Try again.'));
+            return;
+        }
+        transcript.textContent = heard;
+        if (errorText) {
+            nfFeedback(panel, errorText + ' Partial result shown; not graded.');
+        } else if (!expected) {
+            nfFeedback(panel, 'Speech recognized. Compare with the Russian model.');
+        } else {
+            const match = nfMatches(expected, heard);
+            nfFeedback(panel, match ? 'Recognized correctly!' : 'The recognition differs from the model. Try again.', match ? 'good' : 'retry');
+        }
+    };
+    try {
+        recognition.start();
+    } catch (error) {
+        nfActiveRecognition = null;
+        nfActivePanel = null;
+        button.textContent = '🎙 Say It';
+        button.disabled = false;
+        nfFeedback(panel, 'The microphone could not start. Try again or continue without speaking.');
+    }
+}
+
+// Capture the model only from the original audio control clicked by the learner.
+// Clear stale dynamic models on other interactions; never reveal a quiz answer.
+document.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.matches('.nf-close')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        nfCloseFeedback(button.closest('.nf-speaking'));
+        return;
+    }
+    if (button.matches('.nf-say')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        nfStart(button.closest('.nf-speaking'));
+        return;
+    }
+    nfStop();
+    document.querySelectorAll('[data-nf-model]').forEach(panel => nfModels.delete(panel));
+    const sibling = button.nextElementSibling;
+    nfAudioPanel = sibling && sibling.matches('[data-nf-model]') ? sibling : null;
+    if (nfAudioPanel) {
+        const panel = nfAudioPanel;
+        panel.querySelector('.nf-transcript').textContent = '—';
+        nfFeedback(panel, 'Select Say It whenever you are ready.');
+    }
+    queueMicrotask(() => { nfAudioPanel = null; });
+}, true);
+document.addEventListener('change', event => {
+    if (!event.target.closest('.nf-speaking')) {
+        nfStop();
+        document.querySelectorAll('[data-nf-model]').forEach(panel => nfModels.delete(panel));
+    }
+}, true);
+window.addEventListener('pagehide', nfStop);
+
 // Main reactor: use the exact same completion signals as the operator nodules.
 function updateQuantumReactorIllumination() {
     const scene = document.getElementById("reactor-landing");
@@ -225,7 +479,8 @@ function speakLessonOneNumber(word, onFinished) {
     };
 
     lessonOneAudioStatus.textContent = `Listening: ${word}`;
-    lessonOneSpeech.speak(utterance);
+    nfCaptureModel(utterance);
+        lessonOneSpeech.speak(utterance);
 }
 
 function playLessonOneSequence(index) {
@@ -348,7 +603,8 @@ function speakLessonOneMatchTile(button) {
         utterance.voice = matchingVoice;
     }
 
-    lessonOneSpeech.speak(utterance);
+    nfCaptureModel(utterance);
+        lessonOneSpeech.speak(utterance);
 }
 
 document.querySelectorAll(".match-choice").forEach((button) => {
@@ -490,7 +746,8 @@ function speakLessonTwo(word, onFinished) {
         lessonTwoAudioStatus.textContent = `Listening: ${word}`;
     }
 
-    lessonTwoSpeech.speak(utterance);
+    nfCaptureModel(utterance);
+        lessonTwoSpeech.speak(utterance);
 }
 
 function playLessonTwoSequence(index) {
@@ -839,7 +1096,8 @@ function speakLessonThreeNumber(word, onFinished) {
         lessonThreeAudioStatus.textContent = `Listening: ${word}`;
     }
 
-    lessonThreeSpeech.speak(utterance);
+    nfCaptureModel(utterance);
+        lessonThreeSpeech.speak(utterance);
 }
 
 function playLessonThreeSequence(index) {
@@ -1091,7 +1349,8 @@ function speakLessonFourNumber(word, finished) {
     };
 
     lessonFourAudioStatus.textContent = `Listening: ${word}`;
-    lessonFourSpeech.speak(utterance);
+    nfCaptureModel(utterance);
+        lessonFourSpeech.speak(utterance);
 }
 
 function playLessonFourSequence(index) {
@@ -1283,6 +1542,7 @@ if (lessonFourTarget && lessonFourChoiceButtons.length === 3) {
         utterance.rate = 0.83;
         const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
         if (voice) utterance.voice = voice;
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
         return true;
     };
@@ -1564,6 +1824,7 @@ if (lessonFourTarget && lessonFourChoiceButtons.length === 3) {
         const voice = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("ru"));
         if (voice) utterance.voice = voice;
         if (onEnd) utterance.onend = onEnd;
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
     };
     const fillSelect = (id, values, label) => {
@@ -1688,6 +1949,7 @@ if (lessonFourTarget && lessonFourChoiceButtons.length === 3) {
         utterance.onend = finish;
         utterance.onerror = finish;
         window.speechSynthesis.cancel();
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
     });
 
@@ -2078,6 +2340,7 @@ if (lessonFourTarget && lessonFourChoiceButtons.length === 3) {
         if (voice) utterance.voice = voice;
         utterance.onstart = () => { status.textContent = "Listen carefully, then choose a room."; };
         utterance.onerror = () => { status.textContent = "Audio could not be played. Try Listen again."; };
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
     });
 
@@ -2161,7 +2424,8 @@ if (lessonFourTarget && lessonFourChoiceButtons.length === 3) {
             utterance.onerror = () => {
                 status.textContent = "Audio could not be played. Try again.";
             };
-            window.speechSynthesis.speak(utterance);
+            nfCaptureModel(utterance);
+        window.speechSynthesis.speak(utterance);
         });
 
         choices.forEach((button) => {
@@ -2369,6 +2633,7 @@ if (lessonFourTarget && lessonFourChoiceButtons.length === 3) {
             utterance.voice = russianVoice;
         }
 
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
     }
 
@@ -2528,6 +2793,7 @@ if (lessonFourTarget && lessonFourChoiceButtons.length === 3) {
             utterance.voice = voice;
         }
 
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
     }
 
@@ -2680,6 +2946,7 @@ if (lessonFourTarget && lessonFourChoiceButtons.length === 3) {
             utterance.voice = voice;
         }
 
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
     }
 
@@ -2822,6 +3089,7 @@ if (lessonFourTarget && lessonFourChoiceButtons.length === 3) {
             utterance.voice = voice;
         }
 
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
     }
 
@@ -3078,6 +3346,7 @@ if (lessonFourTarget && lessonFourChoiceButtons.length === 3) {
             utterance.voice = russianVoice;
         }
 
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
     }
 
@@ -3231,6 +3500,7 @@ if (lessonFourTarget && lessonFourChoiceButtons.length === 3) {
         if (russianVoice) {
             utterance.voice = russianVoice;
         }
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
         return true;
     }
@@ -3916,7 +4186,8 @@ document.querySelectorAll("[data-door-back]").forEach((button) => {
                     status.textContent = "Speech playback was interrupted. Try Listen again.";
                 }
             };
-            window.speechSynthesis.speak(utterance);
+            nfCaptureModel(utterance);
+        window.speechSynthesis.speak(utterance);
         }
 
         playNext();
@@ -4114,7 +4385,8 @@ document.querySelectorAll("[data-door-back]").forEach((button) => {
                     status.textContent = "Speech playback was interrupted. Try Listen again.";
                 }
             };
-            window.speechSynthesis.speak(utterance);
+            nfCaptureModel(utterance);
+        window.speechSynthesis.speak(utterance);
         }
 
         playNext();
@@ -4493,7 +4765,8 @@ function initializeNumbersConversation(slug, lines, questions) {
                     status.textContent = "Speech was interrupted. Try listening again.";
                 }
             };
-            speech.speak(utterance);
+            nfCaptureModel(utterance);
+        speech.speak(utterance);
         }
 
         playNext();
@@ -4685,6 +4958,7 @@ function initializeNumbersConversation(slug, lines, questions) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
 
@@ -5155,6 +5429,7 @@ function initializeNumbersConversation(slug, lines, questions) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
     }
 
@@ -5524,6 +5799,7 @@ function initializeNumbersConversation(slug, lines, questions) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     function render() {
@@ -5618,6 +5894,7 @@ function initializeNumbersConversation(slug, lines, questions) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     const portrait = get("math-full-portrait");
@@ -5766,6 +6043,7 @@ function initializeNumbersConversation(slug, lines, questions) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     function show(destination) {
@@ -5901,6 +6179,7 @@ function initializeNumbersConversation(slug, lines, questions) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     function show(destination) {
@@ -6367,6 +6646,7 @@ function initializeNumbersConversation(slug, lines, questions) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     function save() {
@@ -6850,6 +7130,7 @@ function initializeNumbersConversation(slug, lines, questions) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     function save() {
@@ -7333,6 +7614,7 @@ function initializeNumbersConversation(slug, lines, questions) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     function save() {
@@ -7816,6 +8098,7 @@ function initializeNumbersConversation(slug, lines, questions) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     function save() {
@@ -8133,6 +8416,7 @@ function initializeNumbersConversation(slug, lines, questions) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
     }
     const totals = [6, 6, 12];
@@ -8436,6 +8720,7 @@ function updatePodiumTensEnergy(activity, complete) {
         utterance.lang = "ru-RU";
         utterance.voice = voice;
         utterance.rate = rate;
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
 
@@ -8768,7 +9053,8 @@ function updatePodiumTensEnergy(activity, complete) {
             utterance.lang = 'ru-RU';
             utterance.voice = voice;
             utterance.rate = Number(button.dataset.hotelRate);
-            speechSynthesis.speak(utterance);
+            nfCaptureModel(utterance);
+        speechSynthesis.speak(utterance);
         });
     });
     all('[data-apply-rate]').forEach(button => {
@@ -8792,7 +9078,8 @@ function updatePodiumTensEnergy(activity, complete) {
             utterance.lang = 'ru-RU';
             utterance.voice = voice;
             utterance.rate = Number(button.dataset.applyRate);
-            speechSynthesis.speak(utterance);
+            nfCaptureModel(utterance);
+        speechSynthesis.speak(utterance);
         });
     });
     render();
@@ -9014,6 +9301,7 @@ function updatePodiumTensEnergy(activity, complete) {
         }
         speech.onend = finish;
         speech.onerror = finish;
+        nfCaptureModel(speech);
         speechSynthesis.speak(speech);
     }
 
@@ -9170,6 +9458,7 @@ function updatePodiumTensEnergy(activity, complete) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     function startGold() {
@@ -9415,7 +9704,8 @@ function updatePodiumTensEnergy(activity, complete) {
             if (voice) {
                 utterance.voice = voice;
             }
-            speechSynthesis.speak(utterance);
+            nfCaptureModel(utterance);
+        speechSynthesis.speak(utterance);
         }
         function startBig() {
             current = order.find((r) => !done.has(r[0])) || null;
@@ -9574,6 +9864,7 @@ function updatePodiumTensEnergy(activity, complete) {
             utterance.voice = voice;
         }
         speechSynthesis.cancel();
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
 
@@ -9821,7 +10112,8 @@ function updatePodiumTensEnergy(activity, complete) {
             if (voice) {
                 utterance.voice = voice;
             }
-            window.speechSynthesis.speak(utterance);
+            nfCaptureModel(utterance);
+        window.speechSynthesis.speak(utterance);
         });
     });
     render();
@@ -9925,7 +10217,8 @@ function updatePodiumTensEnergy(activity, complete) {
             if (voice) {
                 utterance.voice = voice;
             }
-            window.speechSynthesis.speak(utterance);
+            nfCaptureModel(utterance);
+        window.speechSynthesis.speak(utterance);
         });
     });
     render();
@@ -10027,7 +10320,8 @@ function updatePodiumTensEnergy(activity, complete) {
             if (voice) {
                 utterance.voice = voice;
             }
-            window.speechSynthesis.speak(utterance);
+            nfCaptureModel(utterance);
+        window.speechSynthesis.speak(utterance);
         });
     });
     render();
@@ -10073,6 +10367,7 @@ function updatePodiumTensEnergy(activity, complete) {
         if (voice) {
             utterance.voice = voice;
         }
+        nfCaptureModel(utterance);
         window.speechSynthesis.speak(utterance);
     }
     function highlight(row, key, word, base) {
@@ -10337,6 +10632,7 @@ function updatePodiumTensEnergy(activity, complete) {
         utterance.rate = rate;
         const voice = speechSynthesis.getVoices().find((item) => item.lang.startsWith("ru"));
         if (voice) utterance.voice = voice;
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     function words(n) {
@@ -10625,6 +10921,7 @@ function updatePodiumTensEnergy(activity, complete) {
             utterance.voice = voice;
         }
         speechSynthesis.cancel();
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     // Only noninteractive SVG scale marks are drawn programmatically.
@@ -10758,7 +11055,8 @@ function updatePodiumTensEnergy(activity, complete) {
             if (voice) {
                 utterance.voice = voice;
             }
-            window.speechSynthesis.speak(utterance);
+            nfCaptureModel(utterance);
+        window.speechSynthesis.speak(utterance);
         }
 
         function render() {
@@ -10910,6 +11208,7 @@ function updatePodiumTensEnergy(activity, complete) {
         utterance.rate = rate;
         const voice = speechSynthesis.getVoices().find((item) => item.lang.startsWith("ru"));
         if (voice) utterance.voice = voice;
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     function renderBank() {
@@ -11137,6 +11436,7 @@ function updatePodiumTensEnergy(activity, complete) {
         utterance.lang = "ru-RU";
         utterance.voice = voice;
         utterance.rate = rate;
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     root.addEventListener("click", (event) => {
@@ -11285,6 +11585,7 @@ function updatePodiumTensEnergy(activity, complete) {
         utterance.lang = "ru-RU";
         utterance.voice = voice;
         utterance.rate = rate;
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     root.addEventListener("click", (event) => {
@@ -11430,6 +11731,7 @@ function updatePodiumTensEnergy(activity, complete) {
         utterance.lang = "ru-RU";
         utterance.voice = voice;
         utterance.rate = rate;
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     root.addEventListener("click", (event) => {
@@ -11535,7 +11837,8 @@ function updatePodiumTensEnergy(activity, complete) {
             if (voice) {
                 utterance.voice = voice;
             }
-            speech.speak(utterance);
+            nfCaptureModel(utterance);
+        speech.speak(utterance);
         }
     });
     dialog.addEventListener("close", () => {
@@ -11660,6 +11963,7 @@ function updatePodiumTensEnergy(activity, complete) {
         utterance.lang = 'ru-RU';
         utterance.voice = voice;
         utterance.rate = rate;
+        nfCaptureModel(utterance);
         speech.speak(utterance);
     }
     function top() {
@@ -12695,6 +12999,7 @@ function updatePodiumTensEnergy(activity, complete) {
         const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith("ru"));
         if (voice) utterance.voice = voice;
         speechSynthesis.cancel();
+        nfCaptureModel(utterance);
         speechSynthesis.speak(utterance);
     }
     root.querySelectorAll("[data-tr-board]").forEach(panel => {
@@ -13403,7 +13708,8 @@ function updatePodiumTensEnergy(activity, complete) {
                     field('feedback').textContent = 'Audio interrupted or unavailable. Try again.';
                 }
             };
-            speechSynthesis.speak(u);
+            nfCaptureModel(u);
+        speechSynthesis.speak(u);
         }
         play(0);
     }
@@ -13544,4 +13850,7847 @@ function updatePodiumTensEnergy(activity, complete) {
     }
     if (!round()) state.rounds[state.level] = fresh();
     render();
+})();
+
+// Energy Core — Stations 2–4 curated challenge banks.
+const masteryStationBank = {
+    "2": {
+        "Easy": [
+            {
+                "en": "They have 1 cup.",
+                "ru": "У них одна чашка",
+                "bad": "У них одна чашки",
+                "answer": "чашка",
+                "wrong": "чашки",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "одна",
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "They have 2 liters.",
+                "ru": "У них два литра",
+                "bad": "У них два литр",
+                "answer": "литра",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "два",
+                    "литра",
+                    "литр",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "They have 3 meters.",
+                "ru": "У них три метра",
+                "bad": "У них три метр",
+                "answer": "метра",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "три",
+                    "метра",
+                    "метр",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "They have 4 pages.",
+                "ru": "У них четыре страницы",
+                "bad": "У них четыре страница",
+                "answer": "страницы",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "четыре",
+                    "страницы",
+                    "страница",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "They have 5 windows.",
+                "ru": "У них пять окон",
+                "bad": "У них пять окно",
+                "answer": "окон",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "пять",
+                    "окон",
+                    "окно",
+                    "окна",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 6 books.",
+                "ru": "У тебя шесть книг",
+                "bad": "У тебя шесть книга",
+                "answer": "книг",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "шесть",
+                    "книг",
+                    "книга",
+                    "книги",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 7 chairs.",
+                "ru": "У тебя семь стульев",
+                "bad": "У тебя семь стул",
+                "answer": "стульев",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "семь",
+                    "стульев",
+                    "стул",
+                    "стула",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 8 apples.",
+                "ru": "У тебя восемь яблок",
+                "bad": "У тебя восемь яблоко",
+                "answer": "яблок",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "восемь",
+                    "яблок",
+                    "яблоко",
+                    "яблока",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 9 tickets.",
+                "ru": "У тебя девять билетов",
+                "bad": "У тебя девять билет",
+                "answer": "билетов",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "девять",
+                    "билетов",
+                    "билет",
+                    "билета",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 10 cups.",
+                "ru": "У тебя десять чашек",
+                "bad": "У тебя десять чашка",
+                "answer": "чашек",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "десять",
+                    "чашек",
+                    "чашка",
+                    "чашки",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "I have 1 meter.",
+                "ru": "У меня один метр",
+                "bad": "У меня один метра",
+                "answer": "метр",
+                "wrong": "метра",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "один",
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "I have 2 pages.",
+                "ru": "У меня две страницы",
+                "bad": "У меня две страница",
+                "answer": "страницы",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "две",
+                    "страницы",
+                    "страница",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "I have 3 windows.",
+                "ru": "У меня три окна",
+                "bad": "У меня три окно",
+                "answer": "окна",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "три",
+                    "окна",
+                    "окно",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "I have 4 books.",
+                "ru": "У меня четыре книги",
+                "bad": "У меня четыре книга",
+                "answer": "книги",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "четыре",
+                    "книги",
+                    "книга",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "I have 5 chairs.",
+                "ru": "У меня пять стульев",
+                "bad": "У меня пять стул",
+                "answer": "стульев",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "пять",
+                    "стульев",
+                    "стул",
+                    "стула",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "We have 6 apples.",
+                "ru": "У нас шесть яблок",
+                "bad": "У нас шесть яблоко",
+                "answer": "яблок",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "шесть",
+                    "яблок",
+                    "яблоко",
+                    "яблока",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "We have 7 tickets.",
+                "ru": "У нас семь билетов",
+                "bad": "У нас семь билет",
+                "answer": "билетов",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "семь",
+                    "билетов",
+                    "билет",
+                    "билета",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "We have 8 cups.",
+                "ru": "У нас восемь чашек",
+                "bad": "У нас восемь чашка",
+                "answer": "чашек",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "восемь",
+                    "чашек",
+                    "чашка",
+                    "чашки",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "We have 9 liters.",
+                "ru": "У нас девять литров",
+                "bad": "У нас девять литр",
+                "answer": "литров",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "девять",
+                    "литров",
+                    "литр",
+                    "литра",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "We have 10 meters.",
+                "ru": "У нас десять метров",
+                "bad": "У нас десять метр",
+                "answer": "метров",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "десять",
+                    "метров",
+                    "метр",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            }
+        ],
+        "Medium": [
+            {
+                "en": "They have 11 cups.",
+                "ru": "У них одиннадцать чашек",
+                "bad": "У них одиннадцать чашка",
+                "answer": "чашек",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "одиннадцать",
+                    "чашек",
+                    "чашка",
+                    "чашки",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "They have 12 liters.",
+                "ru": "У них двенадцать литров",
+                "bad": "У них двенадцать литр",
+                "answer": "литров",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "двенадцать",
+                    "литров",
+                    "литр",
+                    "литра",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "They have 14 meters.",
+                "ru": "У них четырнадцать метров",
+                "bad": "У них четырнадцать метр",
+                "answer": "метров",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "четырнадцать",
+                    "метров",
+                    "метр",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "They have 17 pages.",
+                "ru": "У них семнадцать страниц",
+                "bad": "У них семнадцать страница",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "семнадцать",
+                    "страниц",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "This is the twenty-third window.",
+                "ru": "Это двадцать третье окно",
+                "bad": "Это двадцать третий окно",
+                "answer": "третье",
+                "wrong": "третий",
+                "forms": [
+                    "третий",
+                    "третья",
+                    "третье",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "двадцать",
+                    "третье",
+                    "окно",
+                    "третий",
+                    "третья",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 22 books.",
+                "ru": "У тебя двадцать две книги",
+                "bad": "У тебя двадцать две книга",
+                "answer": "книги",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "двадцать",
+                    "две",
+                    "книги",
+                    "книга",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 24 chairs.",
+                "ru": "У тебя двадцать четыре стула",
+                "bad": "У тебя двадцать четыре стул",
+                "answer": "стула",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "двадцать",
+                    "четыре",
+                    "стула",
+                    "стул",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 35 apples.",
+                "ru": "У тебя тридцать пять яблок",
+                "bad": "У тебя тридцать пять яблоко",
+                "answer": "яблок",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "тридцать",
+                    "пять",
+                    "яблок",
+                    "яблоко",
+                    "яблока",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 48 tickets.",
+                "ru": "У тебя сорок восемь билетов",
+                "bad": "У тебя сорок восемь билет",
+                "answer": "билетов",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "сорок",
+                    "восемь",
+                    "билетов",
+                    "билет",
+                    "билета",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "This is the twenty-fourth cup.",
+                "ru": "Это двадцать четвёртая чашка",
+                "bad": "Это двадцать четвёртое чашка",
+                "answer": "четвёртая",
+                "wrong": "четвёртое",
+                "forms": [
+                    "четвёртый",
+                    "четвёртая",
+                    "четвёртое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "двадцать",
+                    "четвёртая",
+                    "чашка",
+                    "четвёртый",
+                    "четвёртое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "I have 11 meters.",
+                "ru": "У меня одиннадцать метров",
+                "bad": "У меня одиннадцать метр",
+                "answer": "метров",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "одиннадцать",
+                    "метров",
+                    "метр",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "I have 12 pages.",
+                "ru": "У меня двенадцать страниц",
+                "bad": "У меня двенадцать страница",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "двенадцать",
+                    "страниц",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "I have 14 windows.",
+                "ru": "У меня четырнадцать окон",
+                "bad": "У меня четырнадцать окно",
+                "answer": "окон",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "четырнадцать",
+                    "окон",
+                    "окно",
+                    "окна",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "I have 17 books.",
+                "ru": "У меня семнадцать книг",
+                "bad": "У меня семнадцать книга",
+                "answer": "книг",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "семнадцать",
+                    "книг",
+                    "книга",
+                    "книги",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "This is the twenty-fifth chair.",
+                "ru": "Это двадцать пятый стул",
+                "bad": "Это двадцать пятая стул",
+                "answer": "пятый",
+                "wrong": "пятая",
+                "forms": [
+                    "пятый",
+                    "пятая",
+                    "пятое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "двадцать",
+                    "пятый",
+                    "стул",
+                    "пятая",
+                    "пятое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "We have 22 apples.",
+                "ru": "У нас двадцать два яблока",
+                "bad": "У нас двадцать два яблоко",
+                "answer": "яблока",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "двадцать",
+                    "два",
+                    "яблока",
+                    "яблоко",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "We have 24 tickets.",
+                "ru": "У нас двадцать четыре билета",
+                "bad": "У нас двадцать четыре билет",
+                "answer": "билета",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "двадцать",
+                    "четыре",
+                    "билета",
+                    "билет",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "We have 35 cups.",
+                "ru": "У нас тридцать пять чашек",
+                "bad": "У нас тридцать пять чашка",
+                "answer": "чашек",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "тридцать",
+                    "пять",
+                    "чашек",
+                    "чашка",
+                    "чашки",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "We have 48 liters.",
+                "ru": "У нас сорок восемь литров",
+                "bad": "У нас сорок восемь литр",
+                "answer": "литров",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "сорок",
+                    "восемь",
+                    "литров",
+                    "литр",
+                    "литра",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "This is the twenty-first meter.",
+                "ru": "Это двадцать первый метр",
+                "bad": "Это двадцать первая метр",
+                "answer": "первый",
+                "wrong": "первая",
+                "forms": [
+                    "первый",
+                    "первая",
+                    "первое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "двадцать",
+                    "первый",
+                    "метр",
+                    "первая",
+                    "первое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            }
+        ],
+        "Hard": [
+            {
+                "en": "They have 101 cups and 205 liters.",
+                "ru": "У них сто одна чашка и двести пять литров",
+                "bad": "У них сто одна чашки и двести пять литров",
+                "answer": "чашка",
+                "wrong": "чашки",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "сто",
+                    "одна",
+                    "чашка",
+                    "и",
+                    "двести",
+                    "пять",
+                    "литров",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "They have 112 liters.",
+                "ru": "У них сто двенадцать литров",
+                "bad": "У них сто двенадцать литр",
+                "answer": "литров",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "сто",
+                    "двенадцать",
+                    "литров",
+                    "литр",
+                    "литра",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "They have 123 meters and 321 pages.",
+                "ru": "У них сто двадцать три метра и триста двадцать одна страница",
+                "bad": "У них сто двадцать три метр и триста двадцать одна страница",
+                "answer": "метра",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "сто",
+                    "двадцать",
+                    "три",
+                    "метра",
+                    "и",
+                    "триста",
+                    "двадцать",
+                    "одна",
+                    "страница",
+                    "метр",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "They have 205 pages.",
+                "ru": "У них двести пять страниц",
+                "bad": "У них двести пять страница",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "двести",
+                    "пять",
+                    "страниц",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "This is the one hundred twenty-third window.",
+                "ru": "Это сто двадцать третье окно",
+                "bad": "Это сто двадцать третий окно",
+                "answer": "третье",
+                "wrong": "третий",
+                "forms": [
+                    "третий",
+                    "третья",
+                    "третье",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "сто",
+                    "двадцать",
+                    "третье",
+                    "окно",
+                    "третий",
+                    "третья",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 321 books.",
+                "ru": "У тебя триста двадцать одна книга",
+                "bad": "У тебя триста двадцать одна книги",
+                "answer": "книга",
+                "wrong": "книги",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "триста",
+                    "двадцать",
+                    "одна",
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 442 chairs and 999 apples.",
+                "ru": "У тебя четыреста сорок два стула и девятьсот девяносто девять яблок",
+                "bad": "У тебя четыреста сорок два стул и девятьсот девяносто девять яблок",
+                "answer": "стула",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "четыреста",
+                    "сорок",
+                    "два",
+                    "стула",
+                    "и",
+                    "девятьсот",
+                    "девяносто",
+                    "девять",
+                    "яблок",
+                    "стул",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 567 apples.",
+                "ru": "У тебя пятьсот шестьдесят семь яблок",
+                "bad": "У тебя пятьсот шестьдесят семь яблоко",
+                "answer": "яблок",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "пятьсот",
+                    "шестьдесят",
+                    "семь",
+                    "яблок",
+                    "яблоко",
+                    "яблока",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 805 tickets and 112 cups.",
+                "ru": "У тебя восемьсот пять билетов и сто двенадцать чашек",
+                "bad": "У тебя восемьсот пять билет и сто двенадцать чашек",
+                "answer": "билетов",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "восемьсот",
+                    "пять",
+                    "билетов",
+                    "и",
+                    "сто",
+                    "двенадцать",
+                    "чашек",
+                    "билет",
+                    "билета",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "This is the one hundred twenty-fourth cup.",
+                "ru": "Это сто двадцать четвёртая чашка",
+                "bad": "Это сто двадцать четвёртое чашка",
+                "answer": "четвёртая",
+                "wrong": "четвёртое",
+                "forms": [
+                    "четвёртый",
+                    "четвёртая",
+                    "четвёртое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "сто",
+                    "двадцать",
+                    "четвёртая",
+                    "чашка",
+                    "четвёртый",
+                    "четвёртое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "I have 101 meters and 205 meters.",
+                "ru": "У меня сто один метр и двести пять метров",
+                "bad": "У меня сто один метра и двести пять метров",
+                "answer": "метр",
+                "wrong": "метра",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "сто",
+                    "один",
+                    "метр",
+                    "и",
+                    "двести",
+                    "пять",
+                    "метров",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "I have 112 pages.",
+                "ru": "У меня сто двенадцать страниц",
+                "bad": "У меня сто двенадцать страница",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "сто",
+                    "двенадцать",
+                    "страниц",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "I have 123 windows and 321 windows.",
+                "ru": "У меня сто двадцать три окна и триста двадцать одно окно",
+                "bad": "У меня сто двадцать три окно и триста двадцать одно окно",
+                "answer": "окна",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "сто",
+                    "двадцать",
+                    "три",
+                    "окна",
+                    "и",
+                    "триста",
+                    "двадцать",
+                    "одно",
+                    "окно",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "I have 205 books.",
+                "ru": "У меня двести пять книг",
+                "bad": "У меня двести пять книга",
+                "answer": "книг",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "двести",
+                    "пять",
+                    "книг",
+                    "книга",
+                    "книги",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "This is the one hundred twenty-fifth chair.",
+                "ru": "Это сто двадцать пятый стул",
+                "bad": "Это сто двадцать пятая стул",
+                "answer": "пятый",
+                "wrong": "пятая",
+                "forms": [
+                    "пятый",
+                    "пятая",
+                    "пятое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "сто",
+                    "двадцать",
+                    "пятый",
+                    "стул",
+                    "пятая",
+                    "пятое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "We have 321 apples.",
+                "ru": "У нас триста двадцать одно яблоко",
+                "bad": "У нас триста двадцать одно яблока",
+                "answer": "яблоко",
+                "wrong": "яблока",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "триста",
+                    "двадцать",
+                    "одно",
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "We have 442 tickets and 999 tickets.",
+                "ru": "У нас четыреста сорок два билета и девятьсот девяносто девять билетов",
+                "bad": "У нас четыреста сорок два билет и девятьсот девяносто девять билетов",
+                "answer": "билета",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "четыреста",
+                    "сорок",
+                    "два",
+                    "билета",
+                    "и",
+                    "девятьсот",
+                    "девяносто",
+                    "девять",
+                    "билетов",
+                    "билет",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "We have 567 cups.",
+                "ru": "У нас пятьсот шестьдесят семь чашек",
+                "bad": "У нас пятьсот шестьдесят семь чашка",
+                "answer": "чашек",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "пятьсот",
+                    "шестьдесят",
+                    "семь",
+                    "чашек",
+                    "чашка",
+                    "чашки",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "We have 805 liters and 112 liters.",
+                "ru": "У нас восемьсот пять литров и сто двенадцать литров",
+                "bad": "У нас восемьсот пять литр и сто двенадцать литров",
+                "answer": "литров",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "восемьсот",
+                    "пять",
+                    "литров",
+                    "и",
+                    "сто",
+                    "двенадцать",
+                    "литров",
+                    "литр",
+                    "литра",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "This is the one hundred twenty-first meter.",
+                "ru": "Это сто двадцать первый метр",
+                "bad": "Это сто двадцать первая метр",
+                "answer": "первый",
+                "wrong": "первая",
+                "forms": [
+                    "первый",
+                    "первая",
+                    "первое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "сто",
+                    "двадцать",
+                    "первый",
+                    "метр",
+                    "первая",
+                    "первое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            }
+        ]
+    },
+    "3": {
+        "Easy": [
+            {
+                "en": "You have (informal) 1 meter.",
+                "ru": "У тебя один метр",
+                "bad": "У тебя один метра",
+                "answer": "метр",
+                "wrong": "метра",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "один",
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 2 pages.",
+                "ru": "У тебя две страницы",
+                "bad": "У тебя две страница",
+                "answer": "страницы",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "две",
+                    "страницы",
+                    "страница",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 3 windows.",
+                "ru": "У тебя три окна",
+                "bad": "У тебя три окно",
+                "answer": "окна",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "три",
+                    "окна",
+                    "окно",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 4 books.",
+                "ru": "У тебя четыре книги",
+                "bad": "У тебя четыре книга",
+                "answer": "книги",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "четыре",
+                    "книги",
+                    "книга",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 5 chairs.",
+                "ru": "У тебя пять стульев",
+                "bad": "У тебя пять стул",
+                "answer": "стульев",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "пять",
+                    "стульев",
+                    "стул",
+                    "стула",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "I have 6 apples.",
+                "ru": "У меня шесть яблок",
+                "bad": "У меня шесть яблоко",
+                "answer": "яблок",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "шесть",
+                    "яблок",
+                    "яблоко",
+                    "яблока",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "I have 7 tickets.",
+                "ru": "У меня семь билетов",
+                "bad": "У меня семь билет",
+                "answer": "билетов",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "семь",
+                    "билетов",
+                    "билет",
+                    "билета",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "I have 8 cups.",
+                "ru": "У меня восемь чашек",
+                "bad": "У меня восемь чашка",
+                "answer": "чашек",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "восемь",
+                    "чашек",
+                    "чашка",
+                    "чашки",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "I have 9 liters.",
+                "ru": "У меня девять литров",
+                "bad": "У меня девять литр",
+                "answer": "литров",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "девять",
+                    "литров",
+                    "литр",
+                    "литра",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "I have 10 meters.",
+                "ru": "У меня десять метров",
+                "bad": "У меня десять метр",
+                "answer": "метров",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "десять",
+                    "метров",
+                    "метр",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "We have 1 window.",
+                "ru": "У нас одно окно",
+                "bad": "У нас одно окна",
+                "answer": "окно",
+                "wrong": "окна",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "одно",
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "We have 2 books.",
+                "ru": "У нас две книги",
+                "bad": "У нас две книга",
+                "answer": "книги",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "две",
+                    "книги",
+                    "книга",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "We have 3 chairs.",
+                "ru": "У нас три стула",
+                "bad": "У нас три стул",
+                "answer": "стула",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "три",
+                    "стула",
+                    "стул",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "We have 4 apples.",
+                "ru": "У нас четыре яблока",
+                "bad": "У нас четыре яблоко",
+                "answer": "яблока",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "четыре",
+                    "яблока",
+                    "яблоко",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "We have 5 tickets.",
+                "ru": "У нас пять билетов",
+                "bad": "У нас пять билет",
+                "answer": "билетов",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "пять",
+                    "билетов",
+                    "билет",
+                    "билета",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "They have 6 cups.",
+                "ru": "У них шесть чашек",
+                "bad": "У них шесть чашка",
+                "answer": "чашек",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "шесть",
+                    "чашек",
+                    "чашка",
+                    "чашки",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "They have 7 liters.",
+                "ru": "У них семь литров",
+                "bad": "У них семь литр",
+                "answer": "литров",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "семь",
+                    "литров",
+                    "литр",
+                    "литра",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "They have 8 meters.",
+                "ru": "У них восемь метров",
+                "bad": "У них восемь метр",
+                "answer": "метров",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "восемь",
+                    "метров",
+                    "метр",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "They have 9 pages.",
+                "ru": "У них девять страниц",
+                "bad": "У них девять страница",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "девять",
+                    "страниц",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "They have 10 windows.",
+                "ru": "У них десять окон",
+                "bad": "У них десять окно",
+                "answer": "окон",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "десять",
+                    "окон",
+                    "окно",
+                    "окна",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            }
+        ],
+        "Medium": [
+            {
+                "en": "You have (informal) 11 meters.",
+                "ru": "У тебя одиннадцать метров",
+                "bad": "У тебя одиннадцать метр",
+                "answer": "метров",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "одиннадцать",
+                    "метров",
+                    "метр",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 12 pages.",
+                "ru": "У тебя двенадцать страниц",
+                "bad": "У тебя двенадцать страница",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "двенадцать",
+                    "страниц",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 14 windows.",
+                "ru": "У тебя четырнадцать окон",
+                "bad": "У тебя четырнадцать окно",
+                "answer": "окон",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "четырнадцать",
+                    "окон",
+                    "окно",
+                    "окна",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 17 books.",
+                "ru": "У тебя семнадцать книг",
+                "bad": "У тебя семнадцать книга",
+                "answer": "книг",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "семнадцать",
+                    "книг",
+                    "книга",
+                    "книги",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "This is the twenty-fourth chair.",
+                "ru": "Это двадцать четвёртый стул",
+                "bad": "Это двадцать четвёртая стул",
+                "answer": "четвёртый",
+                "wrong": "четвёртая",
+                "forms": [
+                    "четвёртый",
+                    "четвёртая",
+                    "четвёртое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "двадцать",
+                    "четвёртый",
+                    "стул",
+                    "четвёртая",
+                    "четвёртое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "I have 22 apples.",
+                "ru": "У меня двадцать два яблока",
+                "bad": "У меня двадцать два яблоко",
+                "answer": "яблока",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "двадцать",
+                    "два",
+                    "яблока",
+                    "яблоко",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "I have 24 tickets.",
+                "ru": "У меня двадцать четыре билета",
+                "bad": "У меня двадцать четыре билет",
+                "answer": "билета",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "двадцать",
+                    "четыре",
+                    "билета",
+                    "билет",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "I have 35 cups.",
+                "ru": "У меня тридцать пять чашек",
+                "bad": "У меня тридцать пять чашка",
+                "answer": "чашек",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "тридцать",
+                    "пять",
+                    "чашек",
+                    "чашка",
+                    "чашки",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "I have 48 liters.",
+                "ru": "У меня сорок восемь литров",
+                "bad": "У меня сорок восемь литр",
+                "answer": "литров",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "сорок",
+                    "восемь",
+                    "литров",
+                    "литр",
+                    "литра",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "This is the twenty-fifth meter.",
+                "ru": "Это двадцать пятый метр",
+                "bad": "Это двадцать пятая метр",
+                "answer": "пятый",
+                "wrong": "пятая",
+                "forms": [
+                    "пятый",
+                    "пятая",
+                    "пятое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "двадцать",
+                    "пятый",
+                    "метр",
+                    "пятая",
+                    "пятое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "We have 11 windows.",
+                "ru": "У нас одиннадцать окон",
+                "bad": "У нас одиннадцать окно",
+                "answer": "окон",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "одиннадцать",
+                    "окон",
+                    "окно",
+                    "окна",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "We have 12 books.",
+                "ru": "У нас двенадцать книг",
+                "bad": "У нас двенадцать книга",
+                "answer": "книг",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "двенадцать",
+                    "книг",
+                    "книга",
+                    "книги",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "We have 14 chairs.",
+                "ru": "У нас четырнадцать стульев",
+                "bad": "У нас четырнадцать стул",
+                "answer": "стульев",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "четырнадцать",
+                    "стульев",
+                    "стул",
+                    "стула",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "We have 17 apples.",
+                "ru": "У нас семнадцать яблок",
+                "bad": "У нас семнадцать яблоко",
+                "answer": "яблок",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "семнадцать",
+                    "яблок",
+                    "яблоко",
+                    "яблока",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "This is the twenty-first ticket.",
+                "ru": "Это двадцать первый билет",
+                "bad": "Это двадцать первая билет",
+                "answer": "первый",
+                "wrong": "первая",
+                "forms": [
+                    "первый",
+                    "первая",
+                    "первое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "двадцать",
+                    "первый",
+                    "билет",
+                    "первая",
+                    "первое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "They have 22 cups.",
+                "ru": "У них двадцать две чашки",
+                "bad": "У них двадцать две чашка",
+                "answer": "чашки",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "двадцать",
+                    "две",
+                    "чашки",
+                    "чашка",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "They have 24 liters.",
+                "ru": "У них двадцать четыре литра",
+                "bad": "У них двадцать четыре литр",
+                "answer": "литра",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "двадцать",
+                    "четыре",
+                    "литра",
+                    "литр",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "They have 35 meters.",
+                "ru": "У них тридцать пять метров",
+                "bad": "У них тридцать пять метр",
+                "answer": "метров",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "тридцать",
+                    "пять",
+                    "метров",
+                    "метр",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "They have 48 pages.",
+                "ru": "У них сорок восемь страниц",
+                "bad": "У них сорок восемь страница",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "сорок",
+                    "восемь",
+                    "страниц",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "This is the twenty-second window.",
+                "ru": "Это двадцать второе окно",
+                "bad": "Это двадцать второй окно",
+                "answer": "второе",
+                "wrong": "второй",
+                "forms": [
+                    "второй",
+                    "вторая",
+                    "второе",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "двадцать",
+                    "второе",
+                    "окно",
+                    "второй",
+                    "вторая",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            }
+        ],
+        "Hard": [
+            {
+                "en": "You have (informal) 101 meters and 205 meters.",
+                "ru": "У тебя сто один метр и двести пять метров",
+                "bad": "У тебя сто один метра и двести пять метров",
+                "answer": "метр",
+                "wrong": "метра",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "сто",
+                    "один",
+                    "метр",
+                    "и",
+                    "двести",
+                    "пять",
+                    "метров",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 112 pages.",
+                "ru": "У тебя сто двенадцать страниц",
+                "bad": "У тебя сто двенадцать страница",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "сто",
+                    "двенадцать",
+                    "страниц",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 123 windows and 321 windows.",
+                "ru": "У тебя сто двадцать три окна и триста двадцать одно окно",
+                "bad": "У тебя сто двадцать три окно и триста двадцать одно окно",
+                "answer": "окна",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "сто",
+                    "двадцать",
+                    "три",
+                    "окна",
+                    "и",
+                    "триста",
+                    "двадцать",
+                    "одно",
+                    "окно",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 205 books.",
+                "ru": "У тебя двести пять книг",
+                "bad": "У тебя двести пять книга",
+                "answer": "книг",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "двести",
+                    "пять",
+                    "книг",
+                    "книга",
+                    "книги",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "This is the one hundred twenty-fourth chair.",
+                "ru": "Это сто двадцать четвёртый стул",
+                "bad": "Это сто двадцать четвёртая стул",
+                "answer": "четвёртый",
+                "wrong": "четвёртая",
+                "forms": [
+                    "четвёртый",
+                    "четвёртая",
+                    "четвёртое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "сто",
+                    "двадцать",
+                    "четвёртый",
+                    "стул",
+                    "четвёртая",
+                    "четвёртое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "I have 321 apples.",
+                "ru": "У меня триста двадцать одно яблоко",
+                "bad": "У меня триста двадцать одно яблока",
+                "answer": "яблоко",
+                "wrong": "яблока",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "триста",
+                    "двадцать",
+                    "одно",
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "I have 442 tickets and 999 tickets.",
+                "ru": "У меня четыреста сорок два билета и девятьсот девяносто девять билетов",
+                "bad": "У меня четыреста сорок два билет и девятьсот девяносто девять билетов",
+                "answer": "билета",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "четыреста",
+                    "сорок",
+                    "два",
+                    "билета",
+                    "и",
+                    "девятьсот",
+                    "девяносто",
+                    "девять",
+                    "билетов",
+                    "билет",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "I have 567 cups.",
+                "ru": "У меня пятьсот шестьдесят семь чашек",
+                "bad": "У меня пятьсот шестьдесят семь чашка",
+                "answer": "чашек",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "пятьсот",
+                    "шестьдесят",
+                    "семь",
+                    "чашек",
+                    "чашка",
+                    "чашки",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "I have 805 liters and 112 liters.",
+                "ru": "У меня восемьсот пять литров и сто двенадцать литров",
+                "bad": "У меня восемьсот пять литр и сто двенадцать литров",
+                "answer": "литров",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "восемьсот",
+                    "пять",
+                    "литров",
+                    "и",
+                    "сто",
+                    "двенадцать",
+                    "литров",
+                    "литр",
+                    "литра",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "This is the one hundred twenty-fifth meter.",
+                "ru": "Это сто двадцать пятый метр",
+                "bad": "Это сто двадцать пятая метр",
+                "answer": "пятый",
+                "wrong": "пятая",
+                "forms": [
+                    "пятый",
+                    "пятая",
+                    "пятое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "сто",
+                    "двадцать",
+                    "пятый",
+                    "метр",
+                    "пятая",
+                    "пятое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "We have 101 windows and 205 pages.",
+                "ru": "У нас сто одно окно и двести пять страниц",
+                "bad": "У нас сто одно окна и двести пять страниц",
+                "answer": "окно",
+                "wrong": "окна",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "сто",
+                    "одно",
+                    "окно",
+                    "и",
+                    "двести",
+                    "пять",
+                    "страниц",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "We have 112 books.",
+                "ru": "У нас сто двенадцать книг",
+                "bad": "У нас сто двенадцать книга",
+                "answer": "книг",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "сто",
+                    "двенадцать",
+                    "книг",
+                    "книга",
+                    "книги",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "We have 123 chairs and 321 books.",
+                "ru": "У нас сто двадцать три стула и триста двадцать одна книга",
+                "bad": "У нас сто двадцать три стул и триста двадцать одна книга",
+                "answer": "стула",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "сто",
+                    "двадцать",
+                    "три",
+                    "стула",
+                    "и",
+                    "триста",
+                    "двадцать",
+                    "одна",
+                    "книга",
+                    "стул",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "We have 205 apples.",
+                "ru": "У нас двести пять яблок",
+                "bad": "У нас двести пять яблоко",
+                "answer": "яблок",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "двести",
+                    "пять",
+                    "яблок",
+                    "яблоко",
+                    "яблока",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "This is the one hundred twenty-first ticket.",
+                "ru": "Это сто двадцать первый билет",
+                "bad": "Это сто двадцать первая билет",
+                "answer": "первый",
+                "wrong": "первая",
+                "forms": [
+                    "первый",
+                    "первая",
+                    "первое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "сто",
+                    "двадцать",
+                    "первый",
+                    "билет",
+                    "первая",
+                    "первое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "They have 321 cups.",
+                "ru": "У них триста двадцать одна чашка",
+                "bad": "У них триста двадцать одна чашки",
+                "answer": "чашка",
+                "wrong": "чашки",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "триста",
+                    "двадцать",
+                    "одна",
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "They have 442 liters and 999 cups.",
+                "ru": "У них четыреста сорок два литра и девятьсот девяносто девять чашек",
+                "bad": "У них четыреста сорок два литр и девятьсот девяносто девять чашек",
+                "answer": "литра",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "четыреста",
+                    "сорок",
+                    "два",
+                    "литра",
+                    "и",
+                    "девятьсот",
+                    "девяносто",
+                    "девять",
+                    "чашек",
+                    "литр",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "They have 567 meters.",
+                "ru": "У них пятьсот шестьдесят семь метров",
+                "bad": "У них пятьсот шестьдесят семь метр",
+                "answer": "метров",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "пятьсот",
+                    "шестьдесят",
+                    "семь",
+                    "метров",
+                    "метр",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "They have 805 pages and 112 meters.",
+                "ru": "У них восемьсот пять страниц и сто двенадцать метров",
+                "bad": "У них восемьсот пять страница и сто двенадцать метров",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "восемьсот",
+                    "пять",
+                    "страниц",
+                    "и",
+                    "сто",
+                    "двенадцать",
+                    "метров",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "This is the one hundred twenty-second window.",
+                "ru": "Это сто двадцать второе окно",
+                "bad": "Это сто двадцать второй окно",
+                "answer": "второе",
+                "wrong": "второй",
+                "forms": [
+                    "второй",
+                    "вторая",
+                    "второе",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "сто",
+                    "двадцать",
+                    "второе",
+                    "окно",
+                    "второй",
+                    "вторая",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            }
+        ]
+    },
+    "4": {
+        "Easy": [
+            {
+                "en": "I have 1 window.",
+                "ru": "У меня одно окно",
+                "bad": "У меня одно окна",
+                "answer": "окно",
+                "wrong": "окна",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "одно",
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "I have 2 books.",
+                "ru": "У меня две книги",
+                "bad": "У меня две книга",
+                "answer": "книги",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "две",
+                    "книги",
+                    "книга",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "I have 3 chairs.",
+                "ru": "У меня три стула",
+                "bad": "У меня три стул",
+                "answer": "стула",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "три",
+                    "стула",
+                    "стул",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "I have 4 apples.",
+                "ru": "У меня четыре яблока",
+                "bad": "У меня четыре яблоко",
+                "answer": "яблока",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "четыре",
+                    "яблока",
+                    "яблоко",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "I have 5 tickets.",
+                "ru": "У меня пять билетов",
+                "bad": "У меня пять билет",
+                "answer": "билетов",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "пять",
+                    "билетов",
+                    "билет",
+                    "билета",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "We have 6 cups.",
+                "ru": "У нас шесть чашек",
+                "bad": "У нас шесть чашка",
+                "answer": "чашек",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "шесть",
+                    "чашек",
+                    "чашка",
+                    "чашки",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "We have 7 liters.",
+                "ru": "У нас семь литров",
+                "bad": "У нас семь литр",
+                "answer": "литров",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "семь",
+                    "литров",
+                    "литр",
+                    "литра",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "We have 8 meters.",
+                "ru": "У нас восемь метров",
+                "bad": "У нас восемь метр",
+                "answer": "метров",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "восемь",
+                    "метров",
+                    "метр",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "We have 9 pages.",
+                "ru": "У нас девять страниц",
+                "bad": "У нас девять страница",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "девять",
+                    "страниц",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "We have 10 windows.",
+                "ru": "У нас десять окон",
+                "bad": "У нас десять окно",
+                "answer": "окон",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "десять",
+                    "окон",
+                    "окно",
+                    "окна",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "They have 1 chair.",
+                "ru": "У них один стул",
+                "bad": "У них один стула",
+                "answer": "стул",
+                "wrong": "стула",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "один",
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "They have 2 apples.",
+                "ru": "У них два яблока",
+                "bad": "У них два яблоко",
+                "answer": "яблока",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "два",
+                    "яблока",
+                    "яблоко",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "They have 3 tickets.",
+                "ru": "У них три билета",
+                "bad": "У них три билет",
+                "answer": "билета",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "три",
+                    "билета",
+                    "билет",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "They have 4 cups.",
+                "ru": "У них четыре чашки",
+                "bad": "У них четыре чашка",
+                "answer": "чашки",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "четыре",
+                    "чашки",
+                    "чашка",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "They have 5 liters.",
+                "ru": "У них пять литров",
+                "bad": "У них пять литр",
+                "answer": "литров",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "пять",
+                    "литров",
+                    "литр",
+                    "литра",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 6 meters.",
+                "ru": "У тебя шесть метров",
+                "bad": "У тебя шесть метр",
+                "answer": "метров",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "шесть",
+                    "метров",
+                    "метр",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 7 pages.",
+                "ru": "У тебя семь страниц",
+                "bad": "У тебя семь страница",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "семь",
+                    "страниц",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 8 windows.",
+                "ru": "У тебя восемь окон",
+                "bad": "У тебя восемь окно",
+                "answer": "окон",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "восемь",
+                    "окон",
+                    "окно",
+                    "окна",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 9 books.",
+                "ru": "У тебя девять книг",
+                "bad": "У тебя девять книга",
+                "answer": "книг",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "девять",
+                    "книг",
+                    "книга",
+                    "книги",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 10 chairs.",
+                "ru": "У тебя десять стульев",
+                "bad": "У тебя десять стул",
+                "answer": "стульев",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "десять",
+                    "стульев",
+                    "стул",
+                    "стула",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            }
+        ],
+        "Medium": [
+            {
+                "en": "I have 11 windows.",
+                "ru": "У меня одиннадцать окон",
+                "bad": "У меня одиннадцать окно",
+                "answer": "окон",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "одиннадцать",
+                    "окон",
+                    "окно",
+                    "окна",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "I have 12 books.",
+                "ru": "У меня двенадцать книг",
+                "bad": "У меня двенадцать книга",
+                "answer": "книг",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "двенадцать",
+                    "книг",
+                    "книга",
+                    "книги",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "I have 14 chairs.",
+                "ru": "У меня четырнадцать стульев",
+                "bad": "У меня четырнадцать стул",
+                "answer": "стульев",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "четырнадцать",
+                    "стульев",
+                    "стул",
+                    "стула",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "I have 17 apples.",
+                "ru": "У меня семнадцать яблок",
+                "bad": "У меня семнадцать яблоко",
+                "answer": "яблок",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "семнадцать",
+                    "яблок",
+                    "яблоко",
+                    "яблока",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "This is the twenty-fifth ticket.",
+                "ru": "Это двадцать пятый билет",
+                "bad": "Это двадцать пятая билет",
+                "answer": "пятый",
+                "wrong": "пятая",
+                "forms": [
+                    "пятый",
+                    "пятая",
+                    "пятое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "двадцать",
+                    "пятый",
+                    "билет",
+                    "пятая",
+                    "пятое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "We have 22 cups.",
+                "ru": "У нас двадцать две чашки",
+                "bad": "У нас двадцать две чашка",
+                "answer": "чашки",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "двадцать",
+                    "две",
+                    "чашки",
+                    "чашка",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "We have 24 liters.",
+                "ru": "У нас двадцать четыре литра",
+                "bad": "У нас двадцать четыре литр",
+                "answer": "литра",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "двадцать",
+                    "четыре",
+                    "литра",
+                    "литр",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "We have 35 meters.",
+                "ru": "У нас тридцать пять метров",
+                "bad": "У нас тридцать пять метр",
+                "answer": "метров",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "тридцать",
+                    "пять",
+                    "метров",
+                    "метр",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "We have 48 pages.",
+                "ru": "У нас сорок восемь страниц",
+                "bad": "У нас сорок восемь страница",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "сорок",
+                    "восемь",
+                    "страниц",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "This is the twenty-first window.",
+                "ru": "Это двадцать первое окно",
+                "bad": "Это двадцать первый окно",
+                "answer": "первое",
+                "wrong": "первый",
+                "forms": [
+                    "первый",
+                    "первая",
+                    "первое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "двадцать",
+                    "первое",
+                    "окно",
+                    "первый",
+                    "первая",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "They have 11 chairs.",
+                "ru": "У них одиннадцать стульев",
+                "bad": "У них одиннадцать стул",
+                "answer": "стульев",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "одиннадцать",
+                    "стульев",
+                    "стул",
+                    "стула",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "They have 12 apples.",
+                "ru": "У них двенадцать яблок",
+                "bad": "У них двенадцать яблоко",
+                "answer": "яблок",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "двенадцать",
+                    "яблок",
+                    "яблоко",
+                    "яблока",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "They have 14 tickets.",
+                "ru": "У них четырнадцать билетов",
+                "bad": "У них четырнадцать билет",
+                "answer": "билетов",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "четырнадцать",
+                    "билетов",
+                    "билет",
+                    "билета",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "They have 17 cups.",
+                "ru": "У них семнадцать чашек",
+                "bad": "У них семнадцать чашка",
+                "answer": "чашек",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "семнадцать",
+                    "чашек",
+                    "чашка",
+                    "чашки",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "This is the twenty-second liter.",
+                "ru": "Это двадцать второй литр",
+                "bad": "Это двадцать вторая литр",
+                "answer": "второй",
+                "wrong": "вторая",
+                "forms": [
+                    "второй",
+                    "вторая",
+                    "второе",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "двадцать",
+                    "второй",
+                    "литр",
+                    "вторая",
+                    "второе",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 22 meters.",
+                "ru": "У тебя двадцать два метра",
+                "bad": "У тебя двадцать два метр",
+                "answer": "метра",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "двадцать",
+                    "два",
+                    "метра",
+                    "метр",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 24 pages.",
+                "ru": "У тебя двадцать четыре страницы",
+                "bad": "У тебя двадцать четыре страница",
+                "answer": "страницы",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "двадцать",
+                    "четыре",
+                    "страницы",
+                    "страница",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 35 windows.",
+                "ru": "У тебя тридцать пять окон",
+                "bad": "У тебя тридцать пять окно",
+                "answer": "окон",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "тридцать",
+                    "пять",
+                    "окон",
+                    "окно",
+                    "окна",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 48 books.",
+                "ru": "У тебя сорок восемь книг",
+                "bad": "У тебя сорок восемь книга",
+                "answer": "книг",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "сорок",
+                    "восемь",
+                    "книг",
+                    "книга",
+                    "книги",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "This is the twenty-third chair.",
+                "ru": "Это двадцать третий стул",
+                "bad": "Это двадцать третья стул",
+                "answer": "третий",
+                "wrong": "третья",
+                "forms": [
+                    "третий",
+                    "третья",
+                    "третье",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "двадцать",
+                    "третий",
+                    "стул",
+                    "третья",
+                    "третье",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            }
+        ],
+        "Hard": [
+            {
+                "en": "I have 101 windows and 205 pages.",
+                "ru": "У меня сто одно окно и двести пять страниц",
+                "bad": "У меня сто одно окна и двести пять страниц",
+                "answer": "окно",
+                "wrong": "окна",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "сто",
+                    "одно",
+                    "окно",
+                    "и",
+                    "двести",
+                    "пять",
+                    "страниц",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "I have 112 books.",
+                "ru": "У меня сто двенадцать книг",
+                "bad": "У меня сто двенадцать книга",
+                "answer": "книг",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "сто",
+                    "двенадцать",
+                    "книг",
+                    "книга",
+                    "книги",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "I have 123 chairs and 321 books.",
+                "ru": "У меня сто двадцать три стула и триста двадцать одна книга",
+                "bad": "У меня сто двадцать три стул и триста двадцать одна книга",
+                "answer": "стула",
+                "wrong": "стул",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "сто",
+                    "двадцать",
+                    "три",
+                    "стула",
+                    "и",
+                    "триста",
+                    "двадцать",
+                    "одна",
+                    "книга",
+                    "стул",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "I have 205 apples.",
+                "ru": "У меня двести пять яблок",
+                "bad": "У меня двести пять яблоко",
+                "answer": "яблок",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "меня",
+                    "двести",
+                    "пять",
+                    "яблок",
+                    "яблоко",
+                    "яблока",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "This is the one hundred twenty-fifth ticket.",
+                "ru": "Это сто двадцать пятый билет",
+                "bad": "Это сто двадцать пятая билет",
+                "answer": "пятый",
+                "wrong": "пятая",
+                "forms": [
+                    "пятый",
+                    "пятая",
+                    "пятое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "сто",
+                    "двадцать",
+                    "пятый",
+                    "билет",
+                    "пятая",
+                    "пятое",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "We have 321 cups.",
+                "ru": "У нас триста двадцать одна чашка",
+                "bad": "У нас триста двадцать одна чашки",
+                "answer": "чашка",
+                "wrong": "чашки",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "триста",
+                    "двадцать",
+                    "одна",
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "We have 442 liters and 999 cups.",
+                "ru": "У нас четыреста сорок два литра и девятьсот девяносто девять чашек",
+                "bad": "У нас четыреста сорок два литр и девятьсот девяносто девять чашек",
+                "answer": "литра",
+                "wrong": "литр",
+                "forms": [
+                    "литр",
+                    "литра",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "четыреста",
+                    "сорок",
+                    "два",
+                    "литра",
+                    "и",
+                    "девятьсот",
+                    "девяносто",
+                    "девять",
+                    "чашек",
+                    "литр",
+                    "литров",
+                    "литру",
+                    "литром",
+                    "о литре",
+                    "литры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "We have 567 meters.",
+                "ru": "У нас пятьсот шестьдесят семь метров",
+                "bad": "У нас пятьсот шестьдесят семь метр",
+                "answer": "метров",
+                "wrong": "метр",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "пятьсот",
+                    "шестьдесят",
+                    "семь",
+                    "метров",
+                    "метр",
+                    "метра",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "We have 805 pages and 112 meters.",
+                "ru": "У нас восемьсот пять страниц и сто двенадцать метров",
+                "bad": "У нас восемьсот пять страница и сто двенадцать метров",
+                "answer": "страниц",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "нас",
+                    "восемьсот",
+                    "пять",
+                    "страниц",
+                    "и",
+                    "сто",
+                    "двенадцать",
+                    "метров",
+                    "страница",
+                    "страницы",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "This is the one hundred twenty-first window.",
+                "ru": "Это сто двадцать первое окно",
+                "bad": "Это сто двадцать первый окно",
+                "answer": "первое",
+                "wrong": "первый",
+                "forms": [
+                    "первый",
+                    "первая",
+                    "первое",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "сто",
+                    "двадцать",
+                    "первое",
+                    "окно",
+                    "первый",
+                    "первая",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "They have 101 chairs and 205 windows.",
+                "ru": "У них сто один стул и двести пять окон",
+                "bad": "У них сто один стула и двести пять окон",
+                "answer": "стул",
+                "wrong": "стула",
+                "forms": [
+                    "стул",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "сто",
+                    "один",
+                    "стул",
+                    "и",
+                    "двести",
+                    "пять",
+                    "окон",
+                    "стула",
+                    "стульев",
+                    "стулу",
+                    "стулом",
+                    "о стуле",
+                    "стулья",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            },
+            {
+                "en": "They have 112 apples.",
+                "ru": "У них сто двенадцать яблок",
+                "bad": "У них сто двенадцать яблоко",
+                "answer": "яблок",
+                "wrong": "яблоко",
+                "forms": [
+                    "яблоко",
+                    "яблока",
+                    "яблок",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "сто",
+                    "двенадцать",
+                    "яблок",
+                    "яблоко",
+                    "яблока",
+                    "яблоку",
+                    "яблоком",
+                    "о яблоке",
+                    "яблоки",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "apple",
+                "vocab": {
+                    "яблоко": "apple (inflected form)",
+                    "яблока": "apple (inflected form)",
+                    "яблок": "apple (inflected form)",
+                    "яблоку": "apple (inflected form)",
+                    "яблоком": "apple (inflected form)",
+                    "о яблоке": "apple (inflected form)",
+                    "яблоки": "apple (inflected form)"
+                }
+            },
+            {
+                "en": "They have 123 tickets and 321 chairs.",
+                "ru": "У них сто двадцать три билета и триста двадцать один стул",
+                "bad": "У них сто двадцать три билет и триста двадцать один стул",
+                "answer": "билета",
+                "wrong": "билет",
+                "forms": [
+                    "билет",
+                    "билета",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "сто",
+                    "двадцать",
+                    "три",
+                    "билета",
+                    "и",
+                    "триста",
+                    "двадцать",
+                    "один",
+                    "стул",
+                    "билет",
+                    "билетов",
+                    "билету",
+                    "билетом",
+                    "о билете",
+                    "билеты",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "ticket",
+                "vocab": {
+                    "билет": "ticket (inflected form)",
+                    "билета": "ticket (inflected form)",
+                    "билетов": "ticket (inflected form)",
+                    "билету": "ticket (inflected form)",
+                    "билетом": "ticket (inflected form)",
+                    "о билете": "ticket (inflected form)",
+                    "билеты": "ticket (inflected form)"
+                }
+            },
+            {
+                "en": "They have 205 cups.",
+                "ru": "У них двести пять чашек",
+                "bad": "У них двести пять чашка",
+                "answer": "чашек",
+                "wrong": "чашка",
+                "forms": [
+                    "чашка",
+                    "чашки",
+                    "чашек",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке"
+                ],
+                "tiles": [
+                    "У",
+                    "них",
+                    "двести",
+                    "пять",
+                    "чашек",
+                    "чашка",
+                    "чашки",
+                    "чашке",
+                    "чашку",
+                    "чашкой",
+                    "о чашке",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "cup",
+                "vocab": {
+                    "чашка": "cup (inflected form)",
+                    "чашки": "cup (inflected form)",
+                    "чашек": "cup (inflected form)",
+                    "чашке": "cup (inflected form)",
+                    "чашку": "cup (inflected form)",
+                    "чашкой": "cup (inflected form)",
+                    "о чашке": "cup (inflected form)"
+                }
+            },
+            {
+                "en": "This is the one hundred twenty-second liter.",
+                "ru": "Это сто двадцать второй литр",
+                "bad": "Это сто двадцать вторая литр",
+                "answer": "второй",
+                "wrong": "вторая",
+                "forms": [
+                    "второй",
+                    "вторая",
+                    "второе",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "сто",
+                    "двадцать",
+                    "второй",
+                    "литр",
+                    "вторая",
+                    "второе",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "liter",
+                "vocab": {
+                    "литр": "liter (inflected form)",
+                    "литра": "liter (inflected form)",
+                    "литров": "liter (inflected form)",
+                    "литру": "liter (inflected form)",
+                    "литром": "liter (inflected form)",
+                    "о литре": "liter (inflected form)",
+                    "литры": "liter (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 321 meters.",
+                "ru": "У тебя триста двадцать один метр",
+                "bad": "У тебя триста двадцать один метра",
+                "answer": "метр",
+                "wrong": "метра",
+                "forms": [
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "триста",
+                    "двадцать",
+                    "один",
+                    "метр",
+                    "метра",
+                    "метров",
+                    "метру",
+                    "метром",
+                    "о метре",
+                    "метры",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "meter",
+                "vocab": {
+                    "метр": "meter (inflected form)",
+                    "метра": "meter (inflected form)",
+                    "метров": "meter (inflected form)",
+                    "метру": "meter (inflected form)",
+                    "метром": "meter (inflected form)",
+                    "о метре": "meter (inflected form)",
+                    "метры": "meter (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 442 pages and 999 liters.",
+                "ru": "У тебя четыреста сорок две страницы и девятьсот девяносто девять литров",
+                "bad": "У тебя четыреста сорок две страница и девятьсот девяносто девять литров",
+                "answer": "страницы",
+                "wrong": "страница",
+                "forms": [
+                    "страница",
+                    "страницы",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "четыреста",
+                    "сорок",
+                    "две",
+                    "страницы",
+                    "и",
+                    "девятьсот",
+                    "девяносто",
+                    "девять",
+                    "литров",
+                    "страница",
+                    "страниц",
+                    "странице",
+                    "страницу",
+                    "страницей",
+                    "о странице",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "page",
+                "vocab": {
+                    "страница": "page (inflected form)",
+                    "страницы": "page (inflected form)",
+                    "страниц": "page (inflected form)",
+                    "странице": "page (inflected form)",
+                    "страницу": "page (inflected form)",
+                    "страницей": "page (inflected form)",
+                    "о странице": "page (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 567 windows.",
+                "ru": "У тебя пятьсот шестьдесят семь окон",
+                "bad": "У тебя пятьсот шестьдесят семь окно",
+                "answer": "окон",
+                "wrong": "окно",
+                "forms": [
+                    "окно",
+                    "окна",
+                    "окон",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "пятьсот",
+                    "шестьдесят",
+                    "семь",
+                    "окон",
+                    "окно",
+                    "окна",
+                    "окну",
+                    "окном",
+                    "об окне",
+                    "окнами",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "window",
+                "vocab": {
+                    "окно": "window (inflected form)",
+                    "окна": "window (inflected form)",
+                    "окон": "window (inflected form)",
+                    "окну": "window (inflected form)",
+                    "окном": "window (inflected form)",
+                    "об окне": "window (inflected form)",
+                    "окнами": "window (inflected form)"
+                }
+            },
+            {
+                "en": "You have (informal) 805 books and 112 pages.",
+                "ru": "У тебя восемьсот пять книг и сто двенадцать страниц",
+                "bad": "У тебя восемьсот пять книга и сто двенадцать страниц",
+                "answer": "книг",
+                "wrong": "книга",
+                "forms": [
+                    "книга",
+                    "книги",
+                    "книг",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге"
+                ],
+                "tiles": [
+                    "У",
+                    "тебя",
+                    "восемьсот",
+                    "пять",
+                    "книг",
+                    "и",
+                    "сто",
+                    "двенадцать",
+                    "страниц",
+                    "книга",
+                    "книги",
+                    "книге",
+                    "книгу",
+                    "книгой",
+                    "о книге",
+                    "мой"
+                ],
+                "hint": "Use genitive plural after 5–0 and 11–14; genitive singular after 2–4; nominative singular after 1 (except 11). Check the final digits and gender.",
+                "meaning": "book",
+                "vocab": {
+                    "книга": "book (inflected form)",
+                    "книги": "book (inflected form)",
+                    "книг": "book (inflected form)",
+                    "книге": "book (inflected form)",
+                    "книгу": "book (inflected form)",
+                    "книгой": "book (inflected form)",
+                    "о книге": "book (inflected form)"
+                }
+            },
+            {
+                "en": "This is the one hundred twenty-third chair.",
+                "ru": "Это сто двадцать третий стул",
+                "bad": "Это сто двадцать третья стул",
+                "answer": "третий",
+                "wrong": "третья",
+                "forms": [
+                    "третий",
+                    "третья",
+                    "третье",
+                    "первого",
+                    "первому",
+                    "первым"
+                ],
+                "tiles": [
+                    "Это",
+                    "сто",
+                    "двадцать",
+                    "третий",
+                    "стул",
+                    "третья",
+                    "третье",
+                    "первого",
+                    "первому",
+                    "первым",
+                    "мой",
+                    "мне"
+                ],
+                "hint": "Only the final word of a compound ordinal changes to agree with the noun’s gender.",
+                "meaning": "chair",
+                "vocab": {
+                    "стул": "chair (inflected form)",
+                    "стула": "chair (inflected form)",
+                    "стульев": "chair (inflected form)",
+                    "стулу": "chair (inflected form)",
+                    "стулом": "chair (inflected form)",
+                    "о стуле": "chair (inflected form)",
+                    "стулья": "chair (inflected form)"
+                }
+            }
+        ]
+    }
+};
+
+// All interactive controls are authored in HTML; only their values change here.
+(() => {
+    const levels = ['Easy', 'Medium', 'Hard'];
+    const normalize = value => value.toLowerCase().replace(/ё/g, 'е').replace(/[.,!?]/g, '').trim().replace(/\s+/g, ' ');
+    function shuffle(items) {
+        const result = [...items];
+        for (let i = result.length - 1; i > 0; i--) {
+            const k = Math.floor(Math.random() * (i + 1));
+            [result[i], result[k]] = [result[k], result[i]];
+        }
+        return result;
+    }
+    document.querySelectorAll('[data-mastery-station]').forEach(root => {
+        const station = Number(root.dataset.masteryStation);
+        const q = name => root.querySelector('[data-m-' + name + ']');
+        const buttons = name => [...q(name).querySelectorAll('button')];
+        const key = 'numbers-energy-mastery-v1-' + station;
+        let saved;
+        try {
+            saved = JSON.parse(localStorage.getItem(key) || '{}');
+        } catch (error) {
+            saved = {};
+        }
+        function fresh(previous) {
+            let ids = shuffle(Array.from({length: 20}, (_, i) => i)).slice(0, 10);
+            if (previous && ids.every(i => previous.ids.includes(i))) {
+                ids[0] = Array.from({length: 20}, (_, i) => i).find(i => !ids.includes(i));
+            }
+            return {ids, index: 0, done: 0, solved: false, draft: '', selected: [], order: [], attempts: 0, first: 0, hintUsed: false};
+        }
+        levels.forEach(level => {
+            if (!saved[level] || !Array.isArray(saved[level].ids)) saved[level] = fresh();
+        });
+        q('level').value = levels.includes(saved.level) ? saved.level : 'Easy';
+        let word = '';
+        const state = () => saved[q('level').value];
+        const item = () => masteryStationBank[station][q('level').value][state().ids[state().index]];
+        function save() {
+            saved.level = q('level').value;
+            try {
+                localStorage.setItem(key, JSON.stringify(saved));
+            } catch (error) {
+                console.warn('Energy cell progress could not be saved.', error);
+            }
+        }
+        function speak(text, rate = 0.85) {
+            if (!text || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ru-RU';
+            utterance.rate = rate;
+            const voice = speechSynthesis.getVoices().find(v => v.lang.startsWith('ru'));
+            if (voice) utterance.voice = voice;
+            nfCaptureModel(utterance);
+        speechSynthesis.speak(utterance);
+        }
+        function fill(name, values) {
+            buttons(name).forEach((button, i) => {
+                button.hidden = i >= values.length;
+                button.textContent = values[i] || '';
+            });
+        }
+        function showWord(value) {
+            word = value;
+            const entry = item();
+            const dictionary = {'У':'at / possession construction','меня':'me','нас':'us','них':'them','тебя':'you','Это':'this is','и':'and','есть':'there is / have','мой':'my','мне':'to me','в':'in'};
+            const numberWords = {'один':'one','одна':'one (feminine)','одно':'one (neuter)','два':'two','две':'two (feminine)','три':'three','четыре':'four','пять':'five','шесть':'six','семь':'seven','восемь':'eight','девять':'nine','десять':'ten','одиннадцать':'eleven','двенадцать':'twelve','тринадцать':'thirteen','четырнадцать':'fourteen','пятнадцать':'fifteen','шестнадцать':'sixteen','семнадцать':'seventeen','восемнадцать':'eighteen','девятнадцать':'nineteen','двадцать':'twenty','тридцать':'thirty','сорок':'forty','пятьдесят':'fifty','шестьдесят':'sixty','семьдесят':'seventy','восемьдесят':'eighty','девяносто':'ninety','сто':'one hundred','двести':'two hundred','триста':'three hundred','четыреста':'four hundred','пятьсот':'five hundred','шестьсот':'six hundred','семьсот':'seven hundred','восемьсот':'eight hundred','девятьсот':'nine hundred'};
+            q('meaning').textContent = value + ' — ' + (entry.vocab[value] || dictionary[value] || numberWords[value] || 'See the English sentence for context.');
+            const chunks = {'одиннадцать':['цать','надцать','одиннадцать'],'четырнадцать':['цать','надцать','четырнадцать'],'девятнадцать':['цать','надцать','девятнадцать'],'восемнадцать':['цать','надцать','восемнадцать'],'семнадцать':['цать','надцать','семнадцать'],'шестнадцать':['цать','надцать','шестнадцать'],'пятнадцать':['цать','надцать','пятнадцать'],'двенадцать':['цать','надцать','двенадцать'],'тринадцать':['цать','надцать','тринадцать'],'четыреста':['ста','реста','четыреста'],'восемьдесят':['сят','десят','восемьдесят'],'девяносто':['сто','носто','девяносто'],'страница':['ца','ница','страница'],'страниц':['ниц','страниц']};
+            fill('backwards', chunks[value] || [value]);
+            speak(value);
+        }
+        // Visual feedback uses the actual submitted response, not a generic error.
+        // Optional teaching support: compare the submitted response with the model.
+        function closerLook(response, entry) {
+            const words = q('closer-words');
+            const patterns = q('closer-patterns');
+            words.replaceChildren();
+            patterns.replaceChildren();
+            const nouns = {
+                book: ['книга', 'книги', 'книг', 'feminine', '📕'],
+                chair: ['стул', 'стула', 'стульев', 'masculine', '🪑'],
+                apple: ['яблоко', 'яблока', 'яблок', 'neuter', '🍎'],
+                ticket: ['билет', 'билета', 'билетов', 'masculine', '🎟️'],
+                cup: ['чашка', 'чашки', 'чашек', 'feminine', '☕'],
+                window: ['окно', 'окна', 'окон', 'neuter', '🪟'],
+                page: ['страница', 'страницы', 'страниц', 'feminine', '📄'],
+                meter: ['метр', 'метра', 'метров', 'masculine', '📏'],
+                liter: ['литр', 'литра', 'литров', 'masculine', '💧']
+            };
+            const expected = normalize(station === 2 ? entry.answer : entry.ru).split(' ');
+            const actual = normalize(response).split(' ');
+            const remaining = expected.slice();
+            const unmatched = [];
+            function line(text, style) {
+                const row = document.createElement('p');
+                row.className = style;
+                row.textContent = text;
+                words.append(row);
+            }
+            actual.forEach(token => {
+                const index = remaining.indexOf(token);
+                if (index >= 0) {
+                    remaining.splice(index, 1);
+                    line('✓ ' + token + ' — matches the model', 'closer-good');
+                } else if (token !== 'есть' || !entry.ru.startsWith('У ')) {
+                    unmatched.push(token);
+                }
+            });
+            unmatched.forEach(token => {
+                let explanation = 'Review this word against the model below.';
+                if (['два', 'две', 'один', 'одна', 'одно'].includes(token)) {
+                    explanation = 'Check number gender: два for masculine/neuter, две for feminine; один, одна, одно for one.';
+                } else if (Object.values(nouns).some(forms => forms.slice(0, 3).includes(token))) {
+                    explanation = 'Check the noun form required by the quantity.';
+                }
+                line('↻ ' + token + ' — ' + explanation, 'closer-review');
+            });
+            if (remaining.length) line('Model words still needed: ' + remaining.join(' · '), 'closer-review');
+            line('Compare with the model: ' + (station === 2 ? entry.answer : entry.ru), 'closer-model');
+            if (!remaining.length && !unmatched.length) {
+                line('The words match. Compare their order; another valid Russian order may not be accepted by this exercise.', 'closer-review');
+            }
+            const ordinal = entry.hint.includes('ordinal');
+            Object.entries(nouns).forEach(([english, forms]) => {
+                if (!new RegExp('\\b' + english + 's?\\b', 'i').test(entry.en)) return;
+                const heading = document.createElement('h5');
+                heading.textContent = forms[0] + ' — ' + forms[3] + ' noun';
+                patterns.append(heading);
+                if (ordinal) {
+                    const note = document.createElement('p');
+                    note.textContent = 'The final ordinal agrees with the noun: ' + entry.forms.slice(0, 3).join(' / ') + '. ' + entry.hint;
+                    patterns.append(note);
+                    return;
+                }
+                const grid = document.createElement('div');
+                grid.className = 'closer-pattern-grid';
+                const one = forms[3] === 'feminine' ? 'одна' : forms[3] === 'neuter' ? 'одно' : 'один';
+                const two = forms[3] === 'feminine' ? 'две' : 'два';
+                [one, two, 'пять'].forEach((number, index) => {
+                    const card = document.createElement('div');
+                    const visual = document.createElement('div');
+                    visual.textContent = forms[4].repeat([1, 2, 5][index]);
+                    const phrase = document.createElement('strong');
+                    phrase.lang = 'ru';
+                    phrase.textContent = number + ' ';
+                    let common = 0;
+                    while (common < forms[0].length && common < forms[index].length && forms[0][common] === forms[index][common]) common++;
+                    phrase.append(document.createTextNode(forms[index].slice(0, common)));
+                    const ending = document.createElement('mark');
+                    ending.textContent = forms[index].slice(common) || (index === 0 ? '' : '∅');
+                    phrase.append(ending);
+                    const label = document.createElement('small');
+                    label.textContent = ['Nominative singular', 'Genitive singular', 'Genitive plural'][index];
+                    card.append(visual, phrase, label);
+                    grid.append(card);
+                });
+                patterns.append(grid);
+            });
+            const rule = document.createElement('p');
+            rule.textContent = entry.hint;
+            patterns.append(rule);
+        }
+        function diagnostic(response, correct) {
+            const entry = item();
+            const panel = q('diagnostic');
+            q('diag-display').hidden = !response;
+            panel.dataset.result = response ? (correct ? 'correct' : 'wrong') : '';
+            q('diag-status').textContent = !response ? 'Awaiting verification' : correct ? 'Pattern confirmed — energy transferred' : 'Review the pattern and try again';
+            q('closer').hidden = !response || correct;
+            q('closer').open = false;
+            if (!response) return;
+            if (!correct) closerLook(response, entry);
+            const ordinal = entry.hint.includes('ordinal');
+            const number = Number((entry.en.match(/\d+/) || [0])[0]);
+            const icons = {book: '📚', chair: '🪑', apple: '🍎', ticket: '🎟️', cup: '☕', window: '🪟', page: '📄', meter: '📏', liter: '💧'};
+            const icon = icons[entry.meaning] || '◇';
+            const tail = number % 100;
+            const group = tail >= 11 && tail <= 14 ? 2 : number % 10 === 1 ? 0 : number % 10 >= 2 && number % 10 <= 4 ? 1 : 2;
+            const patterns = ['Nominative singular', 'Genitive singular', 'Genitive plural'];
+            const nounForms = entry.forms;
+            const feminine = ['book', 'cup', 'page'].includes(entry.meaning);
+            const neuter = ['apple', 'window'].includes(entry.meaning);
+            const gender = feminine ? 'Feminine' : neuter ? 'Neuter' : 'Masculine';
+            const labels = feminine ? ['Nominative singular', 'Genitive singular / nominative plural', 'Genitive plural', 'Dative or prepositional singular', 'Accusative singular', 'Instrumental singular', 'Prepositional phrase'] : ['Nominative / accusative singular', 'Genitive singular' + (neuter ? ' / nominative plural' : ''), 'Genitive plural', 'Dative singular', 'Instrumental singular', 'Prepositional phrase', entry.meaning === 'window' ? 'Instrumental plural' : 'Nominative plural'];
+            const ordinalLabels = ['Masculine nominative', 'Feminine nominative', 'Neuter nominative', 'Genitive masculine/neuter (first)', 'Dative masculine/neuter (first)', 'Instrumental masculine/neuter (first)'];
+            q('diag-quantity').textContent = ordinal ? 'Position → ' + gender + ' noun' : number + ' × ' + entry.meaning;
+            q('diag-objects').textContent = ordinal ? '① ② ③ … ' + icon : number <= 10 ? Array(number).fill(icon).join(' ') : icon + ' × ' + number;
+            q('diag-choice').textContent = response;
+            q('diag-target').textContent = ordinal ? gender + ' ordinal' : patterns[group];
+            q('diag-rule').textContent = ordinal ? 'Only the final ordinal word agrees with the noun.' : tail >= 11 && tail <= 14 ? '11–14 override the last digit.' : group === 0 ? 'Ends in 1 (except 11).' : group === 1 ? 'Ends in 2–4 (except 12–14).' : 'Ends in 0 or 5–9.';
+            const selectedForm = station === 2 ? response : response.split(/\s+/).find(token => nounForms.includes(token) && token !== entry.answer);
+            const index = nounForms.indexOf(selectedForm);
+            q('diag-form').textContent = index >= 0 ? (ordinal ? ordinalLabels : labels)[index] : correct ? 'Accepted response' : 'Check the words and their order.';
+            q('diag-note').textContent = correct ? 'Confirmed: ' + entry.ru + '. ' + entry.hint : station === 2 ? 'Your selected form must match the required pattern shown above. Try another form.' : 'Compare your response with the quantity or ordinal pattern. Check every number, noun ending and sentence component. Other valid Russian word orders may not be recognized.';
+        }
+        // Station 4: HTML-authored Cyrillic terminal and optional learning support.
+        let calibrationShift = false;
+        const calibration = root.querySelector('[data-cal-keyboard]');
+        const helper = root.querySelector('[data-cal-hints]');
+        const cal = name => root.querySelector('[data-cal-' + name + ']');
+        const lemmas = {
+            book: 'книга', chair: 'стул', apple: 'яблоко', ticket: 'билет',
+            cup: 'чашка', window: 'окно', page: 'страница', meter: 'метр', liter: 'литр'
+        };
+        const cardinalHelp = {
+            'один': 'one', 'два': 'two', 'три': 'three', 'четыре': 'four', 'пять': 'five',
+            'шесть': 'six', 'семь': 'seven', 'восемь': 'eight', 'девять': 'nine', 'десять': 'ten',
+            'одиннадцать': 'eleven', 'двенадцать': 'twelve', 'четырнадцать': 'fourteen',
+            'семнадцать': 'seventeen', 'двадцать': 'twenty', 'тридцать': 'thirty',
+            'сорок': 'forty', 'шестьдесят': 'sixty', 'сто': 'one hundred', 'двести': 'two hundred',
+            'триста': 'three hundred', 'четыреста': 'four hundred', 'пятьсот': 'five hundred',
+            'восемьсот': 'eight hundred', 'девятьсот': 'nine hundred'
+        };
+        function updateCalibration() {
+            if (!calibration) return;
+            const entry = item();
+            const ordinal = entry.en.startsWith('This is');
+            const combined = entry.en.includes(' and ');
+            calibrationShift = false;
+            calibration.querySelectorAll('button').forEach(button => {
+                button.disabled = state().solved;
+                if (button.hasAttribute('data-cal-key') && button.dataset.calKey !== ' ') {
+                    button.textContent = button.dataset.calKey;
+                }
+            });
+            calibration.querySelector('[data-cal-action="shift"]').setAttribute('aria-pressed', 'false');
+            helper.querySelectorAll('details').forEach(detail => { detail.open = false; });
+            cal('structure').textContent = ordinal ? 'This is → ordinal position → noun.' :
+                combined ? 'Possessor → quantity → noun → and → quantity → noun.' : 'Possessor → quantity → noun.';
+            cal('grammar').textContent = ordinal ? 'Only the final ordinal word changes to agree with the noun in gender and case. Keep earlier number words cardinal.' :
+                entry.hint + (combined ? ' Apply the rule separately to each quantity.' : '');
+            cal('possession').textContent = ordinal ? 'This is an identification sentence, not a possession sentence. Use the possession reference for review.' : 'Choose the expression that matches the owner in the English prompt.';
+            const values = [];
+            Object.entries(lemmas).forEach(([english, russian]) => {
+                if (new RegExp('\\b' + english + 's?\\b', 'i').test(entry.en)) values.push([russian, english]);
+            });
+            const words = entry.ru.toLowerCase().split(/\s+/);
+            Object.entries(cardinalHelp).forEach(([russian, english]) => {
+                if (words.includes(russian) || (russian === 'один' && words.some(w => ['одна', 'одно'].includes(w))) || (russian === 'два' && words.includes('две'))) values.push([russian, english]);
+            });
+            if (ordinal) values.push(['это', 'this is']);
+            if (combined) values.push(['и', 'and']);
+            helper.querySelectorAll('[data-cal-vocab]').forEach((button, index) => {
+                const pair = values[index];
+                button.hidden = !pair;
+                button.textContent = pair ? pair[0] : '';
+                button.dataset.meaning = pair ? pair[1] : '';
+            });
+            cal('meaning').textContent = '';
+        }
+        if (calibration) {
+            const input = q('type');
+            calibration.addEventListener('pointerdown', event => {
+                if (event.target.closest('button')) event.preventDefault();
+            });
+            calibration.querySelectorAll('button').forEach(button => {
+                button.addEventListener('click', () => {
+                    if (input.disabled) return;
+                    let start = input.selectionStart ?? input.value.length;
+                    let end = input.selectionEnd ?? start;
+                    const action = button.dataset.calAction;
+                    if (action === 'shift') {
+                        calibrationShift = !calibrationShift;
+                        button.setAttribute('aria-pressed', String(calibrationShift));
+                        calibration.querySelectorAll('[data-cal-key]').forEach(key => {
+                            if (key.dataset.calKey !== ' ') key.textContent = calibrationShift ? key.dataset.calKey.toUpperCase() : key.dataset.calKey;
+                        });
+                        return;
+                    }
+                    input.focus({preventScroll: true});
+                    if (action === 'left' || action === 'right') {
+                        const position = action === 'left' ? Math.max(0, start - (start === end ? 1 : 0)) : Math.min(input.value.length, end + (start === end ? 1 : 0));
+                        input.setSelectionRange(position, position);
+                        return;
+                    }
+                    if (action === 'clear') {
+                        input.value = '';
+                    } else if (action === 'back') {
+                        if (start === end) start = Math.max(0, start - 1);
+                        input.setRangeText('', start, end, 'end');
+                    } else {
+                        const value = button.dataset.calKey;
+                        input.setRangeText(calibrationShift ? value.toUpperCase() : value, start, end, 'end');
+                    }
+                    input.dispatchEvent(new Event('input', {bubbles: true}));
+                });
+            });
+            helper.querySelectorAll('details').forEach(detail => detail.addEventListener('toggle', () => {
+                if (detail.open) {
+                    state().hintUsed = true;
+                    save();
+                }
+            }));
+            helper.querySelectorAll('[data-cal-vocab]').forEach(button => button.addEventListener('click', () => {
+                cal('meaning').textContent = button.textContent + ' — ' + button.dataset.meaning;
+                speak(button.textContent);
+            }));
+            helper.querySelectorAll('[data-cal-owner]').forEach(button => button.addEventListener('click', () => speak(button.dataset.calOwner)));
+        }
+        function render() {
+            const st = state();
+            const entry = item();
+            diagnostic(st.solved ? (station === 2 ? entry.answer : st.lastResponse || entry.ru) : st.lastResponse || "", st.solved);
+            if (!st.order.length) st.order = shuffle(station === 2 ? entry.forms : entry.tiles);
+            levels.forEach(level => {
+                const cell = root.querySelector('[data-m-cell="' + level + '"]');
+                const count = saved[level].done;
+                cell.querySelector('output').textContent = count + '/10';
+                cell.classList.toggle('charged', count === 10);
+                cell.querySelectorAll('[data-bar]').forEach(bar => bar.classList.toggle('lit', Number(bar.dataset.bar) <= count));
+            });
+            q('count').textContent = st.done === 10 ? 'ENERGY CELL FULLY CHARGED' : 'Challenge ' + (st.index + 1) + ' of 10';
+            q('instruction').textContent = station === 2 ? 'Repair the incorrect word using the replacement menu.' : station === 3 ? 'How would you say this in Russian?' : 'Write the complete Russian sentence. Use words, not digits.';
+            q('prompt').textContent = entry.en;
+            q('bad').hidden = station !== 2;
+            q('bad').textContent = st.solved ? entry.ru : entry.bad;
+            q('repair-wrap').hidden = station !== 2;
+            q('assembly').hidden = station !== 3;
+            q('type-wrap').hidden = station !== 4;
+            [...q('repair').options].slice(1).forEach((option, i) => {
+                option.hidden = i >= st.order.length;
+                option.value = st.order[i] || '';
+                option.textContent = st.order[i] || '';
+            });
+            q('repair').value = st.draft;
+            q('type').value = st.draft;
+            fill('tiles', station === 3 ? st.order : []);
+            buttons('tiles').forEach((button, i) => button.disabled = st.solved || st.selected.includes(i));
+            fill('selected', st.selected.map(i => st.order[i]));
+            buttons('selected').forEach(button => button.disabled = st.solved);
+            q('repair').disabled = st.solved;
+            q('type').disabled = st.solved;
+            q('check').disabled = st.solved;
+            const speaking = root.querySelector('[data-nf-mastery]');
+            speaking.hidden = !st.solved;
+            speaking.dataset.nfTarget = st.solved ? entry.ru : '';
+
+            q('clear').disabled = st.solved;
+            q('next').hidden = !st.solved || st.done === 10;
+            q('hint').hidden = station === 4;
+            updateCalibration();
+            q('support').hidden = station === 4 && !st.attempts && !st.solved;
+            q('hint-text').hidden = station === 4 || !st.hintUsed;
+            q('hint-text').textContent = entry.hint;
+            q('feedback').textContent = st.solved ? 'Correct! ' + entry.ru + '. ' + entry.hint + (st.done === 10 ? ' Fully charged! First-attempt successes: ' + st.first + '/10.' : '') : '';
+            fill('vocab', [...new Set((st.solved ? entry.ru.split(' ') : station === 4 ? entry.forms : station === 2 ? entry.bad.split(' ').concat(entry.forms) : st.order))]);
+            q('meaning').textContent = '';
+            fill('backwards', []);
+            word = '';
+            save();
+        }
+        q('level').addEventListener('change', render);
+        q('repair').addEventListener('change', () => { state().draft = q('repair').value; save(); });
+        q('type').addEventListener('input', () => { state().draft = q('type').value; save(); });
+        buttons('tiles').forEach((button, i) => button.addEventListener('click', () => {
+            state().selected.push(i);
+            speak(button.textContent);
+            render();
+        }));
+        buttons('selected').forEach((button, i) => button.addEventListener('click', () => {
+            state().selected.splice(i, 1);
+            render();
+        }));
+        buttons('vocab').forEach(button => button.addEventListener('click', () => showWord(button.textContent)));
+        buttons('backwards').forEach(button => button.addEventListener('click', () => speak(button.textContent, 0.7)));
+        q('audio').addEventListener('click', () => speak(word));
+        q('slow').addEventListener('click', () => speak(word, 0.65));
+        q('hint').addEventListener('click', () => {
+            state().hintUsed = true;
+            q('hint-text').hidden = false;
+            save();
+        });
+        q('check').addEventListener('click', () => {
+            const st = state();
+            if (st.solved) return;
+            const entry = item();
+            const response = station === 3 ? st.selected.map(i => st.order[i]).join(' ') : st.draft;
+            if (!response.trim()) {
+                q('feedback').textContent = 'Enter an answer first.';
+                return;
+            }
+            const expected = station === 2 ? entry.answer : entry.ru;
+            const valid = [expected];
+            if (station !== 2 && expected.startsWith('У ')) valid.push(expected.replace(/^(У \S+) /, '$1 есть '));
+            const correct = valid.some(value => normalize(value) === normalize(response));
+            st.attempts++;
+            st.lastResponse = response;
+            if (correct) {
+                st.solved = true;
+                st.done++;
+                if (st.attempts === 1 && !st.hintUsed) st.first++;
+                render();
+                speak(entry.ru);
+            } else {
+                save();
+                q('hint').hidden = station === 4;
+                q('support').hidden = false;
+                q('feedback').textContent = 'Not quite. See Under the Microscope and try again.';
+                diagnostic(response, false);
+            }
+        });
+        q('next').addEventListener('click', () => {
+            const st = state();
+            if (!st.solved || st.done === 10) return;
+            Object.assign(st, {index: st.index + 1, solved: false, draft: '', selected: [], order: [], attempts: 0, hintUsed: false, lastResponse: ''});
+            render();
+        });
+        q('clear').addEventListener('click', () => {
+            Object.assign(state(), {draft: '', selected: [], lastResponse: ''});
+            render();
+        });
+        q('reset').addEventListener('click', () => {
+            if (!window.confirm('Reset only ' + q('level').value + ' and begin a new round?')) return;
+            saved[q('level').value] = fresh(state());
+            render();
+        });
+        q('top').addEventListener('click', () => root.scrollTo({top: 0, behavior: 'smooth'}));
+        q('exit').addEventListener('click', () => root.closest('dialog').close());
+        render();
+    });
 })();

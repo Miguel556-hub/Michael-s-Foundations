@@ -15790,3 +15790,437 @@ h1 {
         animation: none;
     }
 }
+
+/* Energy Core — shared independent difficulty terminals */
+.mastery-terminal {
+    background: rgba(5, 24, 27, .83);
+    padding: clamp(16px, 3vw, 36px);
+}
+.mastery-terminal [hidden] {
+    display: none !important;
+}
+.mastery-terminal h2,
+.mastery-terminal h3 {
+    color: #72e9ca;
+    margin: 0 0 12px;
+}
+.mastery-terminal select,
+.mastery-terminal input {
+    background: #102d33;
+    color: #fff;
+    border: 1px solid #57b8aa;
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 1.1rem;
+}
+.mastery-terminal input {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    font-family: 'Times New Roman', serif;
+    font-size: 1.5rem;
+}
+.mastery-cells {
+    display: flex;
+    justify-content: center;
+    gap: clamp(24px, 8vw, 100px);
+    margin: 22px 0;
+}
+.mastery-cell {
+    text-align: center;
+    color: #e2f5ee;
+}
+.mastery-battery {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 72px;
+    padding: 7px;
+    margin: 17px auto 8px;
+    border: 3px solid #77949a;
+    border-radius: 9px;
+    background: #091a20;
+}
+.mastery-battery::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 28%;
+    width: 44%;
+    height: 10px;
+    border-radius: 3px 3px 0 0;
+    background: #77949a;
+}
+.mastery-battery span {
+    height: 10px;
+    border-radius: 2px;
+    background: #253b40;
+}
+.mastery-battery span.lit {
+    background: #72e66c;
+    box-shadow: 0 0 6px currentColor;
+}
+.mastery-battery span.lit[data-bar='1'],
+.mastery-battery span.lit[data-bar='2'],
+.mastery-battery span.lit[data-bar='3'] {
+    background: #f74c46;
+}
+.mastery-battery span.lit[data-bar='4'],
+.mastery-battery span.lit[data-bar='5'],
+.mastery-battery span.lit[data-bar='6'],
+.mastery-battery span.lit[data-bar='7'] {
+    background: #ffb13d;
+}
+.mastery-cell.charged .mastery-battery {
+    border-color: #8aff8b;
+    animation: mastery-charge 1.8s ease-in-out infinite alternate;
+}
+@keyframes mastery-charge {
+    from { box-shadow: 0 0 6px #62ef73; }
+    to { box-shadow: 0 0 24px #62ef73; }
+}
+.mastery-work {
+    max-width: 1050px;
+    margin: auto;
+    padding: 24px;
+    background: rgba(7, 26, 32, .9);
+    border: 1px solid #397c75;
+    border-radius: 14px;
+}
+.mastery-prompt {
+    font-size: 1.35rem;
+    color: white;
+}
+.mastery-russian {
+    font: 1.9rem 'Times New Roman', serif;
+    color: #f2cd7a;
+}
+.mastery-actions,
+.mastery-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 14px 0;
+}
+.mastery-terminal button {
+    background: #153b40;
+    color: #d9f9f1;
+    border: 1px solid #4ca79b;
+    border-radius: 7px;
+}
+.mastery-terminal button:hover:not(:disabled) {
+    background: #28695f;
+}
+.mastery-terminal button:disabled {
+    opacity: .35;
+    cursor: default;
+}
+.mastery-tiles button {
+    font: 1.35rem 'Times New Roman', serif;
+    color: #f3d18b;
+}
+.mastery-tiles[data-m-selected] {
+    min-height: 65px;
+    padding: 10px;
+    border: 1px dashed #6ed8c5;
+    border-radius: 8px;
+}
+.mastery-terminal [data-m-next] {
+    background: #b9e96c;
+    color: #10271a;
+}
+.mastery-terminal [data-m-feedback],
+.mastery-terminal [data-m-hint-text] {
+    color: #f4d58e;
+    font-size: 1.1rem;
+}
+.mastery-terminal details {
+    border-top: 1px solid #397c75;
+    padding-top: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .mastery-cell.charged .mastery-battery { animation: none; }
+}
+
+/* Stations 2–4: visual diagnostic workspace */
+#energy-station-2,
+#energy-station-3,
+#energy-station-4 {
+    width: 90vw;
+    max-width: 90vw;
+}
+.mastery-work {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+.mastery-exercise-column {
+    min-width: 0;
+}
+.mastery-diagnostic {
+    position: sticky;
+    top: 0;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #4b9c8d;
+    border-radius: 12px;
+    background: radial-gradient(ellipse at top, #163e40, #081e27 75%);
+    box-shadow: inset 0 0 28px #53c9a516;
+}
+.mastery-diagnostic h3 {
+    color: #e9c575;
+}
+.diagnostic-status {
+    color: #a8d5cb;
+    letter-spacing: .05em;
+}
+.diagnostic-quantity {
+    text-align: center;
+    color: #f2d18a;
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+.diagnostic-objects {
+    text-align: center;
+    font-size: 2rem;
+    overflow-wrap: anywhere;
+}
+.diagnostic-arrow {
+    text-align: center;
+    color: #75dcb8;
+    font-size: 2rem;
+}
+.diagnostic-comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.diagnostic-comparison > div {
+    padding: 12px;
+    border: 1px solid #529d8b;
+    border-radius: 8px;
+    background: #102e32;
+    overflow-wrap: anywhere;
+}
+.diagnostic-comparison strong {
+    display: block;
+    margin: 10px 0;
+    font: 1.45rem 'Times New Roman', serif;
+    color: #f4d58e;
+}
+.diagnostic-comparison small {
+    color: #b6d8d1;
+    letter-spacing: .06em;
+}
+.mastery-diagnostic[data-result="wrong"] .diagnostic-comparison > div:first-child {
+    border-color: #e78279;
+    background: #39262b;
+}
+.mastery-diagnostic[data-result="wrong"] .diagnostic-status {
+    color: #ffad9d;
+}
+.mastery-diagnostic[data-result="correct"] .diagnostic-status {
+    color: #8ef4b0;
+}
+@media (max-width: 950px) {
+    .mastery-work {
+        grid-template-columns: 1fr;
+    }
+    .mastery-diagnostic {
+        position: static;
+    }
+}
+
+
+/* Station 4 — Cyrillic Input Terminal */
+.cal-keyboard {
+    margin: 16px 0;
+    padding: 14px;
+    border: 1px solid #62bfa5;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #163e3c, #07191e 70%);
+    box-shadow: inset 0 0 20px #2eae8926, 0 0 14px #46cfa21c;
+}
+.cal-keyboard header {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #9cf5d2;
+    font-size: .78rem;
+    letter-spacing: .09em;
+    margin-bottom: 12px;
+}
+.cal-key-row {
+    display: flex;
+    gap: 4px;
+    margin: 5px 0;
+}
+.mastery-terminal .cal-key-row button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 2px;
+    border: 1px solid #539c88;
+    border-bottom: 3px solid #24594e;
+    border-radius: 5px;
+    background: linear-gradient(#214d45, #102c2c);
+    color: #c1ffe4;
+    font: 1.25rem 'Times New Roman', serif;
+    box-shadow: inset 0 0 8px #76e6bc12;
+}
+.mastery-terminal .cal-key-row button[data-cal-action] {
+    font: 600 .78rem Arial, sans-serif;
+    flex: 1.6 1 0;
+}
+.mastery-terminal .cal-key-row .cal-wide {
+    flex: 3 1 0;
+}
+.mastery-terminal .cal-key-row .cal-space {
+    flex: 5 1 0;
+    font-size: .85rem;
+}
+.mastery-terminal .cal-key-row button:hover,
+.mastery-terminal .cal-key-row button:focus-visible,
+.mastery-terminal .cal-key-row button[aria-pressed="true"] {
+    background: #286c57;
+    border-color: #a0ffce;
+    color: white;
+}
+.mastery-terminal .cal-key-row button:active {
+    box-shadow: 0 0 14px #8effc9;
+    transform: translateY(1px);
+}
+.cal-hints {
+    margin-top: 18px;
+    padding: 14px;
+    border: 1px solid #a58b4e;
+    border-radius: 10px;
+    background: #102b2d;
+}
+.cal-hints h3, .cal-hints summary {
+    color: #f2d18a;
+}
+.cal-hints summary {
+    cursor: pointer;
+    padding: 6px 0;
+}
+.cal-vocab, .cal-owners {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.cal-owners button span, .cal-owners button small {
+    display: block;
+}
+.cal-owners button span, .cal-vocab button {
+    font: 1.25rem 'Times New Roman', serif;
+}
+.cal-hints [hidden] {
+    display: none !important;
+}
+
+/* Optional closer-look teaching panel — Stations 2–4 */
+.mastery-closer[hidden] { display: none; }
+.mastery-closer { margin-top: 16px; border: 1px solid #b99a54; border-radius: 9px; padding: 12px; background: #0b2228; }
+.mastery-closer summary { color: #f4cf7a; cursor: pointer; font-weight: 700; padding: 8px; }
+.mastery-closer h4, .mastery-closer h5 { color: #f4cf7a; margin: 12px 0 8px; }
+.mastery-closer p { margin: 7px 0; font-size: 1rem; }
+.mastery-closer .closer-good { color: #8ce9b3; }
+.mastery-closer .closer-review { color: #ffb0a4; }
+.mastery-closer .closer-model { color: #f4cf7a; font-size: 1.2rem; }
+.closer-pattern-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.closer-pattern-grid > div { background: #12343a; border: 1px solid #427d72; border-radius: 8px; padding: 10px 4px; text-align: center; overflow-wrap: anywhere; }
+.closer-pattern-grid strong { display: block; font: bold 1.3rem 'Times New Roman', serif; color: #e0eee8; }
+.closer-pattern-grid small { display: block; color: #c0d9d3; }
+.closer-pattern-grid mark { background: transparent; color: #ffd477; }
+
+/* Shared optional speaking feedback — no completion or score dependency. */
+.nf-speaking {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 6px;
+    max-width: 100%;
+    vertical-align: middle;
+    text-align: left;
+    white-space: normal;
+}
+.nf-speaking[hidden] {
+    display: none !important;
+}
+.nf-speaking .nf-say {
+    background: #176b49;
+    border: 1px solid #77b99b;
+    color: #fff;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: .85rem;
+    cursor: pointer;
+}
+.nf-speaking .nf-say:hover,
+.nf-speaking .nf-say:focus-visible {
+    background: #10553a;
+    outline: 2px solid #d9b45c;
+}
+.nf-heard {
+    display: inline-block;
+    background: #f4f8f6;
+    color: #17382b;
+    border: 1px solid #a8c8b6;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font: .82rem/1.4 Arial, sans-serif;
+    overflow-wrap: anywhere;
+}
+.nf-transcript {
+    font: bold 1.05rem/1.4 'Times New Roman', serif;
+}
+.nf-result:not(:empty) {
+    display: block;
+    max-width: 320px;
+    margin-top: 3px;
+}
+.nf-speaking[data-nf-status="good"] .nf-result {
+    color: #176b49;
+    font-weight: 700;
+}
+.nf-speaking[data-nf-status="retry"] .nf-result {
+    color: #9a4308;
+}
+
+/* Speaking session: keep the finish control visibly distinct. */
+.nf-speaking .nf-say:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+
+/* Dismissible speaking feedback — collapsed until Say It is selected. */
+.nf-speaking .nf-heard[hidden] {
+    display: none !important;
+}
+.nf-speaking .nf-heard {
+    position: relative;
+    padding-top: 30px;
+}
+.nf-speaking .nf-close {
+    position: absolute;
+    top: 3px;
+    right: 5px;
+    padding: 2px 6px;
+    border: 1px solid #a8c8b6;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #17382b;
+    font: 600 .75rem/1.3 Arial, sans-serif;
+    cursor: pointer;
+}
+.nf-speaking .nf-close:hover,
+.nf-speaking .nf-close:focus-visible {
+    background: #e0eee6;
+    outline: 2px solid #176b49;
+}
