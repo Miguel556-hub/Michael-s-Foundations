@@ -3987,3 +3987,2822 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
     });
     render();
 })();
+
+
+// Safe House — fourteen telephone conversations.
+(() => {
+    const cases = [
+    {
+        "caller": "director",
+        "title": "Mission briefing",
+        "rows": [
+            [
+                "Как вас зовут?",
+                "What is your name?",
+                "Меня зовут {name}.",
+                "Это агент {name}.",
+                "Я агент {name}."
+            ],
+            [
+                "Вы готовы к заданию?",
+                "Are you ready for the assignment?",
+                "Да, конечно.",
+                "Почти готов.",
+                "Мне нужно немного времени."
+            ],
+            [
+                "Вы говорите по-русски?",
+                "Do you speak Russian?",
+                "Да, немного.",
+                "Да, хорошо.",
+                "Я учу русский язык."
+            ],
+            [
+                "Когда мы можем поговорить?",
+                "When can we talk?",
+                "Сегодня.",
+                "Завтра.",
+                "Сейчас."
+            ]
+        ]
+    },
+    {
+        "caller": "director",
+        "title": "Progress report",
+        "rows": [
+            [
+                "Как ваши дела?",
+                "How are you?",
+                "Хорошо, спасибо.",
+                "Неплохо.",
+                "Отлично!"
+            ],
+            [
+                "Где вы сейчас?",
+                "Where are you now?",
+                "Я дома.",
+                "Я в городе.",
+                "Я в убежище."
+            ],
+            [
+                "Вы понимаете задание?",
+                "Do you understand the assignment?",
+                "Да, понимаю.",
+                "Не совсем.",
+                "Повторите, пожалуйста."
+            ],
+            [
+                "Всё в порядке?",
+                "Is everything all right?",
+                "Да, всё хорошо.",
+                "Пока да.",
+                "Есть проблема."
+            ]
+        ]
+    },
+    {
+        "caller": "wolf",
+        "title": "Arranging a meeting",
+        "rows": [
+            [
+                "Где ты живёшь?",
+                "Where do you live?",
+                "Я живу в городе.",
+                "Я живу в Финиксе.",
+                "Я живу недалеко."
+            ],
+            [
+                "Когда встретимся?",
+                "When shall we meet?",
+                "Сегодня.",
+                "Завтра.",
+                "Вечером."
+            ],
+            [
+                "Где встретимся?",
+                "Where shall we meet?",
+                "В кафе.",
+                "В парке.",
+                "У входа."
+            ],
+            [
+                "Ты знаешь это место?",
+                "Do you know this place?",
+                "Да, знаю.",
+                "Нет, не знаю.",
+                "Немного."
+            ]
+        ]
+    },
+    {
+        "caller": "wolf",
+        "title": "Asking for assistance",
+        "rows": [
+            [
+                "Ты меня слышишь?",
+                "Can you hear me?",
+                "Да, хорошо.",
+                "Плохо слышу.",
+                "Повтори, пожалуйста."
+            ],
+            [
+                "У тебя есть время?",
+                "Do you have time?",
+                "Да, есть.",
+                "Немного.",
+                "Не сейчас."
+            ],
+            [
+                "Ты можешь помочь?",
+                "Can you help?",
+                "Да, конечно.",
+                "Попробую.",
+                "Мне нужно больше информации."
+            ],
+            [
+                "Ты далеко?",
+                "Are you far away?",
+                "Нет, я рядом.",
+                "Да, далеко.",
+                "Я в городе."
+            ]
+        ]
+    },
+    {
+        "caller": "raven",
+        "title": "Gathering information",
+        "rows": [
+            [
+                "Откуда ты?",
+                "Where are you from?",
+                "Из Америки.",
+                "Из Финикса.",
+                "Я из США."
+            ],
+            [
+                "Ты знаешь директора?",
+                "Do you know the Director?",
+                "Да, знаю.",
+                "Немного.",
+                "Нет, не знаю."
+            ],
+            [
+                "Кто сейчас рядом?",
+                "Who is nearby now?",
+                "Никого нет.",
+                "Здесь механик.",
+                "Здесь агент."
+            ],
+            [
+                "Что ты знаешь?",
+                "What do you know?",
+                "Пока немного.",
+                "Я знаю имя.",
+                "Я знаю адрес."
+            ]
+        ]
+    },
+    {
+        "caller": "raven",
+        "title": "Identifying someone",
+        "rows": [
+            [
+                "Кто это?",
+                "Who is that?",
+                "Это агент.",
+                "Это директор.",
+                "Я не знаю."
+            ],
+            [
+                "Как его зовут?",
+                "What is his name?",
+                "Его зовут Иван.",
+                "Его зовут Сергей.",
+                "Не знаю."
+            ],
+            [
+                "Он говорит по-русски?",
+                "Does he speak Russian?",
+                "Да, говорит.",
+                "Нет, не говорит.",
+                "Не знаю."
+            ],
+            [
+                "Где он живёт?",
+                "Where does he live?",
+                "В Москве.",
+                "В городе.",
+                "Я не знаю."
+            ]
+        ]
+    },
+    {
+        "caller": "x",
+        "title": "A mysterious message",
+        "rows": [
+            [
+                "Ты один или одна?",
+                "Are you alone?",
+                "Да.",
+                "Нет.",
+                "Почему ты спрашиваешь?"
+            ],
+            [
+                "Ты получил сообщение?",
+                "Did you receive the message?",
+                "Да.",
+                "Нет, пока нет.",
+                "Какое сообщение?"
+            ],
+            [
+                "Что там написано?",
+                "What is written there?",
+                "Там имя.",
+                "Там адрес.",
+                "Я не понимаю."
+            ],
+            [
+                "Ты можешь прочитать?",
+                "Can you read it?",
+                "Да, могу.",
+                "Попробую.",
+                "Нет, не могу."
+            ]
+        ]
+    },
+    {
+        "caller": "x",
+        "title": "An unexpected discovery",
+        "rows": [
+            [
+                "Что это за предмет?",
+                "What kind of object is that?",
+                "Это ключ.",
+                "Это телефон.",
+                "Я не знаю."
+            ],
+            [
+                "Где он находится?",
+                "Where is it located?",
+                "На столе.",
+                "В комнате.",
+                "В сумке."
+            ],
+            [
+                "Он новый?",
+                "Is it new?",
+                "Да, новый.",
+                "Нет, старый.",
+                "Не знаю."
+            ],
+            [
+                "Что будем делать?",
+                "What shall we do?",
+                "Позвоним директору.",
+                "Подождём.",
+                "Посмотрим."
+            ]
+        ]
+    },
+    {
+        "caller": "mechanic",
+        "title": "New gadgets",
+        "rows": [
+            [
+                "Вам нужен телефон?",
+                "Do you need a telephone?",
+                "Да, нужен.",
+                "Нет, спасибо.",
+                "Мне нужен другой предмет."
+            ],
+            [
+                "Какой цвет вам нравится?",
+                "What color do you like?",
+                "Чёрный.",
+                "Синий.",
+                "Красный."
+            ],
+            [
+                "Вы знаете, как это работает?",
+                "Do you know how it works?",
+                "Да, знаю.",
+                "Нет, объясните.",
+                "Не совсем."
+            ],
+            [
+                "Когда вам это нужно?",
+                "When do you need it?",
+                "Сегодня.",
+                "Завтра.",
+                "Сейчас."
+            ]
+        ]
+    },
+    {
+        "caller": "mechanic",
+        "title": "Equipment problems",
+        "rows": [
+            [
+                "Что не работает?",
+                "What is not working?",
+                "Телефон.",
+                "Радио.",
+                "Компьютер."
+            ],
+            [
+                "Это новый прибор?",
+                "Is this a new device?",
+                "Да, новый.",
+                "Нет, старый.",
+                "Не знаю."
+            ],
+            [
+                "Где он сейчас?",
+                "Where is it now?",
+                "На столе.",
+                "В сумке.",
+                "В комнате."
+            ],
+            [
+                "Вы можете принести его?",
+                "Can you bring it?",
+                "Да, конечно.",
+                "Завтра.",
+                "Не сейчас."
+            ]
+        ]
+    },
+    {
+        "caller": "scorpion",
+        "title": "Suspicious questioning",
+        "rows": [
+            [
+                "Кто вы?",
+                "Who are you?",
+                "Я агент.",
+                "А кто вы?",
+                "Это неважно."
+            ],
+            [
+                "Почему вы здесь?",
+                "Why are you here?",
+                "У меня встреча.",
+                "Я работаю здесь.",
+                "Почему вы спрашиваете?"
+            ],
+            [
+                "Кого вы ждёте?",
+                "Whom are you waiting for?",
+                "Директора.",
+                "Друга.",
+                "Никого."
+            ],
+            [
+                "Вы знаете моё имя?",
+                "Do you know my name?",
+                "Да.",
+                "Нет.",
+                "Как вас зовут?"
+            ]
+        ]
+    },
+    {
+        "caller": "scorpion",
+        "title": "Mistaken identity",
+        "rows": [
+            [
+                "Это агент Волк?",
+                "Is this Agent Wolf?",
+                "Нет, это другой агент.",
+                "Меня зовут {name}.",
+                "А кто говорит?"
+            ],
+            [
+                "Вы знаете Волка?",
+                "Do you know Wolf?",
+                "Да, знаю.",
+                "Немного.",
+                "Нет."
+            ],
+            [
+                "Где он сейчас?",
+                "Where is he now?",
+                "Не знаю.",
+                "В городе.",
+                "Спросите его."
+            ],
+            [
+                "Можно ему позвонить?",
+                "Can I call him?",
+                "Попробуйте.",
+                "Не знаю.",
+                "Спросите директора."
+            ]
+        ]
+    },
+    {
+        "caller": "nightshade",
+        "title": "A deceptive introduction",
+        "rows": [
+            [
+                "Как тебя зовут?",
+                "What is your name?",
+                "Меня зовут {name}.",
+                "Я агент.",
+                "А тебя?"
+            ],
+            [
+                "Ты здесь работаешь?",
+                "Do you work here?",
+                "Да.",
+                "Нет.",
+                "Почему ты спрашиваешь?"
+            ],
+            [
+                "Ты знаешь мой адрес?",
+                "Do you know my address?",
+                "Нет.",
+                "Не знаю.",
+                "А зачем?"
+            ],
+            [
+                "Ты мне веришь?",
+                "Do you believe me?",
+                "Не знаю.",
+                "Пока нет.",
+                "Может быть."
+            ]
+        ]
+    },
+    {
+        "caller": "nightshade",
+        "title": "A mysterious invitation",
+        "rows": [
+            [
+                "Ты любишь кофе?",
+                "Do you like coffee?",
+                "Да, люблю.",
+                "Нет, я люблю чай.",
+                "Иногда."
+            ],
+            [
+                "Хочешь встретиться?",
+                "Would you like to meet?",
+                "Может быть.",
+                "Когда?",
+                "Нет, спасибо."
+            ],
+            [
+                "Ты знаешь это кафе?",
+                "Do you know this cafe?",
+                "Да, знаю.",
+                "Нет.",
+                "Где оно?"
+            ],
+            [
+                "Когда у тебя есть время?",
+                "When do you have time?",
+                "Завтра.",
+                "Вечером.",
+                "Не сегодня."
+            ]
+        ]
+    }
+];
+    const room = document.getElementById("explore-people");
+    const el = id => document.getElementById("sh-" + id);
+    const portraits = Object.fromEntries([...document.querySelectorAll("[data-hq-portrait]")].map(img => [img.dataset.hqPortrait, img.getAttribute("src")]));
+    const names = {director:"Director",wolf:"Agent Wolf",raven:"Agent Raven",x:"Agent X",mechanic:"Mechanic",scorpion:"Agent Scorpion",nightshade:"Agent Nightshade"};
+    const russianNames = {director:"директор",wolf:"агент Волк",raven:"агент Ворон",x:"агент Икс",mechanic:"механик",scorpion:"агент Скорпион",nightshade:"агент Белладонна"};
+    let current = 0, step = 0, answers = [], active = false, visited = new Set([0]);
+    let audio, tones = [], timer, generation = 0, units = [], unit = 0;
+    const opening = ["Алло! Вы меня слышите?", "Hello! Can you hear me?", "Да, слышу.", "Да, хорошо слышу.", "Повторите, пожалуйста."];
+    const closing = ["Спасибо за разговор. До свидания!", "Thank you for the conversation. Goodbye!", "До свидания!", "До встречи!", "Всего хорошего!"];
+    const rows = () => [opening, ...cases[current].rows, closing];
+    const name = () => document.getElementById("hq-name").value.trim() || "Миша";
+    const fill = text => text.replaceAll("{name}", name());
+    function stop() {
+        generation++;
+        clearTimeout(timer);
+        tones.forEach(t => { try { t.stop(); } catch {} });
+        tones = [];
+        window.speechSynthesis?.cancel();
+    }
+    // Safe House voice casting: select by character, not conversation role.
+    function speak(text, agent = false, done = null, rate = 0.86) {
+        if (!window.speechSynthesis) {
+            done?.();
+            return;
+        }
+        const character = agent ? document.getElementById("hq-agent").value : cases[current].caller;
+        const female = ["raven", "nightshade"].includes(character);
+        const director = character === "director";
+        const voices = speechSynthesis.getVoices().filter(voice => /^ru(?:-|_|$)/i.test(voice.lang));
+        const femalePattern = /irina|svetlana|tatiana|tatyana|anna|maria|milena|alena|alyona|dariya|daria|female|женск|ирина|светлана|татьяна|анна|мария|милена|алёна|дарья/i;
+        const malePattern = /pavel|dmitry|dmitri|maxim|maksim|yuri|yury|alexander|aleksandr|male|мужск|павел|дмитрий|максим|юрий|александр/i;
+        const women = voices.filter(voice => femalePattern.test(voice.name));
+        const men = voices.filter(voice => !femalePattern.test(voice.name) && malePattern.test(voice.name));
+        const unknown = voices.filter(voice => !women.includes(voice) && !men.includes(voice));
+        const voice = female
+            ? women[0] || unknown[0] || voices[0]
+            : director
+                ? men[0] || unknown[0] || voices[0]
+                : men[1] || men[0] || unknown[0] || voices[0];
+        const token = ++generation;
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ru-RU";
+        utterance.rate = director ? rate * 0.91 : rate;
+        utterance.pitch = ({ director: 0.72, wolf: 0.96, x: 0.88, mechanic: 1.02, scorpion: 0.91, raven: 1.06, nightshade: 0.98 })[character] || 1;
+        if (voice) {
+            utterance.voice = voice;
+        }
+        utterance.onend = utterance.onerror = () => {
+            if (token === generation) {
+                done?.();
+            }
+        };
+        speechSynthesis.speak(utterance);
+    }
+    function ring() {
+        stop();
+        try {
+            audio ||= new (window.AudioContext || window.webkitAudioContext)();
+            audio.resume();
+            for (const offset of [0, 1.2, 2.4, 3.6]) {
+                for (const hz of [440, 480]) {
+                    const osc = audio.createOscillator(), gain = audio.createGain();
+                    osc.frequency.value = hz;
+                    gain.gain.value = 0.045;
+                    osc.connect(gain).connect(audio.destination);
+                    osc.start(audio.currentTime + offset);
+                    osc.stop(audio.currentTime + offset + 0.65);
+                    tones.push(osc);
+                }
+            }
+        } catch {}
+    }
+    function render() {
+        room.querySelectorAll(".sh-exchange").forEach(card => {
+            const k = Number(card.dataset.shStep);
+            card.hidden = !active || Number(card.dataset.shCase) !== current || k > step;
+            const answer = card.querySelector(".sh-answer");
+            answer.hidden = !answers[k];
+            answer.textContent = answers[k] ? `${name()}: ${answers[k]}` : "";
+            card.querySelector(".sh-phrase").dataset.speaker = names[cases[current].caller];
+        });
+        room.querySelectorAll("[data-sh-vocab]").forEach(b => {
+            const [i,k] = b.dataset.shVocab.split("-").map(Number);
+            b.hidden = !active || i !== current || k > step;
+        });
+        const select = el("response");
+        select.value = "";
+        rows()[step].slice(2).forEach((text,i) => select.options[i+1].textContent = fill(text));
+        select.disabled = !active || !!answers[step];
+        el("send").disabled = true;
+        el("prev").disabled = !active || step === 0;
+        el("next").disabled = !active || !answers[step] || step === 5;
+        el("replay").disabled = !active;
+        el("hint").disabled = !active;
+        el("log").scrollTop = el("log").scrollHeight;
+    }
+    function eligibleCalls() {
+        const agent = document.getElementById("hq-agent").value;
+        return cases.map((scenario, index) => index).filter(index => cases[index].caller !== agent);
+    }
+    function prepare() {
+        if (!eligibleCalls().includes(current)) {
+            const eligible = eligibleCalls();
+            current = eligible.find(index => !visited.has(index)) ?? eligible[0];
+            visited.add(current);
+        }
+        active = false; step = 0; answers = [];
+        el("caller").hidden = true;
+        el("phone").hidden = true;
+        el("help").textContent = "Answer the telephone to begin.";
+        el("pron").hidden = true;
+        el("status").textContent = "Waiting for an incoming call…";
+        const agent = document.getElementById("hq-agent").value;
+        el("agent").hidden = !portraits[agent];
+        if (portraits[agent]) el("agent").src = portraits[agent];
+        render();
+        stop();
+        // Unlock audio during the entry or reset click, before the delay.
+        try {
+            audio ||= new (window.AudioContext || window.webkitAudioContext)();
+            audio.resume();
+        } catch {}
+        timer = setTimeout(() => {
+            el("phone").hidden = false;
+            el("status").textContent = "Incoming call — pick up the telephone.";
+            ring();
+        }, 5000);
+    }
+    function question() {
+        el("status").textContent = `Exchange ${step+1} of 6 — choose your response.`;
+        render();
+        speak(rows()[step][0]);
+    }
+    el("phone").addEventListener("click", () => {
+        stop(); active = true; el("phone").hidden = true;
+        el("caller").src = portraits[cases[current].caller];
+        el("caller").hidden = false;
+        question();
+    });
+    el("response").addEventListener("change", () => el("send").disabled = el("response").value === "");
+    el("send").addEventListener("click", () => {
+        if (el("response").value === "") return;
+        const choice = Number(el("response").value);
+        answers[step] = fill(rows()[step][choice+2]);
+        render(); el("next").disabled = true;
+        speak(answers[step], true, () => {
+            el("status").textContent = step === 5 ? "Conversation complete! Reset for a new caller." : "Response sent. Continue to the next exchange.";
+            el("next").disabled = step === 5;
+        });
+    });
+    el("next").addEventListener("click", () => { if (step < 5 && answers[step]) { step++; question(); } });
+    el("prev").addEventListener("click", () => { if (step > 0) { step--; question(); } });
+    el("replay").addEventListener("click", () => speak(rows()[step][0]));
+    el("reset").addEventListener("click", () => {
+        const eligible = eligibleCalls();
+        let unseen = eligible.filter(i => !visited.has(i));
+        if (!unseen.length) {
+            visited.clear();
+            unseen = eligible;
+        }
+        const different = unseen.filter(i => cases[i].caller !== cases[current].caller);
+        const pool = different.length ? different : unseen;
+        current = pool[Math.floor(Math.random() * pool.length)];
+        visited.add(current);
+        prepare();
+    });
+    // Full reset restores the first Director call without changing Headquarters identity.
+    el("reset-entire").addEventListener("click", () => {
+        if (!window.confirm("Reset the entire Safe House activity? Your conversation history will be cleared. The Director will call first unless you are playing the Director. Your Headquarters identity will remain unchanged.")) {
+            return;
+        }
+        current = 0;
+        visited = new Set([0]);
+        units = [];
+        unit = 0;
+        prepare();
+    });
+    const phoneTeaching = {
+    "Как вас зовут?": [
+        [
+            "зо",
+            "ву́т"
+        ],
+        "Вас is the polite object form of вы. Зовут literally means “they call”; answer with Меня зовут + name."
+    ],
+    "Вы готовы к заданию?": [
+        [
+            "за",
+            "да́",
+            "ни",
+            "ю"
+        ],
+        "К requires the dative: задание → к заданию. Готовы is the plural or polite form of ready."
+    ],
+    "Вы говорите по-русски?": [
+        [
+            "го",
+            "во",
+            "ри́",
+            "те"
+        ],
+        "Говорить → вы говорите. По-русски describes the language in which you speak."
+    ],
+    "Когда мы можем поговорить?": [
+        [
+            "по",
+            "го",
+            "во",
+            "ри́ть"
+        ],
+        "Можем is the мы form of мочь; the following verb stays in the infinitive."
+    ],
+    "Как ваши дела?": [
+        [
+            "де",
+            "ла́"
+        ],
+        "Дело → дела (plural). Ваши agrees with the plural noun дела."
+    ],
+    "Где вы сейчас?": [
+        [
+            "сей",
+            "ча́с"
+        ],
+        "Где asks about location, not direction. Сейчас means now; Russian normally omits “are” here."
+    ],
+    "Вы понимаете задание?": [
+        [
+            "по",
+            "ни",
+            "ма́",
+            "е",
+            "те"
+        ],
+        "Понимать → вы понимаете. Задание is the direct object; its neuter accusative matches the nominative."
+    ],
+    "Всё в порядке?": [
+        [
+            "по",
+            "ря́д",
+            "ке"
+        ],
+        "Порядок → в порядке: the prepositional ending -е follows в for location or state."
+    ],
+    "Где ты живёшь?": [
+        [
+            "жи",
+            "вёшь"
+        ],
+        "Жить → ты живёшь; the ending -ёшь marks informal singular you."
+    ],
+    "Когда встретимся?": [
+        [
+            "встре́",
+            "тим",
+            "ся"
+        ],
+        "Встретимся is the first-person plural future of встретиться; -ся expresses meeting one another."
+    ],
+    "Где встретимся?": [
+        [
+            "встре́",
+            "тим",
+            "ся"
+        ],
+        "Где asks where the meeting will happen. Встретимся means we will meet each other."
+    ],
+    "Ты знаешь это место?": [
+        [
+            "зна́",
+            "ешь"
+        ],
+        "Знать → ты знаешь. Это agrees with neuter место, the direct object."
+    ],
+    "Ты меня слышишь?": [
+        [
+            "слы́",
+            "шишь"
+        ],
+        "Слышать → ты слышишь. Я becomes меня when it is the object of hearing."
+    ],
+    "У тебя есть время?": [
+        [
+            "вре́",
+            "мя"
+        ],
+        "У тебя есть literally means “at you there is”; Russian uses this construction for possession."
+    ],
+    "Ты можешь помочь?": [
+        [
+            "по",
+            "мо́чь"
+        ],
+        "Можешь is the ты form of мочь; помочь remains an infinitive after it."
+    ],
+    "Ты далеко?": [
+        [
+            "да",
+            "ле",
+            "ко́"
+        ],
+        "Далеко describes distance; the present-tense “are” is omitted."
+    ],
+    "Откуда ты?": [
+        [
+            "от",
+            "ку́",
+            "да"
+        ],
+        "Откуда asks about origin (from where), unlike где, which asks about location."
+    ],
+    "Ты знаешь директора?": [
+        [
+            "ди",
+            "ре́к",
+            "то",
+            "ра"
+        ],
+        "Директор → директора: masculine animate nouns take the genitive-shaped accusative as direct objects."
+    ],
+    "Кто сейчас рядом?": [
+        [
+            "ря́",
+            "дом"
+        ],
+        "Рядом means nearby. Кто asks who; no present-tense “is” is needed."
+    ],
+    "Что ты знаешь?": [
+        [
+            "зна́",
+            "ешь"
+        ],
+        "Что asks what. Знаешь is the informal ты form of знать."
+    ],
+    "Кто это?": [
+        [
+            "э́",
+            "то"
+        ],
+        "Кто это? identifies a person. Это is an identifying expression, not a gendered pronoun here."
+    ],
+    "Как его зовут?": [
+        [
+            "зо",
+            "ву́т"
+        ],
+        "Он → его as the object of зовут: literally “what do they call him?”"
+    ],
+    "Он говорит по-русски?": [
+        [
+            "го",
+            "во",
+            "ри́т"
+        ],
+        "Говорить → он говорит; -ит marks third-person singular."
+    ],
+    "Где он живёт?": [
+        [
+            "жи",
+            "вёт"
+        ],
+        "Жить → он живёт. Где asks about a location."
+    ],
+    "Ты один или одна?": [
+        [
+            "од",
+            "на́"
+        ],
+        "Один is masculine and одна feminine; choose the form matching the person addressed."
+    ],
+    "Ты получил сообщение?": [
+        [
+            "со",
+            "об",
+            "ще́",
+            "ни",
+            "е"
+        ],
+        "Получил is masculine past tense; a woman would be addressed with получила. Сообщение is a neuter direct object."
+    ],
+    "Что там написано?": [
+        [
+            "на",
+            "пи́",
+            "са",
+            "но"
+        ],
+        "Написано is a short neuter passive form: what is written there?"
+    ],
+    "Ты можешь прочитать?": [
+        [
+            "про",
+            "чи",
+            "та́ть"
+        ],
+        "Можешь takes an infinitive. Прочитать means to read through or finish reading."
+    ],
+    "Что это за предмет?": [
+        [
+            "пред",
+            "ме́т"
+        ],
+        "Что это за + nominative noun asks what kind of thing something is."
+    ],
+    "Где он находится?": [
+        [
+            "на",
+            "хо́",
+            "дит",
+            "ся"
+        ],
+        "Находиться means to be situated; находится is the он form."
+    ],
+    "Он новый?": [
+        [
+            "но́",
+            "вый"
+        ],
+        "Новый is masculine singular, agreeing with он and the object it refers to."
+    ],
+    "Что будем делать?": [
+        [
+            "де́",
+            "лать"
+        ],
+        "Будем + infinitive forms the imperfective future: what will we do?"
+    ],
+    "Вам нужен телефон?": [
+        [
+            "те",
+            "ле",
+            "фо́н"
+        ],
+        "Вам is dative (to you). Нужен agrees with masculine телефон, the thing needed."
+    ],
+    "Какой цвет вам нравится?": [
+        [
+            "нра́",
+            "вит",
+            "ся"
+        ],
+        "Вам is dative, the person experiencing liking. Цвет is the subject of нравится."
+    ],
+    "Вы знаете, как это работает?": [
+        [
+            "ра",
+            "бо́",
+            "та",
+            "ет"
+        ],
+        "Знаете is the вы form of знать; как introduces an embedded question. Работает is third-person singular."
+    ],
+    "Когда вам это нужно?": [
+        [
+            "ну́ж",
+            "но"
+        ],
+        "Вам is dative. Нужно expresses need; когда asks when."
+    ],
+    "Что не работает?": [
+        [
+            "ра",
+            "бо́",
+            "та",
+            "ет"
+        ],
+        "Не precedes the verb to negate it: работает → не работает."
+    ],
+    "Это новый прибор?": [
+        [
+            "при",
+            "бо́р"
+        ],
+        "Новый agrees with masculine прибор. Это introduces or identifies the object."
+    ],
+    "Где он сейчас?": [
+        [
+            "сей",
+            "ча́с"
+        ],
+        "Где asks location, сейчас means now; no present-tense “is” is required."
+    ],
+    "Вы можете принести его?": [
+        [
+            "при",
+            "не",
+            "сти́"
+        ],
+        "Можете takes an infinitive. Его is the object pronoun corresponding to он."
+    ],
+    "Кто вы?": [
+        [
+            "вы́"
+        ],
+        "Кто asks identity. Вы is polite singular or plural; Russian omits “are” in the present tense."
+    ],
+    "Почему вы здесь?": [
+        [
+            "по",
+            "че",
+            "му́"
+        ],
+        "Почему asks for a reason, while здесь means here."
+    ],
+    "Кого вы ждёте?": [
+        [
+            "ждё",
+            "те"
+        ],
+        "Кто → кого when asking about the person being waited for. Ждёте is the вы form of ждать."
+    ],
+    "Вы знаете моё имя?": [
+        [
+            "и́",
+            "мя"
+        ],
+        "Моё agrees with neuter имя. The neuter accusative is unchanged here."
+    ],
+    "Это агент Волк?": [
+        [
+            "а",
+            "ге́нт"
+        ],
+        "Это identifies someone; агент Волк remains in the nominative."
+    ],
+    "Вы знаете Волка?": [
+        [
+            "Во́л",
+            "ка"
+        ],
+        "Волк → Волка: masculine animate direct objects use the genitive-shaped accusative."
+    ],
+    "Можно ему позвонить?": [
+        [
+            "по",
+            "зво",
+            "ни́ть"
+        ],
+        "Позвонить takes a dative recipient: он → ему. Можно expresses permission or possibility."
+    ],
+    "Как тебя зовут?": [
+        [
+            "зо",
+            "ву́т"
+        ],
+        "Ты → тебя as the object of зовут; this is the informal version of Как вас зовут?"
+    ],
+    "Ты здесь работаешь?": [
+        [
+            "ра",
+            "бо́",
+            "та",
+            "ешь"
+        ],
+        "Работать → ты работаешь. Здесь means here."
+    ],
+    "Ты знаешь мой адрес?": [
+        [
+            "а́д",
+            "рес"
+        ],
+        "Мой agrees with masculine адрес; an inanimate masculine direct object keeps its nominative form."
+    ],
+    "Ты мне веришь?": [
+        [
+            "ве́",
+            "ришь"
+        ],
+        "Верить takes the dative: я → мне. Веришь is the ты form."
+    ],
+    "Ты любишь кофе?": [
+        [
+            "лю́",
+            "бишь"
+        ],
+        "Любить → ты любишь. Кофе is indeclinable, so its spelling stays the same as an object."
+    ],
+    "Хочешь встретиться?": [
+        [
+            "встре́",
+            "тить",
+            "ся"
+        ],
+        "Хочешь is the ты form of хотеть; встретиться remains an infinitive and expresses meeting each other."
+    ],
+    "Ты знаешь это кафе?": [
+        [
+            "ка",
+            "фе́"
+        ],
+        "Кафе is indeclinable and neuter; это agrees with it."
+    ],
+    "Когда у тебя есть время?": [
+        [
+            "вре́",
+            "мя"
+        ],
+        "У тебя есть expresses possession; когда asks when you have time."
+    ],
+    "Алло! Вы меня слышите?": [
+        [
+            "слы́",
+            "ши",
+            "те"
+        ],
+        "Слышать → вы слышите. Я becomes меня as the direct object. Алло is a telephone greeting."
+    ],
+    "Спасибо за разговор. До свидания!": [
+        [
+            "раз",
+            "го",
+            "во́р"
+        ],
+        "Спасибо за + accusative expresses thanks for something. До свидания literally means until the next meeting."
+    ]
+};
+    let phoneBuild = false;
+    let phoneReps = 0;
+    function support(k) {
+        const row = rows()[k];
+        const entry = phoneTeaching[row[0]];
+        el("help").replaceChildren();
+        const translation = document.createElement("p");
+        translation.textContent = row[0] + " — " + row[1];
+        const explanation = document.createElement("p");
+        explanation.textContent = entry[1];
+        el("help").append(translation, explanation);
+        units = entry[0];
+        unit = 0;
+        phoneBuild = false;
+        phoneReps = 0;
+        el("pron").hidden = false;
+        showUnit();
+    }
+    function showUnit() {
+        const index = units.length - 1 - unit;
+        el("word").replaceChildren();
+        units.forEach((part, i) => {
+            const span = document.createElement("span");
+            span.textContent = part;
+            span.className = (phoneBuild ? i >= index : i === index) ? "ct-sound-active" : "";
+            el("word").append(span);
+        });
+        el("unit").textContent = phoneBuild ? units.slice(index).join("") : units[index];
+        el("mode").setAttribute("aria-pressed", String(!phoneBuild));
+        el("build-mode").setAttribute("aria-pressed", String(phoneBuild));
+        el("prev-sound").disabled = unit === 0;
+        el("next-sound").disabled = unit === units.length - 1;
+        el("reps").textContent = "● ".repeat(phoneReps) + "○ ".repeat(5 - phoneReps);
+    }
+    function phoneStep(build, step) {
+        phoneBuild = build;
+        unit = Math.max(0, Math.min(units.length - 1, step));
+        phoneReps = 0;
+        showUnit();
+    }
+    el("mode").addEventListener("click", () => phoneStep(false, 0));
+    el("build-mode").addEventListener("click", () => phoneStep(true, 0));
+    el("prev-sound").addEventListener("click", () => phoneStep(phoneBuild, unit - 1));
+    el("next-sound").addEventListener("click", () => phoneStep(phoneBuild, unit + 1));
+    el("said").addEventListener("click", () => {
+        phoneReps = Math.min(5, phoneReps + 1);
+        showUnit();
+    });
+    el("practice-reset").addEventListener("click", () => phoneStep(false, 0));
+    room.querySelectorAll("[data-sh-rate]").forEach(button => {
+        button.addEventListener("click", () => speak(el("unit").textContent.replace(/\u0301/g, ""), false, null, Number(button.dataset.shRate)));
+    });
+    el("hint").addEventListener("click", () => support(step));
+    el("close").addEventListener("click", () => { el("help").textContent = "Click a Russian question or request a hint."; el("pron").hidden = true; });
+    room.querySelectorAll(".sh-phrase").forEach(b => b.addEventListener("click", () => support(Number(b.closest(".sh-exchange").dataset.shStep))));
+    room.querySelectorAll("[data-sh-vocab]").forEach(b => b.addEventListener("click", () => support(Number(b.dataset.shVocab.split("-")[1]))));
+    const tabs = [...room.querySelectorAll("[data-spy-tab]")];
+    tabs.forEach(b => b.addEventListener("click", () => {
+        stop(); el("main").hidden = true; el("phone").hidden = true; el("caller").hidden = true; el("return").hidden = false;
+    }));
+    el("return").addEventListener("click", () => {
+        tabs.forEach(b => b.setAttribute("aria-pressed","false"));
+        room.querySelectorAll("[data-spy-panel]").forEach(p => p.hidden = true);
+        el("return").hidden = true; el("main").hidden = false;
+        if (active) { el("caller").hidden = false; render(); } else prepare();
+    });
+    document.querySelectorAll('.explore-door[data-door="people"]').forEach(b => b.addEventListener("click", () => {
+        if (el("main").hidden) el("return").click(); else if (!active) prepare(); else render();
+    }));
+    room.querySelector(".explore-return-hallway").addEventListener("click", stop);
+    render();
+})();
+
+// Classified Transmission — independent activity state and controls.
+(() => {
+    const room = document.getElementById("explore-people");
+    const el = id => document.getElementById("ct-" + id);
+    const messages = [...room.querySelectorAll("[data-ct-message]")];
+    const questions = [...room.querySelectorAll("[data-ct-questions]")];
+    const vocab = [...room.querySelectorAll("[data-ct-vocab]")];
+    const key = "gi-classified-v1";
+    let state = { index: 0, seen: [0], completed: [] };
+    try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved && messages[saved.index] && Array.isArray(saved.seen) && Array.isArray(saved.completed)) state = saved;
+    } catch {}
+    let used = 0;
+    let hint = 0;
+    let token = 0;
+    let timer;
+    let fireFrame;
+    let incomingTimer;
+    const paper = el("paper");
+    const canvas = el("fire-canvas");
+    const ctx = canvas.getContext("2d");
+    let units = [];
+    let position = 0;
+    let backwards = false;
+    let opened = false;
+    function save() {
+        try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+    }
+    function stop() {
+        token++;
+        clearTimeout(timer);
+        if (window.speechSynthesis) speechSynthesis.cancel();
+        clearTimeout(incomingTimer);
+        cancelAnimationFrame(fireFrame);
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        paper.style.opacity = "1";
+        paper.style.clipPath = "none";
+        el("fire-stage").hidden = true;
+    }
+    function audio(text, rate, done) {
+        if (!window.speechSynthesis) {
+            if (done) done();
+            return;
+        }
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ru-RU";
+        u.rate = rate;
+        const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith("ru"));
+        if (voice) u.voice = voice;
+        u.onend = () => { if (done) done(); };
+        u.onerror = () => { if (done) done(); };
+        speechSynthesis.speak(u);
+    }
+    function lights() {
+        el("lights").textContent = "● ".repeat(3 - used) + "○ ".repeat(used);
+        el("lights").setAttribute("aria-label", `${3-used} transmissions remaining`);
+    }
+    function prepare() {
+        stop();
+        used = 0;
+        hint = 0;
+        opened = false;
+        messages.forEach((x,i) => x.hidden = i !== state.index);
+        questions.forEach((x,i) => {
+            x.hidden = i !== state.index;
+            x.querySelectorAll("select").forEach(s => s.value = "");
+        });
+        vocab.forEach(x => x.hidden = true);
+        el("progress").textContent = `${["Confidential","Secret","Top Secret"][Math.floor(state.index/5)]} · ${state.index+1}/15 · ${state.completed.length} complete`;
+        el("open").hidden = true;
+        ["paper","questions","replay","recovery","hint","pron"].forEach(id => el(id).hidden = true);
+        el("feedback").textContent = "";
+        el("help").textContent = "Click a Russian phrase for meaning and pronunciation.";
+        el("status").textContent = "Waiting for a classified transmission…";
+        if (room.classList.contains("ct-active")) scheduleIncoming();
+        lights();
+        save();
+    }
+    function scheduleIncoming() {
+        clearTimeout(incomingTimer);
+        el("open").hidden = true;
+        el("status").textContent = "Waiting for a classified transmission…";
+        incomingTimer = setTimeout(() => {
+            if (!room.classList.contains("ct-active")) return;
+            el("open").hidden = false;
+            el("status").textContent = "Open the envelope to hear the message.";
+        }, 5000);
+    }
+    function revealQuestions() {
+        el("fire-stage").hidden = true;
+        el("questions").hidden = false;
+        el("hint").hidden = false;
+        el("replay").hidden = used >= 3;
+        el("recovery").hidden = used < 3;
+        el("status").textContent = "Message destroyed. Recover the information below.";
+    }
+    function animateFire(currentToken) {
+        const finish = () => {
+            paper.hidden = true;
+            if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+            revealQuestions();
+        };
+        if (!ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            finish();
+            return;
+        }
+        const width = 520;
+        const height = Math.max(100, Math.round(width * paper.offsetHeight / Math.max(1, paper.offsetWidth)));
+        canvas.width = width;
+        canvas.height = height;
+        let particles = [];
+        const start = performance.now();
+        let last = start;
+        function frame(now) {
+            if (token !== currentToken) return;
+            const t = (now - start) / 1000;
+            const dt = Math.min(.04, (now - last) / 1000);
+            last = now;
+            const burn = Math.max(0, Math.min(1, (t - .6) / 4.1));
+            const fade = Math.max(0, Math.min(1, (6 - t) / 1.3));
+            const edge = 100 - burn * 100;
+            const wave = Math.sin(burn * Math.PI);
+            paper.style.clipPath = `polygon(0 0, 100% 0, 100% ${edge}%, 80% ${Math.max(0, edge - 3 * wave)}%, 60% ${edge}%, 40% ${Math.max(0, edge - 4 * wave)}%, 20% ${edge}%, 0 ${edge}%)`;
+            paper.style.opacity = String(Math.max(0, 1 - Math.pow(burn, 3)));
+            ctx.clearRect(0, 0, width, height);
+            const base = height * (1 - burn);
+            if (t < 4.9) {
+                for (let i = 0; i < 15; i++) {
+                    particles.push({
+                        x: 15 + Math.random() * 490,
+                        y: base + Math.random() * 15,
+                        vx: (Math.random() - .5) * 35,
+                        vy: -45 - Math.random() * 110,
+                        life: .5 + Math.random() * .9,
+                        age: 0,
+                        r: 10 + Math.random() * 24
+                    });
+                }
+            }
+            ctx.globalCompositeOperation = "lighter";
+            for (const p of particles) {
+                p.age += dt;
+                p.x += p.vx * dt + Math.sin(p.age * 8 + p.x) * dt * 12;
+                p.y += p.vy * dt;
+                const alpha = Math.max(0, 1 - p.age / p.life) * fade;
+                if (alpha <= 0) continue;
+                const r = p.r * (.7 + p.age * .8);
+                const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+                gradient.addColorStop(0, `rgba(255,240,155,${alpha * .65})`);
+                gradient.addColorStop(.3, `rgba(255,156,20,${alpha * .5})`);
+                gradient.addColorStop(.7, `rgba(230,55,5,${alpha * .22})`);
+                gradient.addColorStop(1, "rgba(180,20,0,0)");
+                ctx.fillStyle = gradient;
+                ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+            }
+            particles = particles.filter(p => p.age < p.life);
+            ctx.globalCompositeOperation = "source-over";
+            el("status").textContent = t < 4.8 ? "Message self-destructing…" : "Transmission destroyed.";
+            if (t < 6.2) {
+                fireFrame = requestAnimationFrame(frame);
+            } else {
+                finish();
+            }
+        }
+        fireFrame = requestAnimationFrame(frame);
+    }
+    function transmit() {
+        if (used >= 3) return;
+        stop();
+        const currentToken = token;
+        used++;
+        opened = true;
+        lights();
+        el("open").hidden = true;
+        el("fire-stage").hidden = false;
+        el("paper").hidden = false;
+        el("replay").hidden = true;
+        el("questions").hidden = true;
+        el("hint").hidden = true;
+        vocab[state.index].hidden = false;
+        el("status").textContent = "Listen carefully. The message will disappear after playback.";
+        const phrase = messages[state.index].textContent.trim();
+        let finished = false;
+        function burn() {
+            if (finished || token !== currentToken) return;
+            finished = true;
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                if (token !== currentToken) return;
+                animateFire(currentToken);
+            }, 0);
+        }
+        timer = setTimeout(burn, 35000);
+        audio(phrase, .85, burn);
+    }
+    el("open").addEventListener("click", transmit);
+    el("replay").addEventListener("click", transmit);
+    el("recovery").addEventListener("click", () => {
+        stop();
+        el("fire-stage").hidden = false;
+        el("paper").hidden = false;
+        el("status").textContent = "Guided Recovery: study the message at your own pace.";
+        audio(messages[state.index].textContent.trim(), .75);
+    });
+    el("check").addEventListener("click", () => {
+        const selects = [...questions[state.index].querySelectorAll("select")];
+        const count = selects.filter(s => s.value === s.dataset.ctAnswer).length;
+        el("feedback").textContent = count === 3 ? "Mission complete! All three answers correct." : `${count}/3 correct. Try again or request help.`;
+        if (count === 3 && !state.completed.includes(state.index)) {
+            state.completed.push(state.index);
+            save();
+            el("progress").textContent = `${state.index+1}/15 · ${state.completed.length} complete`;
+        }
+    });
+    el("reset").addEventListener("click", () => {
+        let next = messages.map((_,i) => i).find(i => !state.seen.includes(i));
+        if (next === undefined) {
+            state.seen = [];
+            next = state.index === 0 ? 1 : 0;
+        }
+        state.index = next;
+        state.seen.push(next);
+        prepare();
+    });
+    el("all").addEventListener("click", () => {
+        if (!confirm("Reset all Classified Transmission progress?")) return;
+        state = { index: 0, seen: [0], completed: [] };
+        prepare();
+    });
+    const teaching = {
+    "Агент Волк в Москве.": [
+        [
+            "Моск",
+            "ве́"
+        ],
+        "Москв**а́** → в Москв**е́**. В describing location takes the prepositional case. Feminine -а changes to -е here."
+    ],
+    "Встреча завтра.": [
+        [
+            "встре́",
+            "ча"
+        ],
+        "Russian omits present-tense “is”: Встреча завтра means the meeting is tomorrow. Завтра tells when."
+    ],
+    "Агент Ворон тоже там.": [
+        [
+            "то́",
+            "же"
+        ],
+        "Тоже means also; там means there. Russian omits present-tense “is”."
+    ],
+    "Агент Ворон в кафе.": [
+        [
+            "ка",
+            "фе́"
+        ],
+        "В indicates location. Кафе is an indeclinable borrowed noun: кафе → в кафе, with no ending change."
+    ],
+    "Она пьёт чай.": [
+        [
+            "пьёт"
+        ],
+        "Пить → она пьёт. The verb changes for third-person singular. Чай is the direct object; its form stays the same."
+    ],
+    "У неё всё хорошо.": [
+        [
+            "не",
+            "ё"
+        ],
+        "Она → у неё. After у, the pronoun takes the genitive form неё. Literally, everything is well with her."
+    ],
+    "Это агент Икс.": [
+        [
+            "а",
+            "ге́нт"
+        ],
+        "Это introduces or identifies someone. It does not require a present-tense verb meaning “is”."
+    ],
+    "Он живёт в Лондоне.": [
+        [
+            "Ло́н",
+            "до",
+            "не"
+        ],
+        "Лондон → в Лондон**е**. Location with в takes the prepositional; this masculine noun adds -е."
+    ],
+    "Он говорит по-русски.": [
+        [
+            "го",
+            "во",
+            "ри́т"
+        ],
+        "Говорить → он говорит. The ending -ит marks third-person singular. По-русски means in Russian."
+    ],
+    "Скорпион дома.": [
+        [
+            "до́",
+            "ма"
+        ],
+        "Дома means at home, unlike дом (house). No present-tense “is” is needed."
+    ],
+    "У него новый телефон.": [
+        [
+            "те",
+            "ле",
+            "фо́н"
+        ],
+        "Он → у него. У + genitive expresses possession. Новый agrees with masculine телефон."
+    ],
+    "Его телефон не работает.": [
+        [
+            "ра",
+            "бо́",
+            "та",
+            "ет"
+        ],
+        "Работать → работает. Не before the verb makes it negative. Его means his and does not change here."
+    ],
+    "Механик здесь.": [
+        [
+            "ме",
+            "ха́",
+            "ник"
+        ],
+        "Здесь means here. Russian can omit “is” when stating a location in the present."
+    ],
+    "Он ждёт директора.": [
+        [
+            "ди",
+            "ре́к",
+            "то",
+            "ра"
+        ],
+        "Директор → директора. Ждать can take an animate accusative object, which matches the genitive form here."
+    ],
+    "Встреча будет вечером.": [
+        [
+            "ве́",
+            "че",
+            "ром"
+        ],
+        "Вечер → вечером. The instrumental form functions as a time expression: in the evening. Будет means will be."
+    ],
+    "Агент Икс получил письмо.": [
+        [
+            "по",
+            "лу",
+            "чи́л"
+        ],
+        "Получить → получил. The past-tense -л form agrees with a masculine subject. Письмо is the direct object."
+    ],
+    "Письмо от Анны.": [
+        [
+            "А́н",
+            "ны"
+        ],
+        "Анн**а** → от Анн**ы**. От (from) requires the genitive case; the ending changes to -ы."
+    ],
+    "Она живёт в Париже.": [
+        [
+            "Па",
+            "ри́",
+            "же"
+        ],
+        "Париж → в Париж**е**. В expressing location takes the prepositional case, adding -е here."
+    ],
+    "Волк ждёт Ворона в кафе.": [
+        [
+            "Во́",
+            "ро",
+            "на"
+        ],
+        "Ворон → Ворона. The animate masculine accusative matches the genitive. Кафе does not decline."
+    ],
+    "Он знает Анну.": [
+        [
+            "А́н",
+            "ну"
+        ],
+        "Анн**а** → Анн**у**. The feminine direct object takes the accusative ending -у."
+    ],
+    "Анна говорит по-английски.": [
+        [
+            "ан",
+            "гли́й",
+            "ски"
+        ],
+        "По-английски means in English. Compare по-русски. These adverbs describe the language spoken."
+    ],
+    "Сегодня директор работает дома.": [
+        [
+            "се",
+            "го́д",
+            "ня"
+        ],
+        "Сегодня means today. Работает is present tense; дома means at home, not to home."
+    ],
+    "Завтра он будет в офисе.": [
+        [
+            "о́",
+            "фи",
+            "се"
+        ],
+        "Офис → в офис**е**. В plus prepositional indicates location. Будет marks future time."
+    ],
+    "Встреча будет после обеда.": [
+        [
+            "о",
+            "бе́",
+            "да"
+        ],
+        "Обед → после обед**а**. После (after) requires genitive, adding -а to this masculine noun."
+    ],
+    "Белладонна знает новый адрес.": [
+        [
+            "а́д",
+            "рес"
+        ],
+        "Новый agrees with masculine адрес. The inanimate masculine accusative has the same form as the nominative."
+    ],
+    "Это адрес директора.": [
+        [
+            "ди",
+            "ре́к",
+            "то",
+            "ра"
+        ],
+        "Директор → директора. The genitive shows whose address it is: the Director’s."
+    ],
+    "Она хочет поговорить с ним.": [
+        [
+            "по",
+            "го",
+            "во",
+            "ри́ть"
+        ],
+        "Хочет + infinitive expresses wanting to do something. Он → с ним: с meaning with takes instrumental."
+    ],
+    "Механик принесёт новый прибор.": [
+        [
+            "при",
+            "не",
+            "сё́т"
+        ],
+        "Принести → принесёт. This perfective verb describes a future completed action. Новый agrees with прибор."
+    ],
+    "Директор хочет посмотреть, как он работает.": [
+        [
+            "по",
+            "смо",
+            "тре́ть"
+        ],
+        "Хочет is followed by an infinitive. Как introduces the embedded question “how it works”."
+    ],
+    "Они встретятся завтра в мастерской.": [
+        [
+            "ма",
+            "стер",
+            "ско́й"
+        ],
+        "Мастерская → в мастерской. This feminine adjective-type noun takes -ой in the prepositional case of location."
+    ],
+    "Директор знает, что Волк в Москве.": [
+        [
+            "Моск",
+            "ве́"
+        ],
+        "Что introduces what the Director knows. Москв**а́** → в Москв**е́**: location with в requires prepositional."
+    ],
+    "Но он не знает, где Ворон.": [
+        [
+            "зна́",
+            "ет"
+        ],
+        "Не before знает negates the verb. Где introduces an embedded question about location."
+    ],
+    "Ворон позвонит завтра утром.": [
+        [
+            "по",
+            "зво",
+            "ни́т"
+        ],
+        "Позвонить → позвонит, a perfective future form. Утро → утром, an instrumental time expression."
+    ],
+    "Белладонна получила сообщение от Скорпиона.": [
+        [
+            "со",
+            "об",
+            "ще́",
+            "ни",
+            "е"
+        ],
+        "Получил → получила: feminine past tense adds -а. От Скорпиона uses genitive after от."
+    ],
+    "В сообщении написано, что встреча отменена.": [
+        [
+            "со",
+            "об",
+            "ще́",
+            "ни",
+            "и"
+        ],
+        "Сообщение → в сообщении. Nouns ending in -ие take -ии in the prepositional. Отменена agrees with feminine встреча."
+    ],
+    "Новая встреча будет в пятницу.": [
+        [
+            "пя́т",
+            "ни",
+            "цу"
+        ],
+        "Пятниц**а** → в пятниц**у**. В with a day of the week uses accusative here, unlike в for location."
+    ],
+    "Механик говорит, что новый прибор готов.": [
+        [
+            "при",
+            "бо́р"
+        ],
+        "Что introduces reported information. Готов is the masculine short adjective agreeing with прибор."
+    ],
+    "Механик не дома, а в офисе.": [
+        [
+            "о́",
+            "фи",
+            "се"
+        ],
+        "Не … а … contrasts two alternatives. Офис → в офисе: prepositional after в for location."
+    ],
+    "Он просит помощи.": [
+        [
+            "по́",
+            "мо",
+            "щи"
+        ],
+        "Помощь → помощи. Просить can take genitive for what is requested, here help."
+    ],
+    "Ворон не может прийти сегодня.": [
+        [
+            "прий",
+            "ти́"
+        ],
+        "Может + infinitive means can do something. Не может прийти means cannot come."
+    ],
+    "Она предлагает встретиться завтра.": [
+        [
+            "встре́",
+            "тить",
+            "ся"
+        ],
+        "Предлагает + infinitive means suggests doing something. Встретиться describes meeting one another."
+    ],
+    "Они встретятся в библиотеке.": [
+        [
+            "би",
+            "бли",
+            "о",
+            "те́",
+            "ке"
+        ],
+        "Библиотек**а** → в библиотек**е**. Feminine -а becomes -е in the prepositional of location."
+    ],
+    "Икс говорит по-русски, а Скорпион по-английски.": [
+        [
+            "ан",
+            "гли́й",
+            "ски"
+        ],
+        "А contrasts the two agents. The second говорит is omitted because it is understood."
+    ],
+    "Она работает, потому что у неё много дел.": [
+        [
+            "ра",
+            "бо́",
+            "та",
+            "ет"
+        ],
+        "Потому что introduces a reason. Много requires genitive plural: дело → дел."
+    ],
+    "Они будут говорить по-русски.": [
+        [
+            "го",
+            "во",
+            "ри́ть"
+        ],
+        "Будут + infinitive forms the imperfective future for они: they will speak."
+    ]
+};
+    let repetitions = 0;
+    function showUnit() {
+        const index = units.length - 1 - position;
+        el("word").replaceChildren();
+        units.forEach((unit, i) => {
+            const span = document.createElement("span");
+            span.textContent = unit;
+            span.className = (backwards ? i >= index : i === index) ? "ct-sound-active" : "";
+            el("word").append(span);
+        });
+        el("unit").textContent = backwards ? units.slice(index).join("") : units[index];
+        el("mode").setAttribute("aria-pressed", String(!backwards));
+        el("build-mode").setAttribute("aria-pressed", String(backwards));
+        el("prev").disabled = position === 0;
+        el("next").disabled = position === units.length - 1;
+        el("reps").textContent = "● ".repeat(repetitions) + "○ ".repeat(5 - repetitions);
+    }
+    room.querySelectorAll(".ct-phrase").forEach(button => {
+        button.addEventListener("click", () => {
+            const phrase = button.textContent.trim();
+            const entry = teaching[phrase];
+            if (!entry) return;
+            el("help").replaceChildren();
+            const translation = document.createElement("p");
+            translation.textContent = button.dataset.meaning;
+            el("help").append(translation);
+            const explanation = document.createElement("p");
+            entry[1].split("**").forEach((part, i) => {
+                const span = document.createElement("span");
+                span.textContent = part;
+                if (i % 2) span.className = "ct-ending";
+                explanation.append(span);
+            });
+            el("help").append(explanation);
+            units = entry[0];
+            position = 0;
+            repetitions = 0;
+            backwards = false;
+            el("pron").hidden = false;
+            showUnit();
+        });
+    });
+    function changeStep(mode, step) {
+        backwards = mode;
+        position = Math.max(0, Math.min(units.length - 1, step));
+        repetitions = 0;
+        showUnit();
+    }
+    el("mode").addEventListener("click", () => changeStep(false, 0));
+    el("build-mode").addEventListener("click", () => changeStep(true, 0));
+    el("prev").addEventListener("click", () => changeStep(backwards, position - 1));
+    el("next").addEventListener("click", () => changeStep(backwards, position + 1));
+    el("said").addEventListener("click", () => {
+        repetitions = Math.min(5, repetitions + 1);
+        showUnit();
+    });
+    el("practice-reset").addEventListener("click", () => changeStep(false, 0));
+    room.querySelectorAll("[data-ct-rate]").forEach(button => {
+        button.addEventListener("click", () => audio(el("unit").textContent.replace(/\u0301/g, ""), Number(button.dataset.ctRate)));
+    });
+    el("hint").addEventListener("click", () => {
+        const phrases = messages[state.index].querySelectorAll("button");
+        const p = phrases[hint % phrases.length];
+        el("help").textContent = `Hint ${hint%3+1}: ${p.dataset.meaning}`;
+        hint++;
+    });
+    el("close").addEventListener("click", () => { el("pron").hidden = true; el("help").textContent = "Click a Russian phrase or request a hint."; });
+    function switchTab(active) {
+        room.classList.toggle("ct-active", active);
+        el("support").hidden = !active;
+        el("vocab").hidden = !active;
+        el("phone-support").hidden = active;
+        document.getElementById("sh-vocab").hidden = active;
+        document.getElementById("sh-reset-entire").hidden = active;
+        clearTimeout(incomingTimer);
+        if (active && !opened) scheduleIncoming();
+        if (!active && opened) {
+            stop();
+            el("paper").hidden = true;
+            revealQuestions();
+        }
+    }
+    room.querySelectorAll("[data-spy-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.spyTab === "1")));
+    document.getElementById("sh-return").addEventListener("click", () => switchTab(false));
+    room.querySelector(".explore-return-hallway").addEventListener("click", () => switchTab(false));
+    prepare();
+})();
+
+
+// Mechanic workshop — independent telephone collection.
+(() => {
+    const cases = [
+    {
+        "caller": "mechanic",
+        "title": "secret briefcase",
+        "rows": [
+            [
+                "Это секретный портфель. Что это?",
+                "This is a secret briefcase. What is this?",
+                "Это секретный портфель.",
+                "Это новый предмет.",
+                "Не знаю."
+            ],
+            [
+                "Портфель большой?",
+                "Is the briefcase large?",
+                "Да, большой.",
+                "Нет, маленький.",
+                "Не знаю."
+            ],
+            [
+                "Вам нужен портфель?",
+                "Do you need the secret briefcase?",
+                "Да, мне нужен портфель.",
+                "Нет, спасибо.",
+                "Пока не знаю."
+            ],
+            [
+                "Вам нравится портфель?",
+                "Do you like the secret briefcase?",
+                "Да, мне нравится портфель.",
+                "Да, очень!",
+                "Не очень."
+            ]
+        ]
+    },
+    {
+        "caller": "mechanic",
+        "title": "spy camera",
+        "rows": [
+            [
+                "Это шпионская камера. Что это?",
+                "This is a spy camera. What is this?",
+                "Это шпионская камера.",
+                "Это новый предмет.",
+                "Не знаю."
+            ],
+            [
+                "Камера новая?",
+                "Is the camera new?",
+                "Да, новая.",
+                "Нет, старая.",
+                "Не знаю."
+            ],
+            [
+                "Вам нужна камера?",
+                "Do you need the spy camera?",
+                "Да, мне нужна камера.",
+                "Нет, спасибо.",
+                "Пока не знаю."
+            ],
+            [
+                "Вам нравится камера?",
+                "Do you like the spy camera?",
+                "Да, мне нравится камера.",
+                "Да, очень!",
+                "Не очень."
+            ]
+        ]
+    },
+    {
+        "caller": "mechanic",
+        "title": "electronic key",
+        "rows": [
+            [
+                "Это электронный ключ. Что это?",
+                "This is a electronic key. What is this?",
+                "Это электронный ключ.",
+                "Это новый предмет.",
+                "Не знаю."
+            ],
+            [
+                "Ключ электронный?",
+                "Is the key electronic?",
+                "Да, электронный.",
+                "Нет, обычный.",
+                "Не знаю."
+            ],
+            [
+                "Вам нужен ключ?",
+                "Do you need the electronic key?",
+                "Да, мне нужен ключ.",
+                "Нет, спасибо.",
+                "Пока не знаю."
+            ],
+            [
+                "Вам нравится ключ?",
+                "Do you like the electronic key?",
+                "Да, мне нравится ключ.",
+                "Да, очень!",
+                "Не очень."
+            ]
+        ]
+    },
+    {
+        "caller": "mechanic",
+        "title": "spy glasses",
+        "rows": [
+            [
+                "Это шпионские очки. Что это?",
+                "This is a spy glasses. What is this?",
+                "Это шпионские очки.",
+                "Это новый предмет.",
+                "Не знаю."
+            ],
+            [
+                "Очки удобные?",
+                "Are the glasses comfortable?",
+                "Да, удобные.",
+                "Нет, неудобные.",
+                "Не знаю."
+            ],
+            [
+                "Вам нужны очки?",
+                "Do you need the spy glasses?",
+                "Да, мне нужны очки.",
+                "Нет, спасибо.",
+                "Пока не знаю."
+            ],
+            [
+                "Вам нравятся очки?",
+                "Do you like the spy glasses?",
+                "Да, мне нравятся очки.",
+                "Да, очень!",
+                "Не очень."
+            ]
+        ]
+    },
+    {
+        "caller": "mechanic",
+        "title": "spy pen",
+        "rows": [
+            [
+                "Это шпионская ручка. Что это?",
+                "This is a spy pen. What is this?",
+                "Это шпионская ручка.",
+                "Это новый предмет.",
+                "Не знаю."
+            ],
+            [
+                "Ручка чёрная?",
+                "Is the pen black?",
+                "Да, чёрная.",
+                "Нет, красная.",
+                "Не знаю."
+            ],
+            [
+                "Вам нужна ручка?",
+                "Do you need the spy pen?",
+                "Да, мне нужна ручка.",
+                "Нет, спасибо.",
+                "Пока не знаю."
+            ],
+            [
+                "Вам нравится ручка?",
+                "Do you like the spy pen?",
+                "Да, мне нравится ручка.",
+                "Да, очень!",
+                "Не очень."
+            ]
+        ]
+    },
+    {
+        "caller": "mechanic",
+        "title": "secret telephone",
+        "rows": [
+            [
+                "Это секретный телефон. Что это?",
+                "This is a secret telephone. What is this?",
+                "Это секретный телефон.",
+                "Это новый предмет.",
+                "Не знаю."
+            ],
+            [
+                "Телефон работает?",
+                "Does the telephone work?",
+                "Да, работает.",
+                "Нет, не работает.",
+                "Не знаю."
+            ],
+            [
+                "Вам нужен телефон?",
+                "Do you need the secret telephone?",
+                "Да, мне нужен телефон.",
+                "Нет, спасибо.",
+                "Пока не знаю."
+            ],
+            [
+                "Вам нравится телефон?",
+                "Do you like the secret telephone?",
+                "Да, мне нравится телефон.",
+                "Да, очень!",
+                "Не очень."
+            ]
+        ]
+    },
+    {
+        "caller": "mechanic",
+        "title": "pocket scanner",
+        "rows": [
+            [
+                "Это карманный сканер. Что это?",
+                "This is a pocket scanner. What is this?",
+                "Это карманный сканер.",
+                "Это новый предмет.",
+                "Не знаю."
+            ],
+            [
+                "Сканер маленький?",
+                "Is the scanner small?",
+                "Да, маленький.",
+                "Нет, большой.",
+                "Не знаю."
+            ],
+            [
+                "Вам нужен сканер?",
+                "Do you need the pocket scanner?",
+                "Да, мне нужен сканер.",
+                "Нет, спасибо.",
+                "Пока не знаю."
+            ],
+            [
+                "Вам нравится сканер?",
+                "Do you like the pocket scanner?",
+                "Да, мне нравится сканер.",
+                "Да, очень!",
+                "Не очень."
+            ]
+        ]
+    },
+    {
+        "caller": "mechanic",
+        "title": "miniature robot",
+        "rows": [
+            [
+                "Это миниатюрный робот. Что это?",
+                "This is a miniature robot. What is this?",
+                "Это миниатюрный робот.",
+                "Это новый предмет.",
+                "Не знаю."
+            ],
+            [
+                "Робот интересный?",
+                "Is the robot interesting?",
+                "Да, интересный.",
+                "Очень интересный.",
+                "Не знаю."
+            ],
+            [
+                "Вам нужен робот?",
+                "Do you need the miniature robot?",
+                "Да, мне нужен робот.",
+                "Нет, спасибо.",
+                "Пока не знаю."
+            ],
+            [
+                "Вам нравится робот?",
+                "Do you like the miniature robot?",
+                "Да, мне нравится робот.",
+                "Да, очень!",
+                "Не очень."
+            ]
+        ]
+    },
+    {
+        "caller": "mechanic",
+        "title": "tracking device",
+        "rows": [
+            [
+                "Это устройство слежения. Что это?",
+                "This is a tracking device. What is this?",
+                "Это устройство слежения.",
+                "Это новый предмет.",
+                "Не знаю."
+            ],
+            [
+                "Устройство новое?",
+                "Is the device new?",
+                "Да, новое.",
+                "Нет, старое.",
+                "Не знаю."
+            ],
+            [
+                "Вам нужно устройство?",
+                "Do you need the tracking device?",
+                "Да, мне нужно устройство.",
+                "Нет, спасибо.",
+                "Пока не знаю."
+            ],
+            [
+                "Вам нравится устройство?",
+                "Do you like the tracking device?",
+                "Да, мне нравится устройство.",
+                "Да, очень!",
+                "Не очень."
+            ]
+        ]
+    },
+    {
+        "caller": "mechanic",
+        "title": "special watch",
+        "rows": [
+            [
+                "Это специальные часы. Что это?",
+                "This is a special watch. What is this?",
+                "Это специальные часы.",
+                "Это новый предмет.",
+                "Не знаю."
+            ],
+            [
+                "Часы красивые?",
+                "Is the watch attractive?",
+                "Да, красивые.",
+                "Очень красивые.",
+                "Не знаю."
+            ],
+            [
+                "Вам нужны часы?",
+                "Do you need the special watch?",
+                "Да, мне нужны часы.",
+                "Нет, спасибо.",
+                "Пока не знаю."
+            ],
+            [
+                "Вам нравятся часы?",
+                "Do you like the special watch?",
+                "Да, мне нравятся часы.",
+                "Да, очень!",
+                "Не очень."
+            ]
+        ]
+    }
+];
+    const devicePaths = [
+    "../../Images/greetings-introductions/device-spy-briefcase.png",
+    "../../Images/greetings-introductions/device-spy-camera.png",
+    "../../Images/greetings-introductions/device-spy-electric-key.png",
+    "../../Images/greetings-introductions/device-spy-glasses.png",
+    "../../Images/greetings-introductions/device-spy-pen.png",
+    "../../Images/greetings-introductions/device-spy-phone.png",
+    "../../Images/greetings-introductions/device-spy-pocket-scanner.png",
+    "../../Images/greetings-introductions/device-spy-robot.png",
+    "../../Images/greetings-introductions/device-spy-tracking-tool.png",
+    "../../Images/greetings-introductions/device-spy-watch.png"
+];
+    const room = document.getElementById("explore-people");
+    const el = id => document.getElementById("mw-" + id);
+    const portraits = Object.fromEntries([...document.querySelectorAll("[data-hq-portrait]")].map(img => [img.dataset.hqPortrait, img.getAttribute("src")]));
+    const names = {director:"Director",wolf:"Agent Wolf",raven:"Agent Raven",x:"Agent X",mechanic:"Mechanic",scorpion:"Agent Scorpion",nightshade:"Agent Nightshade"};
+    const russianNames = {director:"директор",wolf:"агент Волк",raven:"агент Ворон",x:"агент Икс",mechanic:"механик",scorpion:"агент Скорпион",nightshade:"агент Белладонна"};
+    let current = 0, step = 0, answers = [], active = false, visited = new Set([0]);
+    let audio, tones = [], timer, generation = 0, units = [], unit = 0;
+    const opening = ["Здравствуйте, {name}! Это механик. Вы меня слышите?", "Hello, {name}! This is the Mechanic. Can you hear me?", "Да, слышу.", "Здравствуйте!", "Повторите, пожалуйста."];
+    const closing = ["Спасибо за разговор. До свидания!", "Thank you for the conversation. Goodbye!", "До свидания!", "До встречи!", "Всего хорошего!"];
+    const rows = () => [opening, ...cases[current].rows, closing];
+    const name = () => document.getElementById("hq-name").value.trim() || "Миша";
+    const fill = text => text.replaceAll("{name}", name());
+    function stop() {
+        generation++;
+        clearTimeout(timer);
+        tones.forEach(t => { try { t.stop(); } catch {} });
+        tones = [];
+        window.speechSynthesis?.cancel();
+    }
+    // Safe House voice casting: select by character, not conversation role.
+    function speak(text, agent = false, done = null, rate = 0.86) {
+        if (!window.speechSynthesis) {
+            done?.();
+            return;
+        }
+        const character = agent ? document.getElementById("hq-agent").value : cases[current].caller;
+        const female = ["raven", "nightshade"].includes(character);
+        const director = character === "director";
+        const voices = speechSynthesis.getVoices().filter(voice => /^ru(?:-|_|$)/i.test(voice.lang));
+        const femalePattern = /irina|svetlana|tatiana|tatyana|anna|maria|milena|alena|alyona|dariya|daria|female|женск|ирина|светлана|татьяна|анна|мария|милена|алёна|дарья/i;
+        const malePattern = /pavel|dmitry|dmitri|maxim|maksim|yuri|yury|alexander|aleksandr|male|мужск|павел|дмитрий|максим|юрий|александр/i;
+        const women = voices.filter(voice => femalePattern.test(voice.name));
+        const men = voices.filter(voice => !femalePattern.test(voice.name) && malePattern.test(voice.name));
+        const unknown = voices.filter(voice => !women.includes(voice) && !men.includes(voice));
+        const voice = female
+            ? women[0] || unknown[0] || voices[0]
+            : director
+                ? men[0] || unknown[0] || voices[0]
+                : men[1] || men[0] || unknown[0] || voices[0];
+        const token = ++generation;
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ru-RU";
+        utterance.rate = director ? rate * 0.91 : rate;
+        utterance.pitch = ({ director: 0.72, wolf: 0.96, x: 0.88, mechanic: 1.02, scorpion: 0.91, raven: 1.06, nightshade: 0.98 })[character] || 1;
+        if (voice) {
+            utterance.voice = voice;
+        }
+        utterance.onend = utterance.onerror = () => {
+            if (token === generation) {
+                done?.();
+            }
+        };
+        speechSynthesis.speak(utterance);
+    }
+    function ring() {
+        stop();
+        try {
+            audio ||= new (window.AudioContext || window.webkitAudioContext)();
+            audio.resume();
+            for (const offset of [0, 1.2, 2.4, 3.6]) {
+                for (const hz of [440, 480]) {
+                    const osc = audio.createOscillator(), gain = audio.createGain();
+                    osc.frequency.value = hz;
+                    gain.gain.value = 0.045;
+                    osc.connect(gain).connect(audio.destination);
+                    osc.start(audio.currentTime + offset);
+                    osc.stop(audio.currentTime + offset + 0.65);
+                    tones.push(osc);
+                }
+            }
+        } catch {}
+    }
+    function render() {
+        room.querySelectorAll(".mw-exchange").forEach(card => {
+            const k = Number(card.dataset.mwStep);
+            card.hidden = !active || Number(card.dataset.mwCase) !== current || k > step;
+            const answer = card.querySelector(".mw-answer");
+            answer.hidden = !answers[k];
+            answer.textContent = answers[k] ? `${name()}: ${answers[k]}` : "";
+            card.querySelector(".mw-phrase").dataset.speaker = "Mechanic";
+            if (k === 0) card.querySelector(".mw-phrase").textContent = fill(opening[0]);
+        });
+        room.querySelectorAll("[data-mw-vocab]").forEach(b => {
+            const [i,k] = b.dataset.mwVocab.split("-").map(Number);
+            b.hidden = !active || i !== current || k > step;
+            if (k === 0) b.textContent = fill(opening[0]);
+        });
+        const select = el("response");
+        select.value = "";
+        rows()[step].slice(2).forEach((text,i) => select.options[i+1].textContent = fill(text));
+        select.disabled = !active || !!answers[step];
+        el("send").disabled = true;
+        el("prev").disabled = !active || step === 0;
+        el("next").disabled = !active || !answers[step] || step === 5;
+        el("replay").disabled = !active;
+        el("hint").disabled = !active;
+        el("log").scrollTop = el("log").scrollHeight;
+    }
+    function eligibleCalls() {
+        const agent = document.getElementById("hq-agent").value;
+        return cases.map((scenario, index) => index);
+    }
+    function prepare() {
+        if (!eligibleCalls().includes(current)) {
+            const eligible = eligibleCalls();
+            current = eligible.find(index => !visited.has(index)) ?? eligible[0];
+            visited.add(current);
+        }
+        active = false; step = 0; answers = [];
+        el("caller").hidden = true;
+        el("device").hidden = true;
+        el("gadget-caption").hidden = true;
+        el("phone").hidden = true;
+        el("teaching-dialog").close();
+        el("hint-text").textContent = "Answer the telephone to begin.";
+        el("pron").hidden = true;
+        el("status").textContent = "Waiting for an incoming call…";
+        const agent = document.getElementById("hq-agent").value;
+        document.getElementById("sh-agent").hidden = !portraits[agent];
+        if (portraits[agent]) document.getElementById("sh-agent").src = portraits[agent];
+        render();
+        stop();
+        // Unlock audio during the entry or reset click, before the delay.
+        try {
+            audio ||= new (window.AudioContext || window.webkitAudioContext)();
+            audio.resume();
+        } catch {}
+        timer = setTimeout(() => {
+            el("phone").hidden = false;
+            el("status").textContent = "Incoming call — pick up the telephone.";
+            ring();
+        }, 5000);
+    }
+    function question() {
+        el("status").textContent = `Exchange ${step+1} of 6 — choose your response.`;
+        el("hint-text").textContent = "Click Russian vocabulary for Grammar Candy and pronunciation, or request a hint.";
+        render();
+        speak(fill(rows()[step][0]));
+    }
+    el("phone").addEventListener("click", () => {
+        stop(); active = true; el("phone").hidden = true;
+        el("caller").src = portraits[cases[current].caller];
+        el("caller").hidden = false;
+        el("device").src = devicePaths[current];
+        el("device").alt = cases[current].title;
+        el("device").hidden = false;
+        el("gadget-caption").hidden = false;
+        question();
+    });
+    el("response").addEventListener("change", () => el("send").disabled = el("response").value === "");
+    el("send").addEventListener("click", () => {
+        if (el("response").value === "") return;
+        const choice = Number(el("response").value);
+        answers[step] = fill(rows()[step][choice+2]);
+        render(); el("next").disabled = true;
+        speak(answers[step], true, () => {
+            el("status").textContent = step === 5 ? "Conversation complete! Reset for a new device." : "Response sent. Continue to the next exchange.";
+            el("next").disabled = step === 5;
+        });
+    });
+    el("next").addEventListener("click", () => { if (step < 5 && answers[step]) { step++; question(); } });
+    el("prev").addEventListener("click", () => { if (step > 0) { step--; question(); } });
+    el("replay").addEventListener("click", () => speak(fill(rows()[step][0])));
+    el("reset").addEventListener("click", () => {
+        const eligible = eligibleCalls();
+        let unseen = eligible.filter(i => !visited.has(i));
+        if (!unseen.length) {
+            visited.clear();
+            unseen = eligible.filter(i => i !== current);
+        }
+        const different = unseen.filter(i => i !== current);
+        const pool = different.length ? different : unseen;
+        current = pool[Math.floor(Math.random() * pool.length)];
+        visited.add(current);
+        prepare();
+    });
+    // Full reset restores the first Director call without changing Headquarters identity.
+    el("reset-entire").addEventListener("click", () => {
+        if (!window.confirm("Reset the entire Mechanic activity? Your Headquarters identity will remain unchanged.")) {
+            return;
+        }
+        current = 0;
+        visited = new Set([0]);
+        units = [];
+        unit = 0;
+        prepare();
+    });
+    const phoneTeaching = {
+    "Здравствуйте, {name}! Это механик. Вы меня слышите?": [
+        [
+            "слы́",
+            "ши",
+            "те"
+        ],
+        "Вы слышите is the polite form of слышать (to hear). Меня is the object form of я: you hear me."
+    ],
+    "Спасибо за разговор. До свидания!": [
+        [
+            "раз",
+            "го",
+            "во́р"
+        ],
+        "Спасибо за + accusative expresses thanks for something. До свидания is a polite farewell."
+    ],
+    "Это секретный портфель. Что это?": [
+        [
+            "порт",
+            "фе́ль"
+        ],
+        "Это identifies an object. Секретный портфель is masculine; adjective endings agree with the noun. Typical ending: ый or ий. Compare новый ключ, новая камера, новое устройство, новые часы."
+    ],
+    "Портфель большой?": [
+        [
+            "боль",
+            "шо́й"
+        ],
+        "Портфель большой? uses a descriptive predicate. The adjective agrees with the masculine noun портфель; Russian omits “is/are” in the present tense."
+    ],
+    "Вам нужен портфель?": [
+        [
+            "ну́",
+            "жен"
+        ],
+        "Вам means “to you”; мне means “to me.” Нужен agrees with портфель (masculine), not the person who needs it. Compare нужен ключ / нужна камера / нужно устройство / нужны часы."
+    ],
+    "Вам нравится портфель?": [
+        [
+            "нра́",
+            "вит",
+            "ся"
+        ],
+        "Вам / мне are dative forms. Нравится agrees with the thing liked: портфель. Singular things use нравится; plural things use нравятся."
+    ],
+    "Это шпионская камера. Что это?": [
+        [
+            "ка́",
+            "ме",
+            "ра"
+        ],
+        "Это identifies an object. Шпионская камера is feminine; adjective endings agree with the noun. Typical ending: ая. Compare новый ключ, новая камера, новое устройство, новые часы."
+    ],
+    "Камера новая?": [
+        [
+            "но́",
+            "ва",
+            "я"
+        ],
+        "Камера новая? uses a descriptive predicate. The adjective agrees with the feminine noun камера; Russian omits “is/are” in the present tense."
+    ],
+    "Вам нужна камера?": [
+        [
+            "нуж",
+            "на́"
+        ],
+        "Вам means “to you”; мне means “to me.” Нужна agrees with камера (feminine), not the person who needs it. Compare нужен ключ / нужна камера / нужно устройство / нужны часы."
+    ],
+    "Вам нравится камера?": [
+        [
+            "нра́",
+            "вит",
+            "ся"
+        ],
+        "Вам / мне are dative forms. Нравится agrees with the thing liked: камера. Singular things use нравится; plural things use нравятся."
+    ],
+    "Это электронный ключ. Что это?": [
+        [
+            "э",
+            "лек",
+            "тро́н",
+            "ный"
+        ],
+        "Это identifies an object. Электронный ключ is masculine; adjective endings agree with the noun. Typical ending: ый or ий. Compare новый ключ, новая камера, новое устройство, новые часы."
+    ],
+    "Ключ электронный?": [
+        [
+            "э",
+            "лек",
+            "тро́н",
+            "ный"
+        ],
+        "Ключ электронный? uses a descriptive predicate. The adjective agrees with the masculine noun ключ; Russian omits “is/are” in the present tense."
+    ],
+    "Вам нужен ключ?": [
+        [
+            "ну́",
+            "жен"
+        ],
+        "Вам means “to you”; мне means “to me.” Нужен agrees with ключ (masculine), not the person who needs it. Compare нужен ключ / нужна камера / нужно устройство / нужны часы."
+    ],
+    "Вам нравится ключ?": [
+        [
+            "нра́",
+            "вит",
+            "ся"
+        ],
+        "Вам / мне are dative forms. Нравится agrees with the thing liked: ключ. Singular things use нравится; plural things use нравятся."
+    ],
+    "Это шпионские очки. Что это?": [
+        [
+            "оч",
+            "ки́"
+        ],
+        "Это identifies an object. Шпионские очки is plural; adjective endings agree with the noun. Typical ending: ые or ие. Compare новый ключ, новая камера, новое устройство, новые часы."
+    ],
+    "Очки удобные?": [
+        [
+            "у",
+            "до́б",
+            "ны",
+            "е"
+        ],
+        "Очки удобные? uses a descriptive predicate. The adjective agrees with the plural noun очки; Russian omits “is/are” in the present tense."
+    ],
+    "Вам нужны очки?": [
+        [
+            "нуж",
+            "ны́"
+        ],
+        "Вам means “to you”; мне means “to me.” Нужны agrees with очки (plural), not the person who needs it. Compare нужен ключ / нужна камера / нужно устройство / нужны часы."
+    ],
+    "Вам нравятся очки?": [
+        [
+            "нра́",
+            "вят",
+            "ся"
+        ],
+        "Вам / мне are dative forms. Нравятся agrees with the thing liked: очки. Singular things use нравится; plural things use нравятся."
+    ],
+    "Это шпионская ручка. Что это?": [
+        [
+            "ру́ч",
+            "ка"
+        ],
+        "Это identifies an object. Шпионская ручка is feminine; adjective endings agree with the noun. Typical ending: ая. Compare новый ключ, новая камера, новое устройство, новые часы."
+    ],
+    "Ручка чёрная?": [
+        [
+            "чёр",
+            "на",
+            "я"
+        ],
+        "Ручка чёрная? uses a descriptive predicate. The adjective agrees with the feminine noun ручка; Russian omits “is/are” in the present tense."
+    ],
+    "Вам нужна ручка?": [
+        [
+            "нуж",
+            "на́"
+        ],
+        "Вам means “to you”; мне means “to me.” Нужна agrees with ручка (feminine), not the person who needs it. Compare нужен ключ / нужна камера / нужно устройство / нужны часы."
+    ],
+    "Вам нравится ручка?": [
+        [
+            "нра́",
+            "вит",
+            "ся"
+        ],
+        "Вам / мне are dative forms. Нравится agrees with the thing liked: ручка. Singular things use нравится; plural things use нравятся."
+    ],
+    "Это секретный телефон. Что это?": [
+        [
+            "те",
+            "ле",
+            "фо́н"
+        ],
+        "Это identifies an object. Секретный телефон is masculine; adjective endings agree with the noun. Typical ending: ый or ий. Compare новый ключ, новая камера, новое устройство, новые часы."
+    ],
+    "Телефон работает?": [
+        [
+            "ра",
+            "бо́",
+            "та",
+            "ет"
+        ],
+        "Телефон работает? uses a descriptive predicate. Работает is the он/она form of работать."
+    ],
+    "Вам нужен телефон?": [
+        [
+            "ну́",
+            "жен"
+        ],
+        "Вам means “to you”; мне means “to me.” Нужен agrees with телефон (masculine), not the person who needs it. Compare нужен ключ / нужна камера / нужно устройство / нужны часы."
+    ],
+    "Вам нравится телефон?": [
+        [
+            "нра́",
+            "вит",
+            "ся"
+        ],
+        "Вам / мне are dative forms. Нравится agrees with the thing liked: телефон. Singular things use нравится; plural things use нравятся."
+    ],
+    "Это карманный сканер. Что это?": [
+        [
+            "ска́",
+            "нер"
+        ],
+        "Это identifies an object. Карманный сканер is masculine; adjective endings agree with the noun. Typical ending: ый or ий. Compare новый ключ, новая камера, новое устройство, новые часы."
+    ],
+    "Сканер маленький?": [
+        [
+            "ма́",
+            "лень",
+            "кий"
+        ],
+        "Сканер маленький? uses a descriptive predicate. The adjective agrees with the masculine noun сканер; Russian omits “is/are” in the present tense."
+    ],
+    "Вам нужен сканер?": [
+        [
+            "ну́",
+            "жен"
+        ],
+        "Вам means “to you”; мне means “to me.” Нужен agrees with сканер (masculine), not the person who needs it. Compare нужен ключ / нужна камера / нужно устройство / нужны часы."
+    ],
+    "Вам нравится сканер?": [
+        [
+            "нра́",
+            "вит",
+            "ся"
+        ],
+        "Вам / мне are dative forms. Нравится agrees with the thing liked: сканер. Singular things use нравится; plural things use нравятся."
+    ],
+    "Это миниатюрный робот. Что это?": [
+        [
+            "ми",
+            "ни",
+            "а",
+            "тю́р",
+            "ный"
+        ],
+        "Это identifies an object. Миниатюрный робот is masculine; adjective endings agree with the noun. Typical ending: ый or ий. Compare новый ключ, новая камера, новое устройство, новые часы."
+    ],
+    "Робот интересный?": [
+        [
+            "ин",
+            "те",
+            "ре́с",
+            "ный"
+        ],
+        "Робот интересный? uses a descriptive predicate. The adjective agrees with the masculine noun робот; Russian omits “is/are” in the present tense."
+    ],
+    "Вам нужен робот?": [
+        [
+            "ну́",
+            "жен"
+        ],
+        "Вам means “to you”; мне means “to me.” Нужен agrees with робот (masculine), not the person who needs it. Compare нужен ключ / нужна камера / нужно устройство / нужны часы."
+    ],
+    "Вам нравится робот?": [
+        [
+            "нра́",
+            "вит",
+            "ся"
+        ],
+        "Вам / мне are dative forms. Нравится agrees with the thing liked: робот. Singular things use нравится; plural things use нравятся."
+    ],
+    "Это устройство слежения. Что это?": [
+        [
+            "у",
+            "стро́й",
+            "ство"
+        ],
+        "Это identifies an object. Устройство слежения is neuter; adjective endings agree with the noun. Typical ending: ое. Compare новый ключ, новая камера, новое устройство, новые часы."
+    ],
+    "Устройство новое?": [
+        [
+            "но́",
+            "во",
+            "е"
+        ],
+        "Устройство новое? uses a descriptive predicate. The adjective agrees with the neuter noun устройство; Russian omits “is/are” in the present tense."
+    ],
+    "Вам нужно устройство?": [
+        [
+            "ну́ж",
+            "но"
+        ],
+        "Вам means “to you”; мне means “to me.” Нужно agrees with устройство (neuter), not the person who needs it. Compare нужен ключ / нужна камера / нужно устройство / нужны часы."
+    ],
+    "Вам нравится устройство?": [
+        [
+            "нра́",
+            "вит",
+            "ся"
+        ],
+        "Вам / мне are dative forms. Нравится agrees with the thing liked: устройство. Singular things use нравится; plural things use нравятся."
+    ],
+    "Это специальные часы. Что это?": [
+        [
+            "ча",
+            "сы́"
+        ],
+        "Это identifies an object. Специальные часы is plural; adjective endings agree with the noun. Typical ending: ые or ие. Compare новый ключ, новая камера, новое устройство, новые часы."
+    ],
+    "Часы красивые?": [
+        [
+            "кра",
+            "си́",
+            "вы",
+            "е"
+        ],
+        "Часы красивые? uses a descriptive predicate. The adjective agrees with the plural noun часы; Russian omits “is/are” in the present tense."
+    ],
+    "Вам нужны часы?": [
+        [
+            "нуж",
+            "ны́"
+        ],
+        "Вам means “to you”; мне means “to me.” Нужны agrees with часы (plural), not the person who needs it. Compare нужен ключ / нужна камера / нужно устройство / нужны часы."
+    ],
+    "Вам нравятся часы?": [
+        [
+            "нра́",
+            "вят",
+            "ся"
+        ],
+        "Вам / мне are dative forms. Нравятся agrees with the thing liked: часы. Singular things use нравится; plural things use нравятся."
+    ]
+};
+    let phoneBuild = false;
+    let phoneReps = 0;
+    function support(k) {
+        const row = rows()[k];
+        const entry = phoneTeaching[row[0]];
+        el("help").replaceChildren();
+        const translation = document.createElement("p");
+        translation.textContent = fill(row[0]) + " — " + fill(row[1]);
+        const explanation = document.createElement("p");
+        explanation.textContent = entry[1];
+        el("help").append(translation, explanation);
+        units = entry[0];
+        unit = 0;
+        phoneBuild = false;
+        phoneReps = 0;
+        el("pron").hidden = false;
+        showUnit();
+        if (!el("teaching-dialog").open) el("teaching-dialog").showModal();
+    }
+    el("gadget-caption").addEventListener("click", () => {
+        el("help").replaceChildren();
+        const translation = document.createElement("p");
+        translation.textContent = "Посмотрите, что я для вас сделал! — Look what I built for you!";
+        const explanation = document.createElement("p");
+        explanation.textContent = "Посмотрите is a polite command (look). Для requires the genitive: для вас means for you. Сделал is the masculine past tense of сделать, used because the Mechanic is speaking about himself. A female speaker would say сделала.";
+        el("help").append(translation, explanation);
+        units = ["по", "смо", "три́", "те"];
+        unit = 0;
+        phoneBuild = false;
+        phoneReps = 0;
+        el("pron").hidden = false;
+        showUnit();
+        el("teaching-dialog").showModal();
+        speak("Посмотрите, что я для вас сделал!");
+    });
+    function showUnit() {
+        const index = units.length - 1 - unit;
+        el("word").replaceChildren();
+        units.forEach((part, i) => {
+            const span = document.createElement("span");
+            span.textContent = part;
+            span.className = (phoneBuild ? i >= index : i === index) ? "ct-sound-active" : "";
+            el("word").append(span);
+        });
+        el("unit").textContent = phoneBuild ? units.slice(index).join("") : units[index];
+        el("mode").setAttribute("aria-pressed", String(!phoneBuild));
+        el("build-mode").setAttribute("aria-pressed", String(phoneBuild));
+        el("prev-sound").disabled = unit === 0;
+        el("next-sound").disabled = unit === units.length - 1;
+        el("reps").textContent = "● ".repeat(phoneReps) + "○ ".repeat(5 - phoneReps);
+    }
+    function phoneStep(build, step) {
+        phoneBuild = build;
+        unit = Math.max(0, Math.min(units.length - 1, step));
+        phoneReps = 0;
+        showUnit();
+    }
+    el("mode").addEventListener("click", () => phoneStep(false, 0));
+    el("build-mode").addEventListener("click", () => phoneStep(true, 0));
+    el("prev-sound").addEventListener("click", () => phoneStep(phoneBuild, unit - 1));
+    el("next-sound").addEventListener("click", () => phoneStep(phoneBuild, unit + 1));
+    el("said").addEventListener("click", () => {
+        phoneReps = Math.min(5, phoneReps + 1);
+        showUnit();
+    });
+    el("practice-reset").addEventListener("click", () => phoneStep(false, 0));
+    room.querySelectorAll("[data-mw-rate]").forEach(button => {
+        button.addEventListener("click", () => speak(el("unit").textContent.replace(/\u0301/g, ""), false, null, Number(button.dataset.mwRate)));
+    });
+    el("hint").addEventListener("click", () => {
+        el("hint-text").textContent = fill(rows()[step][1]);
+    });
+    el("close").addEventListener("click", () => el("teaching-dialog").close());
+    room.querySelectorAll(".mw-phrase").forEach(b => b.addEventListener("click", () => support(Number(b.closest(".mw-exchange").dataset.mwStep))));
+    room.querySelectorAll("[data-mw-vocab]").forEach(b => b.addEventListener("click", () => support(Number(b.dataset.mwVocab.split("-")[1]))));
+
+    function leaveWorkshop() {
+        el("teaching-dialog").close();
+        stop();
+        room.classList.remove("mw-active");
+        ["phone", "caller", "device", "phone-support", "vocab", "reset-entire"].forEach(id => el(id).hidden = true);
+    }
+    room.querySelectorAll("[data-spy-tab]").forEach(button => button.addEventListener("click", () => {
+        leaveWorkshop();
+        if (button.dataset.spyTab !== "2") return;
+        room.classList.add("mw-active");
+        document.getElementById("sh-phone-support").hidden = true;
+        document.getElementById("sh-vocab").hidden = true;
+        document.getElementById("sh-reset-entire").hidden = true;
+        el("phone-support").hidden = false;
+        el("vocab").hidden = false;
+        el("reset-entire").hidden = false;
+        prepare();
+    }));
+    document.getElementById("sh-return").addEventListener("click", leaveWorkshop);
+    room.querySelector(".explore-return-hallway").addEventListener("click", leaveWorkshop);
+})();

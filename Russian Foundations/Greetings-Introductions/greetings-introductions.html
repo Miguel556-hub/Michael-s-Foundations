@@ -6947,16 +6947,1234 @@
           <div class="spy-prototype">
             <div class="spy-prototype__content">
               <div class="spy-prototype__tabs" role="group" aria-label="Content tabs">
-                <button type="button" data-spy-tab="1" aria-pressed="true">Tab 1</button>
+                <button type="button" data-spy-tab="1" aria-pressed="false">Tab 1</button>
                 <button type="button" data-spy-tab="2" aria-pressed="false">Tab 2</button>
               </div>
-              <div class="spy-prototype__body" data-spy-panel="1">Content area PLACEHOLDER</div>
-              <div class="spy-prototype__body" data-spy-panel="2" hidden>Content area PLACEHOLDER — Tab 2</div>
+              <button type="button" id="sh-return" hidden>Back to Safe House</button>
+<div class="sh-main" id="sh-main">
+  <div class="sh-log" id="sh-log" aria-live="polite"><section class="sh-exchange" data-sh-case="0" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="0" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="What is your name?">Как вас зовут?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="0" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Are you ready for the assignment?">Вы готовы к заданию?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="0" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you speak Russian?">Вы говорите по-русски?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="0" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="When can we talk?">Когда мы можем поговорить?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="0" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="1" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="1" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="How are you?">Как ваши дела?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="1" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Where are you now?">Где вы сейчас?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="1" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you understand the assignment?">Вы понимаете задание?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="1" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Is everything all right?">Всё в порядке?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="1" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="2" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="2" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Where do you live?">Где ты живёшь?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="2" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="When shall we meet?">Когда встретимся?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="2" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Where shall we meet?">Где встретимся?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="2" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you know this place?">Ты знаешь это место?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="2" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="3" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="3" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Can you hear me?">Ты меня слышишь?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="3" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you have time?">У тебя есть время?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="3" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Can you help?">Ты можешь помочь?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="3" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Are you far away?">Ты далеко?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="3" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="4" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="4" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Where are you from?">Откуда ты?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="4" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you know the Director?">Ты знаешь директора?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="4" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Who is nearby now?">Кто сейчас рядом?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="4" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="What do you know?">Что ты знаешь?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="4" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="5" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="5" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Who is that?">Кто это?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="5" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="What is his name?">Как его зовут?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="5" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Does he speak Russian?">Он говорит по-русски?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="5" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Where does he live?">Где он живёт?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="5" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="6" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="6" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Are you alone?">Ты один или одна?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="6" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Did you receive the message?">Ты получил сообщение?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="6" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="What is written there?">Что там написано?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="6" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Can you read it?">Ты можешь прочитать?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="6" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="7" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="7" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="What kind of object is that?">Что это за предмет?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="7" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Where is it located?">Где он находится?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="7" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Is it new?">Он новый?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="7" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="What shall we do?">Что будем делать?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="7" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="8" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="8" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you need a telephone?">Вам нужен телефон?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="8" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="What color do you like?">Какой цвет вам нравится?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="8" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you know how it works?">Вы знаете, как это работает?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="8" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="When do you need it?">Когда вам это нужно?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="8" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="9" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="9" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="What is not working?">Что не работает?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="9" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Is this a new device?">Это новый прибор?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="9" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Where is it now?">Где он сейчас?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="9" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Can you bring it?">Вы можете принести его?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="9" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="10" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="10" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Who are you?">Кто вы?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="10" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Why are you here?">Почему вы здесь?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="10" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Whom are you waiting for?">Кого вы ждёте?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="10" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you know my name?">Вы знаете моё имя?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="10" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="11" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="11" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Is this Agent Wolf?">Это агент Волк?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="11" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you know Wolf?">Вы знаете Волка?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="11" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Where is he now?">Где он сейчас?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="11" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Can I call him?">Можно ему позвонить?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="11" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="12" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="12" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="What is your name?">Как тебя зовут?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="12" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you work here?">Ты здесь работаешь?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="12" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you know my address?">Ты знаешь мой адрес?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="12" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you believe me?">Ты мне веришь?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="12" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="13" data-sh-step="0" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Hello! Can you hear me?">Алло! Вы меня слышите?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="13" data-sh-step="1" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you like coffee?">Ты любишь кофе?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="13" data-sh-step="2" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Would you like to meet?">Хочешь встретиться?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="13" data-sh-step="3" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Do you know this cafe?">Ты знаешь это кафе?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="13" data-sh-step="4" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="When do you have time?">Когда у тебя есть время?</button>
+  <p class="sh-answer" hidden></p>
+</section>
+<section class="sh-exchange" data-sh-case="13" data-sh-step="5" hidden>
+  <button type="button" class="sh-phrase" data-sh-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+  <p class="sh-answer" hidden></p>
+</section></div>
+  <div class="sh-controls">
+    <div class="sh-buttons"><button type="button" id="sh-prev">Previous</button><button type="button" id="sh-next">Next Exchange</button><button type="button" id="sh-reset">Reset</button></div>
+    <button type="button" id="sh-hint">I need a hint</button>
+    <p id="sh-status" role="status">The telephone is about to ring. Answer it to begin. Choose your responses in Russian.</p>
+    <label for="sh-response">Your response</label>
+    <select id="sh-response" disabled><option value="">Choose your response...</option><option value="0"></option><option value="1"></option><option value="2"></option></select>
+    <button type="button" id="sh-send" disabled>Respond</button>
+    <button type="button" id="sh-replay" disabled>Listen again</button>
+  </div>
+</div>
+<div class="spy-prototype__body" data-spy-panel="1" id="ct-panel" hidden>
+  <header><strong>CLASSIFIED TRANSMISSION</strong> <span id="ct-progress"></span></header>
+  <div class="ct-toolbar">
+    <button id="ct-reset" type="button">Reset</button>
+    <button id="ct-all" type="button">Reset Entire Activity</button>
+    <span id="ct-lights" aria-label="Transmissions remaining">● ● ●</span>
+  </div>
+  <button id="ct-open" type="button" class="ct-envelope"><span>✉</span><strong>СОВЕРШЕННО СЕКРЕТНО</strong><small>Open classified envelope</small></button>
+  <div id="ct-fire-stage" hidden>
+  <div id="ct-paper" hidden>
+    <strong class="ct-secret-stamp">TOP SECRET</strong>
+    <article data-ct-message="0" hidden>
+      <button type="button" class="ct-phrase" data-meaning="Agent Wolf is in Moscow.">Агент Волк в Москве.</button>
+      <button type="button" class="ct-phrase" data-meaning="The meeting is tomorrow.">Встреча завтра.</button>
+      <button type="button" class="ct-phrase" data-meaning="Agent Raven is there too.">Агент Ворон тоже там.</button>
+    </article>
+    <article data-ct-message="1" hidden>
+      <button type="button" class="ct-phrase" data-meaning="This is Agent X.">Это агент Икс.</button>
+      <button type="button" class="ct-phrase" data-meaning="He lives in London.">Он живёт в Лондоне.</button>
+      <button type="button" class="ct-phrase" data-meaning="He speaks Russian.">Он говорит по-русски.</button>
+    </article>
+    <article data-ct-message="2" hidden>
+      <button type="button" class="ct-phrase" data-meaning="The Mechanic is here.">Механик здесь.</button>
+      <button type="button" class="ct-phrase" data-meaning="He has a new telephone.">У него новый телефон.</button>
+      <button type="button" class="ct-phrase" data-meaning="He is waiting for the Director.">Он ждёт директора.</button>
+    </article>
+    <article data-ct-message="3" hidden>
+      <button type="button" class="ct-phrase" data-meaning="Agent Raven is in a café.">Агент Ворон в кафе.</button>
+      <button type="button" class="ct-phrase" data-meaning="She is drinking tea.">Она пьёт чай.</button>
+      <button type="button" class="ct-phrase" data-meaning="She is doing well.">У неё всё хорошо.</button>
+    </article>
+    <article data-ct-message="4" hidden>
+      <button type="button" class="ct-phrase" data-meaning="Scorpion is at home.">Скорпион дома.</button>
+      <button type="button" class="ct-phrase" data-meaning="He knows Anna.">Он знает Анну.</button>
+      <button type="button" class="ct-phrase" data-meaning="Anna speaks English.">Анна говорит по-английски.</button>
+    </article>
+    <article data-ct-message="5" hidden>
+      <button type="button" class="ct-phrase" data-meaning="Today the Director is working at home.">Сегодня директор работает дома.</button>
+      <button type="button" class="ct-phrase" data-meaning="Tomorrow he will be at the office.">Завтра он будет в офисе.</button>
+      <button type="button" class="ct-phrase" data-meaning="The Mechanic will bring a new device.">Механик принесёт новый прибор.</button>
+    </article>
+    <article data-ct-message="6" hidden>
+      <button type="button" class="ct-phrase" data-meaning="Agent X received a letter.">Агент Икс получил письмо.</button>
+      <button type="button" class="ct-phrase" data-meaning="The letter is from Anna.">Письмо от Анны.</button>
+      <button type="button" class="ct-phrase" data-meaning="She lives in Paris.">Она живёт в Париже.</button>
+    </article>
+    <article data-ct-message="7" hidden>
+      <button type="button" class="ct-phrase" data-meaning="Wolf is waiting for Raven at a café.">Волк ждёт Ворона в кафе.</button>
+      <button type="button" class="ct-phrase" data-meaning="The meeting will be in the evening.">Встреча будет вечером.</button>
+      <button type="button" class="ct-phrase" data-meaning="They will speak Russian.">Они будут говорить по-русски.</button>
+    </article>
+    <article data-ct-message="8" hidden>
+      <button type="button" class="ct-phrase" data-meaning="Nightshade knows the new address.">Белладонна знает новый адрес.</button>
+      <button type="button" class="ct-phrase" data-meaning="It is the Director’s address.">Это адрес директора.</button>
+      <button type="button" class="ct-phrase" data-meaning="She wants to talk to him.">Она хочет поговорить с ним.</button>
+    </article>
+    <article data-ct-message="9" hidden>
+      <button type="button" class="ct-phrase" data-meaning="The Mechanic is not home but at the office.">Механик не дома, а в офисе.</button>
+      <button type="button" class="ct-phrase" data-meaning="His telephone does not work.">Его телефон не работает.</button>
+      <button type="button" class="ct-phrase" data-meaning="He is asking for help.">Он просит помощи.</button>
+    </article>
+    <article data-ct-message="10" hidden>
+      <button type="button" class="ct-phrase" data-meaning="The Director knows that Wolf is in Moscow.">Директор знает, что Волк в Москве.</button>
+      <button type="button" class="ct-phrase" data-meaning="But he does not know where Raven is.">Но он не знает, где Ворон.</button>
+      <button type="button" class="ct-phrase" data-meaning="Raven will call tomorrow morning.">Ворон позвонит завтра утром.</button>
+    </article>
+    <article data-ct-message="11" hidden>
+      <button type="button" class="ct-phrase" data-meaning="X speaks Russian, while Scorpion speaks English.">Икс говорит по-русски, а Скорпион по-английски.</button>
+      <button type="button" class="ct-phrase" data-meaning="They will meet in the library.">Они встретятся в библиотеке.</button>
+      <button type="button" class="ct-phrase" data-meaning="The meeting will be after lunch.">Встреча будет после обеда.</button>
+    </article>
+    <article data-ct-message="12" hidden>
+      <button type="button" class="ct-phrase" data-meaning="Raven cannot come today.">Ворон не может прийти сегодня.</button>
+      <button type="button" class="ct-phrase" data-meaning="She is working because she has much to do.">Она работает, потому что у неё много дел.</button>
+      <button type="button" class="ct-phrase" data-meaning="She suggests meeting tomorrow.">Она предлагает встретиться завтра.</button>
+    </article>
+    <article data-ct-message="13" hidden>
+      <button type="button" class="ct-phrase" data-meaning="Nightshade received a message from Scorpion.">Белладонна получила сообщение от Скорпиона.</button>
+      <button type="button" class="ct-phrase" data-meaning="The message says the meeting is canceled.">В сообщении написано, что встреча отменена.</button>
+      <button type="button" class="ct-phrase" data-meaning="The new meeting will be on Friday.">Новая встреча будет в пятницу.</button>
+    </article>
+    <article data-ct-message="14" hidden>
+      <button type="button" class="ct-phrase" data-meaning="The Mechanic says the new device is ready.">Механик говорит, что новый прибор готов.</button>
+      <button type="button" class="ct-phrase" data-meaning="The Director wants to see how it works.">Директор хочет посмотреть, как он работает.</button>
+      <button type="button" class="ct-phrase" data-meaning="They will meet tomorrow in the workshop.">Они встретятся завтра в мастерской.</button>
+    </article>
+  </div>
+  <canvas id="ct-fire-canvas" aria-hidden="true"></canvas>
+</div>
+  <p id="ct-status" role="status">Open the envelope to hear the message.</p>
+  <div class="ct-toolbar">
+    <button id="ct-replay" type="button" hidden>Request Retransmission</button>
+    <button id="ct-recovery" type="button" hidden>Guided Recovery</button>
+    <button id="ct-hint" type="button" hidden>I Need a Hint</button>
+  </div>
+  <div id="ct-questions" hidden>
+    <section data-ct-questions="0" hidden>
+      <label>Кто в Москве?<select data-ct-answer="Волк"><option value="">Choose a response</option>
+        <option>Волк</option>
+        <option>Ворон</option>
+        <option>Механик</option>
+      </select></label>
+      <label>Когда встреча?<select data-ct-answer="Завтра"><option value="">Choose a response</option>
+        <option>Сегодня</option>
+        <option>Вечером</option>
+        <option>Завтра</option>
+      </select></label>
+      <label>Кто ещё там?<select data-ct-answer="Ворон"><option value="">Choose a response</option>
+        <option>Скорпион</option>
+        <option>Ворон</option>
+        <option>Директор</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="1" hidden>
+      <label>Кто это?<select data-ct-answer="Икс"><option value="">Choose a response</option>
+        <option>Волк</option>
+        <option>Ворон</option>
+        <option>Икс</option>
+      </select></label>
+      <label>Где он живёт?<select data-ct-answer="В Лондоне"><option value="">Choose a response</option>
+        <option>В Париже</option>
+        <option>В Лондоне</option>
+        <option>В Москве</option>
+      </select></label>
+      <label>На каком языке он говорит?<select data-ct-answer="По-русски"><option value="">Choose a response</option>
+        <option>По-русски</option>
+        <option>По-английски</option>
+        <option>По-французски</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="2" hidden>
+      <label>Кто здесь?<select data-ct-answer="Механик"><option value="">Choose a response</option>
+        <option>Икс</option>
+        <option>Механик</option>
+        <option>Волк</option>
+      </select></label>
+      <label>Что у него?<select data-ct-answer="Телефон"><option value="">Choose a response</option>
+        <option>Телефон</option>
+        <option>Книга</option>
+        <option>Ключ</option>
+      </select></label>
+      <label>Кого он ждёт?<select data-ct-answer="Директора"><option value="">Choose a response</option>
+        <option>Волка</option>
+        <option>Ворона</option>
+        <option>Директора</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="3" hidden>
+      <label>Где Ворон?<select data-ct-answer="В кафе"><option value="">Choose a response</option>
+        <option>В кафе</option>
+        <option>Дома</option>
+        <option>В школе</option>
+      </select></label>
+      <label>Что она пьёт?<select data-ct-answer="Чай"><option value="">Choose a response</option>
+        <option>Кофе</option>
+        <option>Воду</option>
+        <option>Чай</option>
+      </select></label>
+      <label>Как её дела?<select data-ct-answer="Хорошо"><option value="">Choose a response</option>
+        <option>Неизвестно</option>
+        <option>Хорошо</option>
+        <option>Плохо</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="4" hidden>
+      <label>Где Скорпион?<select data-ct-answer="Дома"><option value="">Choose a response</option>
+        <option>В кафе</option>
+        <option>В Москве</option>
+        <option>Дома</option>
+      </select></label>
+      <label>Кого он знает?<select data-ct-answer="Анну"><option value="">Choose a response</option>
+        <option>Сергея</option>
+        <option>Анну</option>
+        <option>Катю</option>
+      </select></label>
+      <label>Как говорит Анна?<select data-ct-answer="По-английски"><option value="">Choose a response</option>
+        <option>По-английски</option>
+        <option>По-русски</option>
+        <option>По-немецки</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="5" hidden>
+      <label>Где директор работает?<select data-ct-answer="Дома"><option value="">Choose a response</option>
+        <option>В школе</option>
+        <option>Дома</option>
+        <option>В кафе</option>
+      </select></label>
+      <label>Когда он будет в офисе?<select data-ct-answer="Завтра"><option value="">Choose a response</option>
+        <option>Завтра</option>
+        <option>Сегодня</option>
+        <option>Вчера</option>
+      </select></label>
+      <label>Что принесёт механик?<select data-ct-answer="Прибор"><option value="">Choose a response</option>
+        <option>Книгу</option>
+        <option>Чай</option>
+        <option>Прибор</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="6" hidden>
+      <label>Что получил Икс?<select data-ct-answer="Письмо"><option value="">Choose a response</option>
+        <option>Письмо</option>
+        <option>Телефон</option>
+        <option>Ключ</option>
+      </select></label>
+      <label>От кого письмо?<select data-ct-answer="От Анны"><option value="">Choose a response</option>
+        <option>От Волка</option>
+        <option>От директора</option>
+        <option>От Анны</option>
+      </select></label>
+      <label>Где она живёт?<select data-ct-answer="В Париже"><option value="">Choose a response</option>
+        <option>В Лондоне</option>
+        <option>В Париже</option>
+        <option>В Москве</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="7" hidden>
+      <label>Кого ждёт Волк?<select data-ct-answer="Ворона"><option value="">Choose a response</option>
+        <option>Икса</option>
+        <option>Директора</option>
+        <option>Ворона</option>
+      </select></label>
+      <label>Когда встреча?<select data-ct-answer="Вечером"><option value="">Choose a response</option>
+        <option>Днём</option>
+        <option>Вечером</option>
+        <option>Утром</option>
+      </select></label>
+      <label>Как они будут говорить?<select data-ct-answer="По-русски"><option value="">Choose a response</option>
+        <option>По-русски</option>
+        <option>По-английски</option>
+        <option>По-немецки</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="8" hidden>
+      <label>Кто знает адрес?<select data-ct-answer="Белладонна"><option value="">Choose a response</option>
+        <option>Механик</option>
+        <option>Белладонна</option>
+        <option>Волк</option>
+      </select></label>
+      <label>Чей это адрес?<select data-ct-answer="Директора"><option value="">Choose a response</option>
+        <option>Директора</option>
+        <option>Волка</option>
+        <option>Икса</option>
+      </select></label>
+      <label>Что она хочет?<select data-ct-answer="Поговорить"><option value="">Choose a response</option>
+        <option>Поесть</option>
+        <option>Поспать</option>
+        <option>Поговорить</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="9" hidden>
+      <label>Где механик?<select data-ct-answer="В офисе"><option value="">Choose a response</option>
+        <option>В офисе</option>
+        <option>Дома</option>
+        <option>В кафе</option>
+      </select></label>
+      <label>Что не работает?<select data-ct-answer="Телефон"><option value="">Choose a response</option>
+        <option>Часы</option>
+        <option>Радио</option>
+        <option>Телефон</option>
+      </select></label>
+      <label>Что он просит?<select data-ct-answer="Помощи"><option value="">Choose a response</option>
+        <option>Книгу</option>
+        <option>Помощи</option>
+        <option>Чая</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="10" hidden>
+      <label>Где Волк?<select data-ct-answer="В Москве"><option value="">Choose a response</option>
+        <option>В Париже</option>
+        <option>В Лондоне</option>
+        <option>В Москве</option>
+      </select></label>
+      <label>Чьё место неизвестно?<select data-ct-answer="Ворона"><option value="">Choose a response</option>
+        <option>Механика</option>
+        <option>Ворона</option>
+        <option>Волка</option>
+      </select></label>
+      <label>Когда Ворон позвонит?<select data-ct-answer="Завтра утром"><option value="">Choose a response</option>
+        <option>Завтра утром</option>
+        <option>Сегодня вечером</option>
+        <option>Завтра вечером</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="11" hidden>
+      <label>Кто говорит по-русски?<select data-ct-answer="Икс"><option value="">Choose a response</option>
+        <option>Директор</option>
+        <option>Икс</option>
+        <option>Скорпион</option>
+      </select></label>
+      <label>Где встреча?<select data-ct-answer="В библиотеке"><option value="">Choose a response</option>
+        <option>В библиотеке</option>
+        <option>В кафе</option>
+        <option>В офисе</option>
+      </select></label>
+      <label>Когда встреча?<select data-ct-answer="После обеда"><option value="">Choose a response</option>
+        <option>До обеда</option>
+        <option>Утром</option>
+        <option>После обеда</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="12" hidden>
+      <label>Кто не может прийти?<select data-ct-answer="Ворон"><option value="">Choose a response</option>
+        <option>Ворон</option>
+        <option>Волк</option>
+        <option>Икс</option>
+      </select></label>
+      <label>Почему она не придёт?<select data-ct-answer="Она работает"><option value="">Choose a response</option>
+        <option>Она спит</option>
+        <option>Она отдыхает</option>
+        <option>Она работает</option>
+      </select></label>
+      <label>Когда она предлагает встретиться?<select data-ct-answer="Завтра"><option value="">Choose a response</option>
+        <option>Вчера</option>
+        <option>Завтра</option>
+        <option>Сегодня</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="13" hidden>
+      <label>От кого сообщение?<select data-ct-answer="От Скорпиона"><option value="">Choose a response</option>
+        <option>От Волка</option>
+        <option>От Икса</option>
+        <option>От Скорпиона</option>
+      </select></label>
+      <label>Что случилось со встречей?<select data-ct-answer="Отменена"><option value="">Choose a response</option>
+        <option>Закончилась</option>
+        <option>Отменена</option>
+        <option>Началась</option>
+      </select></label>
+      <label>Когда новая встреча?<select data-ct-answer="В пятницу"><option value="">Choose a response</option>
+        <option>В пятницу</option>
+        <option>В субботу</option>
+        <option>В среду</option>
+      </select></label>
+    </section>
+    <section data-ct-questions="14" hidden>
+      <label>Что готово?<select data-ct-answer="Прибор"><option value="">Choose a response</option>
+        <option>Книга</option>
+        <option>Прибор</option>
+        <option>Письмо</option>
+      </select></label>
+      <label>Кто хочет посмотреть?<select data-ct-answer="Директор"><option value="">Choose a response</option>
+        <option>Директор</option>
+        <option>Волк</option>
+        <option>Ворон</option>
+      </select></label>
+      <label>Где они встретятся?<select data-ct-answer="В мастерской"><option value="">Choose a response</option>
+        <option>В кафе</option>
+        <option>В библиотеке</option>
+        <option>В мастерской</option>
+      </select></label>
+    </section>
+    <button id="ct-check" type="button">Check Answers</button>
+    <p id="ct-feedback" role="status"></p>
+  </div>
+</div>
+              <div class="spy-prototype__body" data-spy-panel="2" id="mw-panel" hidden>
+<div class="mw-main" id="mw-main">
+  <div class="mw-log" id="mw-log" aria-live="polite">
+    <section class="mw-exchange" data-mw-case="0" data-mw-step="0" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Hello, {name}! This is the Mechanic. Can you hear me?">Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="0" data-mw-step="1" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="This is a secret briefcase. What is this?">Это секретный портфель. Что это?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="0" data-mw-step="2" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Is the briefcase large?">Портфель большой?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="0" data-mw-step="3" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you need the secret briefcase?">Вам нужен портфель?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="0" data-mw-step="4" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you like the secret briefcase?">Вам нравится портфель?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="0" data-mw-step="5" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="1" data-mw-step="0" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Hello, {name}! This is the Mechanic. Can you hear me?">Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="1" data-mw-step="1" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="This is a spy camera. What is this?">Это шпионская камера. Что это?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="1" data-mw-step="2" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Is the camera new?">Камера новая?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="1" data-mw-step="3" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you need the spy camera?">Вам нужна камера?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="1" data-mw-step="4" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you like the spy camera?">Вам нравится камера?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="1" data-mw-step="5" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="2" data-mw-step="0" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Hello, {name}! This is the Mechanic. Can you hear me?">Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="2" data-mw-step="1" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="This is a electronic key. What is this?">Это электронный ключ. Что это?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="2" data-mw-step="2" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Is the key electronic?">Ключ электронный?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="2" data-mw-step="3" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you need the electronic key?">Вам нужен ключ?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="2" data-mw-step="4" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you like the electronic key?">Вам нравится ключ?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="2" data-mw-step="5" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="3" data-mw-step="0" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Hello, {name}! This is the Mechanic. Can you hear me?">Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="3" data-mw-step="1" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="This is a spy glasses. What is this?">Это шпионские очки. Что это?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="3" data-mw-step="2" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Are the glasses comfortable?">Очки удобные?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="3" data-mw-step="3" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you need the spy glasses?">Вам нужны очки?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="3" data-mw-step="4" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you like the spy glasses?">Вам нравятся очки?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="3" data-mw-step="5" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="4" data-mw-step="0" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Hello, {name}! This is the Mechanic. Can you hear me?">Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="4" data-mw-step="1" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="This is a spy pen. What is this?">Это шпионская ручка. Что это?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="4" data-mw-step="2" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Is the pen black?">Ручка чёрная?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="4" data-mw-step="3" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you need the spy pen?">Вам нужна ручка?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="4" data-mw-step="4" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you like the spy pen?">Вам нравится ручка?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="4" data-mw-step="5" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="5" data-mw-step="0" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Hello, {name}! This is the Mechanic. Can you hear me?">Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="5" data-mw-step="1" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="This is a secret telephone. What is this?">Это секретный телефон. Что это?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="5" data-mw-step="2" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Does the telephone work?">Телефон работает?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="5" data-mw-step="3" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you need the secret telephone?">Вам нужен телефон?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="5" data-mw-step="4" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you like the secret telephone?">Вам нравится телефон?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="5" data-mw-step="5" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="6" data-mw-step="0" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Hello, {name}! This is the Mechanic. Can you hear me?">Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="6" data-mw-step="1" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="This is a pocket scanner. What is this?">Это карманный сканер. Что это?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="6" data-mw-step="2" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Is the scanner small?">Сканер маленький?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="6" data-mw-step="3" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you need the pocket scanner?">Вам нужен сканер?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="6" data-mw-step="4" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you like the pocket scanner?">Вам нравится сканер?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="6" data-mw-step="5" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="7" data-mw-step="0" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Hello, {name}! This is the Mechanic. Can you hear me?">Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="7" data-mw-step="1" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="This is a miniature robot. What is this?">Это миниатюрный робот. Что это?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="7" data-mw-step="2" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Is the robot interesting?">Робот интересный?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="7" data-mw-step="3" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you need the miniature robot?">Вам нужен робот?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="7" data-mw-step="4" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you like the miniature robot?">Вам нравится робот?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="7" data-mw-step="5" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="8" data-mw-step="0" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Hello, {name}! This is the Mechanic. Can you hear me?">Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="8" data-mw-step="1" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="This is a tracking device. What is this?">Это устройство слежения. Что это?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="8" data-mw-step="2" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Is the device new?">Устройство новое?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="8" data-mw-step="3" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you need the tracking device?">Вам нужно устройство?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="8" data-mw-step="4" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you like the tracking device?">Вам нравится устройство?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="8" data-mw-step="5" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="9" data-mw-step="0" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Hello, {name}! This is the Mechanic. Can you hear me?">Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="9" data-mw-step="1" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="This is a special watch. What is this?">Это специальные часы. Что это?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="9" data-mw-step="2" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Is the watch attractive?">Часы красивые?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="9" data-mw-step="3" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you need the special watch?">Вам нужны часы?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="9" data-mw-step="4" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Do you like the special watch?">Вам нравятся часы?</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+    <section class="mw-exchange" data-mw-case="9" data-mw-step="5" hidden>
+      <button type="button" class="mw-phrase" data-mw-meaning="Thank you for the conversation. Goodbye!">Спасибо за разговор. До свидания!</button>
+      <p class="mw-answer" hidden></p>
+    </section>
+  </div>
+  <div class="mw-controls">
+    <div class="mw-buttons"><button type="button" id="mw-prev">Previous</button><button type="button" id="mw-next">Next Exchange</button><button type="button" id="mw-reset">Reset</button></div>
+    <button type="button" id="mw-hint">I need a hint</button>
+    <p id="mw-status" role="status">The telephone is about to ring. Answer it to begin. Choose your responses in Russian.</p>
+    <label for="mw-response">Your response</label>
+    <select id="mw-response" disabled><option value="">Choose your response...</option><option value="0"></option><option value="1"></option><option value="2"></option></select>
+    <button type="button" id="mw-send" disabled>Respond</button>
+    <button type="button" id="mw-replay" disabled>Listen again</button>
+  </div>
+</div>
+</div>
             </div>
-            <div class="spy-prototype__support">Hints and content support PLACEHOLDER</div>
-            <div class="spy-prototype__vocabulary">Vocabulary PLACEHOLDER</div>
+            <div class="spy-prototype__support"><div id="ct-support" hidden>
+  <button id="ct-close" type="button" aria-label="Close support">×</button>
+  <div class="ct-grammar"><strong>GRAMMAR CANDY — Discover the WHY</strong><div id="ct-help">Click a Russian phrase for meaning and pronunciation.</div></div>
+  <div id="ct-pron" hidden>
+    <strong>BACKWARDS PRONUNCIATION</strong><div id="ct-word" lang="ru"></div><div id="ct-unit" lang="ru"></div>
+    <div class="ct-guide-row"><button id="ct-mode" type="button">1 — Individual sounds</button><button id="ct-build-mode" type="button">2 — Build backwards</button></div><div class="ct-guide-row">
+    <button id="ct-prev" type="button">Previous</button><button id="ct-next" type="button">Next Sound</button>
+    <button data-ct-rate="1" type="button">Normal</button><button data-ct-rate="0.55" type="button">Slow</button><button data-ct-rate="0.75" type="button">Medium</button></div><div class="ct-guide-row"><button id="ct-said" type="button">I Said It!</button><span id="ct-reps">○ ○ ○ ○ ○</span><button id="ct-practice-reset" type="button">Reset Practice</button></div>
+  </div>
+</div><div id="sh-phone-support">
+  <button id="sh-close" type="button" aria-label="Close support">×</button>
+  <div class="ct-grammar"><strong>GRAMMAR CANDY — Discover the WHY</strong><div id="sh-help">Click a Russian phrase for meaning and pronunciation.</div></div>
+  <div id="sh-pron" hidden>
+    <strong>BACKWARDS PRONUNCIATION</strong><div id="sh-word" lang="ru"></div><div id="sh-unit" lang="ru"></div>
+    <div class="ct-guide-row"><button id="sh-mode" type="button">1 — Individual sounds</button><button id="sh-build-mode" type="button">2 — Build backwards</button></div><div class="ct-guide-row">
+    <button id="sh-prev-sound" type="button">Previous</button><button id="sh-next-sound" type="button">Next Sound</button>
+    <button data-sh-rate="1" type="button">Normal</button><button data-sh-rate="0.55" type="button">Slow</button><button data-sh-rate="0.75" type="button">Medium</button></div><div class="ct-guide-row"><button id="sh-said" type="button">I Said It!</button><span id="sh-reps">○ ○ ○ ○ ○</span><button id="sh-practice-reset" type="button">Reset Practice</button></div>
+  </div>
+</div><div id="mw-phone-support" hidden>
+  <p id="mw-hint-text">Answer the telephone to begin.</p>
+  <img id="mw-device" alt="Device" hidden>
+  <button id="mw-gadget-caption" type="button" hidden>Look what I built for you!</button>
+</div></div>
+            <div class="spy-prototype__vocabulary"><h3>VOCABULARY</h3><div id="ct-vocab" hidden>
+<section data-ct-vocab="0" hidden>
+<button type="button" class="ct-phrase" data-meaning="Agent Wolf is in Moscow.">Агент Волк в Москве.</button>
+<button type="button" class="ct-phrase" data-meaning="The meeting is tomorrow.">Встреча завтра.</button>
+<button type="button" class="ct-phrase" data-meaning="Agent Raven is there too.">Агент Ворон тоже там.</button>
+</section>
+<section data-ct-vocab="1" hidden>
+<button type="button" class="ct-phrase" data-meaning="This is Agent X.">Это агент Икс.</button>
+<button type="button" class="ct-phrase" data-meaning="He lives in London.">Он живёт в Лондоне.</button>
+<button type="button" class="ct-phrase" data-meaning="He speaks Russian.">Он говорит по-русски.</button>
+</section>
+<section data-ct-vocab="2" hidden>
+<button type="button" class="ct-phrase" data-meaning="The Mechanic is here.">Механик здесь.</button>
+<button type="button" class="ct-phrase" data-meaning="He has a new telephone.">У него новый телефон.</button>
+<button type="button" class="ct-phrase" data-meaning="He is waiting for the Director.">Он ждёт директора.</button>
+</section>
+<section data-ct-vocab="3" hidden>
+<button type="button" class="ct-phrase" data-meaning="Agent Raven is in a café.">Агент Ворон в кафе.</button>
+<button type="button" class="ct-phrase" data-meaning="She is drinking tea.">Она пьёт чай.</button>
+<button type="button" class="ct-phrase" data-meaning="She is doing well.">У неё всё хорошо.</button>
+</section>
+<section data-ct-vocab="4" hidden>
+<button type="button" class="ct-phrase" data-meaning="Scorpion is at home.">Скорпион дома.</button>
+<button type="button" class="ct-phrase" data-meaning="He knows Anna.">Он знает Анну.</button>
+<button type="button" class="ct-phrase" data-meaning="Anna speaks English.">Анна говорит по-английски.</button>
+</section>
+<section data-ct-vocab="5" hidden>
+<button type="button" class="ct-phrase" data-meaning="Today the Director is working at home.">Сегодня директор работает дома.</button>
+<button type="button" class="ct-phrase" data-meaning="Tomorrow he will be at the office.">Завтра он будет в офисе.</button>
+<button type="button" class="ct-phrase" data-meaning="The Mechanic will bring a new device.">Механик принесёт новый прибор.</button>
+</section>
+<section data-ct-vocab="6" hidden>
+<button type="button" class="ct-phrase" data-meaning="Agent X received a letter.">Агент Икс получил письмо.</button>
+<button type="button" class="ct-phrase" data-meaning="The letter is from Anna.">Письмо от Анны.</button>
+<button type="button" class="ct-phrase" data-meaning="She lives in Paris.">Она живёт в Париже.</button>
+</section>
+<section data-ct-vocab="7" hidden>
+<button type="button" class="ct-phrase" data-meaning="Wolf is waiting for Raven at a café.">Волк ждёт Ворона в кафе.</button>
+<button type="button" class="ct-phrase" data-meaning="The meeting will be in the evening.">Встреча будет вечером.</button>
+<button type="button" class="ct-phrase" data-meaning="They will speak Russian.">Они будут говорить по-русски.</button>
+</section>
+<section data-ct-vocab="8" hidden>
+<button type="button" class="ct-phrase" data-meaning="Nightshade knows the new address.">Белладонна знает новый адрес.</button>
+<button type="button" class="ct-phrase" data-meaning="It is the Director’s address.">Это адрес директора.</button>
+<button type="button" class="ct-phrase" data-meaning="She wants to talk to him.">Она хочет поговорить с ним.</button>
+</section>
+<section data-ct-vocab="9" hidden>
+<button type="button" class="ct-phrase" data-meaning="The Mechanic is not home but at the office.">Механик не дома, а в офисе.</button>
+<button type="button" class="ct-phrase" data-meaning="His telephone does not work.">Его телефон не работает.</button>
+<button type="button" class="ct-phrase" data-meaning="He is asking for help.">Он просит помощи.</button>
+</section>
+<section data-ct-vocab="10" hidden>
+<button type="button" class="ct-phrase" data-meaning="The Director knows that Wolf is in Moscow.">Директор знает, что Волк в Москве.</button>
+<button type="button" class="ct-phrase" data-meaning="But he does not know where Raven is.">Но он не знает, где Ворон.</button>
+<button type="button" class="ct-phrase" data-meaning="Raven will call tomorrow morning.">Ворон позвонит завтра утром.</button>
+</section>
+<section data-ct-vocab="11" hidden>
+<button type="button" class="ct-phrase" data-meaning="X speaks Russian, while Scorpion speaks English.">Икс говорит по-русски, а Скорпион по-английски.</button>
+<button type="button" class="ct-phrase" data-meaning="They will meet in the library.">Они встретятся в библиотеке.</button>
+<button type="button" class="ct-phrase" data-meaning="The meeting will be after lunch.">Встреча будет после обеда.</button>
+</section>
+<section data-ct-vocab="12" hidden>
+<button type="button" class="ct-phrase" data-meaning="Raven cannot come today.">Ворон не может прийти сегодня.</button>
+<button type="button" class="ct-phrase" data-meaning="She is working because she has much to do.">Она работает, потому что у неё много дел.</button>
+<button type="button" class="ct-phrase" data-meaning="She suggests meeting tomorrow.">Она предлагает встретиться завтра.</button>
+</section>
+<section data-ct-vocab="13" hidden>
+<button type="button" class="ct-phrase" data-meaning="Nightshade received a message from Scorpion.">Белладонна получила сообщение от Скорпиона.</button>
+<button type="button" class="ct-phrase" data-meaning="The message says the meeting is canceled.">В сообщении написано, что встреча отменена.</button>
+<button type="button" class="ct-phrase" data-meaning="The new meeting will be on Friday.">Новая встреча будет в пятницу.</button>
+</section>
+<section data-ct-vocab="14" hidden>
+<button type="button" class="ct-phrase" data-meaning="The Mechanic says the new device is ready.">Механик говорит, что новый прибор готов.</button>
+<button type="button" class="ct-phrase" data-meaning="The Director wants to see how it works.">Директор хочет посмотреть, как он работает.</button>
+<button type="button" class="ct-phrase" data-meaning="They will meet tomorrow in the workshop.">Они встретятся завтра в мастерской.</button>
+</section>
+</div><div id="sh-vocab"><button type="button" data-sh-vocab="0-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="0-1" hidden>Как вас зовут?</button>
+<button type="button" data-sh-vocab="0-2" hidden>Вы готовы к заданию?</button>
+<button type="button" data-sh-vocab="0-3" hidden>Вы говорите по-русски?</button>
+<button type="button" data-sh-vocab="0-4" hidden>Когда мы можем поговорить?</button>
+<button type="button" data-sh-vocab="0-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="1-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="1-1" hidden>Как ваши дела?</button>
+<button type="button" data-sh-vocab="1-2" hidden>Где вы сейчас?</button>
+<button type="button" data-sh-vocab="1-3" hidden>Вы понимаете задание?</button>
+<button type="button" data-sh-vocab="1-4" hidden>Всё в порядке?</button>
+<button type="button" data-sh-vocab="1-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="2-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="2-1" hidden>Где ты живёшь?</button>
+<button type="button" data-sh-vocab="2-2" hidden>Когда встретимся?</button>
+<button type="button" data-sh-vocab="2-3" hidden>Где встретимся?</button>
+<button type="button" data-sh-vocab="2-4" hidden>Ты знаешь это место?</button>
+<button type="button" data-sh-vocab="2-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="3-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="3-1" hidden>Ты меня слышишь?</button>
+<button type="button" data-sh-vocab="3-2" hidden>У тебя есть время?</button>
+<button type="button" data-sh-vocab="3-3" hidden>Ты можешь помочь?</button>
+<button type="button" data-sh-vocab="3-4" hidden>Ты далеко?</button>
+<button type="button" data-sh-vocab="3-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="4-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="4-1" hidden>Откуда ты?</button>
+<button type="button" data-sh-vocab="4-2" hidden>Ты знаешь директора?</button>
+<button type="button" data-sh-vocab="4-3" hidden>Кто сейчас рядом?</button>
+<button type="button" data-sh-vocab="4-4" hidden>Что ты знаешь?</button>
+<button type="button" data-sh-vocab="4-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="5-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="5-1" hidden>Кто это?</button>
+<button type="button" data-sh-vocab="5-2" hidden>Как его зовут?</button>
+<button type="button" data-sh-vocab="5-3" hidden>Он говорит по-русски?</button>
+<button type="button" data-sh-vocab="5-4" hidden>Где он живёт?</button>
+<button type="button" data-sh-vocab="5-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="6-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="6-1" hidden>Ты один или одна?</button>
+<button type="button" data-sh-vocab="6-2" hidden>Ты получил сообщение?</button>
+<button type="button" data-sh-vocab="6-3" hidden>Что там написано?</button>
+<button type="button" data-sh-vocab="6-4" hidden>Ты можешь прочитать?</button>
+<button type="button" data-sh-vocab="6-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="7-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="7-1" hidden>Что это за предмет?</button>
+<button type="button" data-sh-vocab="7-2" hidden>Где он находится?</button>
+<button type="button" data-sh-vocab="7-3" hidden>Он новый?</button>
+<button type="button" data-sh-vocab="7-4" hidden>Что будем делать?</button>
+<button type="button" data-sh-vocab="7-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="8-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="8-1" hidden>Вам нужен телефон?</button>
+<button type="button" data-sh-vocab="8-2" hidden>Какой цвет вам нравится?</button>
+<button type="button" data-sh-vocab="8-3" hidden>Вы знаете, как это работает?</button>
+<button type="button" data-sh-vocab="8-4" hidden>Когда вам это нужно?</button>
+<button type="button" data-sh-vocab="8-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="9-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="9-1" hidden>Что не работает?</button>
+<button type="button" data-sh-vocab="9-2" hidden>Это новый прибор?</button>
+<button type="button" data-sh-vocab="9-3" hidden>Где он сейчас?</button>
+<button type="button" data-sh-vocab="9-4" hidden>Вы можете принести его?</button>
+<button type="button" data-sh-vocab="9-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="10-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="10-1" hidden>Кто вы?</button>
+<button type="button" data-sh-vocab="10-2" hidden>Почему вы здесь?</button>
+<button type="button" data-sh-vocab="10-3" hidden>Кого вы ждёте?</button>
+<button type="button" data-sh-vocab="10-4" hidden>Вы знаете моё имя?</button>
+<button type="button" data-sh-vocab="10-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="11-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="11-1" hidden>Это агент Волк?</button>
+<button type="button" data-sh-vocab="11-2" hidden>Вы знаете Волка?</button>
+<button type="button" data-sh-vocab="11-3" hidden>Где он сейчас?</button>
+<button type="button" data-sh-vocab="11-4" hidden>Можно ему позвонить?</button>
+<button type="button" data-sh-vocab="11-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="12-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="12-1" hidden>Как тебя зовут?</button>
+<button type="button" data-sh-vocab="12-2" hidden>Ты здесь работаешь?</button>
+<button type="button" data-sh-vocab="12-3" hidden>Ты знаешь мой адрес?</button>
+<button type="button" data-sh-vocab="12-4" hidden>Ты мне веришь?</button>
+<button type="button" data-sh-vocab="12-5" hidden>Спасибо за разговор. До свидания!</button>
+<button type="button" data-sh-vocab="13-0" hidden>Алло! Вы меня слышите?</button>
+<button type="button" data-sh-vocab="13-1" hidden>Ты любишь кофе?</button>
+<button type="button" data-sh-vocab="13-2" hidden>Хочешь встретиться?</button>
+<button type="button" data-sh-vocab="13-3" hidden>Ты знаешь это кафе?</button>
+<button type="button" data-sh-vocab="13-4" hidden>Когда у тебя есть время?</button>
+<button type="button" data-sh-vocab="13-5" hidden>Спасибо за разговор. До свидания!</button></div><div id="mw-vocab" hidden>
+    <button type="button" data-mw-vocab="0-0" hidden>Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+    <button type="button" data-mw-vocab="0-1" hidden>Это секретный портфель. Что это?</button>
+    <button type="button" data-mw-vocab="0-2" hidden>Портфель большой?</button>
+    <button type="button" data-mw-vocab="0-3" hidden>Вам нужен портфель?</button>
+    <button type="button" data-mw-vocab="0-4" hidden>Вам нравится портфель?</button>
+    <button type="button" data-mw-vocab="0-5" hidden>Спасибо за разговор. До свидания!</button>
+    <button type="button" data-mw-vocab="1-0" hidden>Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+    <button type="button" data-mw-vocab="1-1" hidden>Это шпионская камера. Что это?</button>
+    <button type="button" data-mw-vocab="1-2" hidden>Камера новая?</button>
+    <button type="button" data-mw-vocab="1-3" hidden>Вам нужна камера?</button>
+    <button type="button" data-mw-vocab="1-4" hidden>Вам нравится камера?</button>
+    <button type="button" data-mw-vocab="1-5" hidden>Спасибо за разговор. До свидания!</button>
+    <button type="button" data-mw-vocab="2-0" hidden>Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+    <button type="button" data-mw-vocab="2-1" hidden>Это электронный ключ. Что это?</button>
+    <button type="button" data-mw-vocab="2-2" hidden>Ключ электронный?</button>
+    <button type="button" data-mw-vocab="2-3" hidden>Вам нужен ключ?</button>
+    <button type="button" data-mw-vocab="2-4" hidden>Вам нравится ключ?</button>
+    <button type="button" data-mw-vocab="2-5" hidden>Спасибо за разговор. До свидания!</button>
+    <button type="button" data-mw-vocab="3-0" hidden>Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+    <button type="button" data-mw-vocab="3-1" hidden>Это шпионские очки. Что это?</button>
+    <button type="button" data-mw-vocab="3-2" hidden>Очки удобные?</button>
+    <button type="button" data-mw-vocab="3-3" hidden>Вам нужны очки?</button>
+    <button type="button" data-mw-vocab="3-4" hidden>Вам нравятся очки?</button>
+    <button type="button" data-mw-vocab="3-5" hidden>Спасибо за разговор. До свидания!</button>
+    <button type="button" data-mw-vocab="4-0" hidden>Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+    <button type="button" data-mw-vocab="4-1" hidden>Это шпионская ручка. Что это?</button>
+    <button type="button" data-mw-vocab="4-2" hidden>Ручка чёрная?</button>
+    <button type="button" data-mw-vocab="4-3" hidden>Вам нужна ручка?</button>
+    <button type="button" data-mw-vocab="4-4" hidden>Вам нравится ручка?</button>
+    <button type="button" data-mw-vocab="4-5" hidden>Спасибо за разговор. До свидания!</button>
+    <button type="button" data-mw-vocab="5-0" hidden>Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+    <button type="button" data-mw-vocab="5-1" hidden>Это секретный телефон. Что это?</button>
+    <button type="button" data-mw-vocab="5-2" hidden>Телефон работает?</button>
+    <button type="button" data-mw-vocab="5-3" hidden>Вам нужен телефон?</button>
+    <button type="button" data-mw-vocab="5-4" hidden>Вам нравится телефон?</button>
+    <button type="button" data-mw-vocab="5-5" hidden>Спасибо за разговор. До свидания!</button>
+    <button type="button" data-mw-vocab="6-0" hidden>Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+    <button type="button" data-mw-vocab="6-1" hidden>Это карманный сканер. Что это?</button>
+    <button type="button" data-mw-vocab="6-2" hidden>Сканер маленький?</button>
+    <button type="button" data-mw-vocab="6-3" hidden>Вам нужен сканер?</button>
+    <button type="button" data-mw-vocab="6-4" hidden>Вам нравится сканер?</button>
+    <button type="button" data-mw-vocab="6-5" hidden>Спасибо за разговор. До свидания!</button>
+    <button type="button" data-mw-vocab="7-0" hidden>Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+    <button type="button" data-mw-vocab="7-1" hidden>Это миниатюрный робот. Что это?</button>
+    <button type="button" data-mw-vocab="7-2" hidden>Робот интересный?</button>
+    <button type="button" data-mw-vocab="7-3" hidden>Вам нужен робот?</button>
+    <button type="button" data-mw-vocab="7-4" hidden>Вам нравится робот?</button>
+    <button type="button" data-mw-vocab="7-5" hidden>Спасибо за разговор. До свидания!</button>
+    <button type="button" data-mw-vocab="8-0" hidden>Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+    <button type="button" data-mw-vocab="8-1" hidden>Это устройство слежения. Что это?</button>
+    <button type="button" data-mw-vocab="8-2" hidden>Устройство новое?</button>
+    <button type="button" data-mw-vocab="8-3" hidden>Вам нужно устройство?</button>
+    <button type="button" data-mw-vocab="8-4" hidden>Вам нравится устройство?</button>
+    <button type="button" data-mw-vocab="8-5" hidden>Спасибо за разговор. До свидания!</button>
+    <button type="button" data-mw-vocab="9-0" hidden>Здравствуйте, {name}! Это механик. Вы меня слышите?</button>
+    <button type="button" data-mw-vocab="9-1" hidden>Это специальные часы. Что это?</button>
+    <button type="button" data-mw-vocab="9-2" hidden>Часы красивые?</button>
+    <button type="button" data-mw-vocab="9-3" hidden>Вам нужны часы?</button>
+    <button type="button" data-mw-vocab="9-4" hidden>Вам нравятся часы?</button>
+    <button type="button" data-mw-vocab="9-5" hidden>Спасибо за разговор. До свидания!</button>
+</div><img id="sh-agent" alt="Your character" hidden><p class="sh-identity-notice">To change your name or character, return to Door 1 — Intelligence Headquarters.</p><button type="button" id="mw-reset-entire" hidden>Reset Entire Activity</button>
+                <button type="button" id="sh-reset-entire">Reset Entire Activity</button>
+            </div>
           </div>
-          <nav class="spy-landing__navigation" aria-label="Door navigation">
+          <img id="sh-caller" alt="Caller" hidden><button type="button" id="sh-phone" aria-label="Pick up the telephone"><svg class="sh-phone-outline" viewBox="0 0 130 90" aria-hidden="true" preserveAspectRatio="none">
+              <path d="M 8,43 L 5,35 Q 4,27 12,22 L 22,15 Q 29,10 38,14 Q 62,4 85,7 Q 101,4 111,12 L 116,23 Q 116,32 108,35 L 113,48 L 126,62 L 127,80 Q 126,84 120,85 L 29,89 Q 21,89 20,82 L 20,61 L 11,54 Z" />
+            </svg><span id="sh-ring-label">Incoming call — pick up the phone</span></button>
+<dialog id="mw-teaching-dialog" aria-label="Grammar Candy and backwards pronunciation">
+<div id="mw-teaching-content">
+  <button id="mw-close" type="button" aria-label="Close support">×</button>
+  <div class="ct-grammar"><strong>GRAMMAR CANDY — Discover the WHY</strong><div id="mw-help">Click a Russian phrase for meaning and pronunciation.</div></div>
+  <div id="mw-pron" hidden>
+    <strong>BACKWARDS PRONUNCIATION</strong><div id="mw-word" lang="ru"></div><div id="mw-unit" lang="ru"></div>
+    <div class="ct-guide-row"><button id="mw-mode" type="button">1 — Individual sounds</button><button id="mw-build-mode" type="button">2 — Build backwards</button></div><div class="ct-guide-row">
+    <button id="mw-prev-sound" type="button">Previous</button><button id="mw-next-sound" type="button">Next Sound</button>
+    <button data-mw-rate="1" type="button">Normal</button><button data-mw-rate="0.55" type="button">Slow</button><button data-mw-rate="0.75" type="button">Medium</button></div><div class="ct-guide-row"><button id="mw-said" type="button">I Said It!</button><span id="mw-reps">○ ○ ○ ○ ○</span><button id="mw-practice-reset" type="button">Reset Practice</button></div>
+  </div>
+</div></dialog>
+<img id="mw-caller" alt="The Mechanic" hidden>
+<button type="button" id="mw-phone" hidden aria-label="Pick up the telephone"><svg class="mw-phone-outline" viewBox="0 0 130 90" aria-hidden="true" preserveAspectRatio="none">
+              <path d="M 8,43 L 5,35 Q 4,27 12,22 L 22,15 Q 29,10 38,14 Q 62,4 85,7 Q 101,4 111,12 L 116,23 Q 116,32 108,35 L 113,48 L 126,62 L 127,80 Q 126,84 120,85 L 29,89 Q 21,89 20,82 L 20,61 L 11,54 Z" />
+            </svg><span id="mw-ring-label">Incoming call — pick up the phone</span></button>
+<nav class="spy-landing__navigation" aria-label="Door navigation">
             <button type="button" class="spy-landing__button explore-return-hallway" aria-label="Back to Four Doors">
               <img src="../../Images/greetings-introductions/navigation-back-to-four-doors.png" alt="">
             </button>

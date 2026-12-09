@@ -5371,3 +5371,744 @@ button:hover {
     background: #51432b;
     transform: translateY(calc(-50% - 2px));
 }
+
+/* Safe House — telephone entry */
+#explore-people [hidden] { display: none !important; }
+#explore-people .spy-prototype { inset: 10% 2.8% 5% 5%; grid-template-rows: minmax(0, 55fr) minmax(0, 45fr); pointer-events: none; }
+#explore-people .spy-prototype > * { pointer-events: auto; }
+#explore-people .spy-prototype__support { margin-left: 50%; position: relative; display: block; padding: 1.5em 0.7em 0.5em; }
+#explore-people .spy-prototype__vocabulary { display: flex; flex-direction: column; padding: 5% 5% 3%; }
+#explore-people .spy-prototype__vocabulary h3 { color: #e9c77e; margin: 0 0 0.4em; }
+.sh-main { display: grid; grid-template-columns: 1fr 1fr; gap: 2%; height: 100%; padding: 3% 2%; text-align: left; }
+.sh-log, .sh-controls { min-width: 0; min-height: 0; overflow: auto; }
+.sh-exchange { margin-bottom: 0.7em; }
+#explore-people .sh-phrase { color: white; background: transparent; border: 0; text-align: left; padding: 0; font: inherit; }
+.sh-phrase::before { content: attr(data-speaker) ": "; font-weight: bold; }
+.sh-answer { color: #edc978; margin: 0.25em 0; }
+.sh-controls { display: flex; flex-direction: column; gap: 0.35em; }
+.sh-controls p { margin: 0.3em 0; }
+.sh-buttons { display: flex; gap: 0.3em; flex-wrap: wrap; }
+#explore-people .sh-controls button, #explore-people .spy-prototype__support button, #sh-return { background: #22232a; color: #f5dfae; border: 1px solid #a88c58; font-size: 0.8em; padding: 0.3em 0.5em; }
+#explore-people button:disabled { opacity: 0.45; cursor: default; }
+#sh-response { width: 100%; background: #191c24; color: white; font: inherit; padding: 0.35em; }
+#sh-hint { align-self: flex-end; }
+#sh-close { position: absolute; top: 0.2em; right: 0.2em; }
+#sh-vocab { flex: 1; min-height: 0; overflow: auto; text-align: left; }
+#sh-vocab button { display: block; background: transparent; border: 0; color: #e9c77e; font: inherit; text-align: left; padding: 0.3em 0; }
+#sh-agent { width: 70%; height: 32%; object-fit: contain; align-self: center; border: 1px solid #bca674; border-radius: 6px; }
+#sh-caller { position: absolute; left: 6%; top: 57%; width: 16%; height: 30%; object-fit: contain; border: 1px solid #bca674; border-radius: 6px; }
+#sh-phone { position: absolute; left: 22.5%; top: 58%; width: 13%; height: 15%; background: transparent; border: 0; border-radius: 35%; animation: sh-ring 1s infinite alternate; }
+#sh-ring-label { position: absolute; bottom: 100%; left: 0; width: 150%; background: #211b13; color: #ffe0a0; font-size: clamp(9px,1vw,16px); border-radius: 5px; padding: 0.3em; }
+@keyframes sh-ring { from { box-shadow: 0 0 5px #f0b34766; } to { box-shadow: 0 0 22px 8px #f0b347aa; } }
+#sh-return { position: absolute; right: 3%; top: 0; transform: translateY(-50%); z-index: 3; }
+#sh-unit { color: #edc978; font-size: 1.3em; }
+
+/* Safe House — separate full activity reset */
+#explore-people #sh-reset-entire {
+    flex-shrink: 0;
+    align-self: center;
+    max-width: 100%;
+    margin-top: 0.5em;
+    padding: 0.35em 0.65em;
+    background: #43252a;
+    color: #f5dfae;
+    border: 1px solid #a66b64;
+    border-radius: 5px;
+    font-size: 0.8em;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+#explore-people #sh-reset-entire:hover,
+#explore-people #sh-reset-entire:focus-visible {
+    background: #63333a;
+    transform: translateY(-2px);
+}
+
+/* Safe House — silhouette glow, traced against the supplied layout. */
+#explore-people #sh-phone {
+    left: 22%;
+    top: 57.5%;
+    width: 13.3%;
+    height: 16%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    animation: none;
+}
+#sh-phone .sh-phone-outline {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: #ffd078;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    animation: sh-phone-pulse 1s infinite alternate;
+}
+@keyframes sh-phone-pulse {
+    from { opacity: 0.45; filter: drop-shadow(0 0 2px #ffb52f); }
+    to { opacity: 1; filter: drop-shadow(0 0 5px #ffb52f) drop-shadow(0 0 9px #ffb52f); }
+}
+
+/* Safe House: invisible phone hotspot, without a traced border. */
+#explore-people #sh-phone,
+#explore-people #sh-phone:hover,
+#explore-people #sh-phone:active {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+}
+#sh-phone .sh-phone-outline {
+    stroke: none;
+    fill: rgba(255, 181, 47, 0.13);
+    filter: blur(5px);
+    animation: sh-phone-soft-glow 1s infinite alternate;
+}
+@keyframes sh-phone-soft-glow {
+    from {
+        opacity: 0.3;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Classified Transmission — independent Safe House tab. */
+#ct-panel {
+    display: block;
+    height: 100%;
+    overflow: auto;
+    padding: 3%;
+    text-align: left;
+    color: #fff3d8;
+}
+#ct-panel header {
+    color: #e9c77e;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.ct-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4em;
+    align-items: center;
+    margin: .4em 0;
+}
+#ct-panel button, #ct-support button, #ct-vocab button {
+    background: #24252a;
+    color: #f5dfae;
+    border: 1px solid #a88c58;
+    padding: .3em .55em;
+    font-size: .85em;
+}
+#ct-panel .ct-envelope {
+    display: grid;
+    place-items: center;
+    width: 70%;
+    margin: .7em auto;
+    padding: .8em;
+    color: #762d26;
+    background: linear-gradient(145deg,#eee1bc,#bfa574);
+    box-shadow: 0 4px 12px #0008;
+}
+.ct-envelope span {
+    font-size: 2em;
+}
+#ct-paper {
+    position: relative;
+    background: #e9d8ad;
+    color: #282019;
+    padding: .6em;
+    overflow: hidden;
+}
+#ct-paper .ct-phrase {
+    display: block;
+    background: transparent;
+    color: #282019;
+    border: 0;
+    font-family: Georgia, serif;
+    font-size: 1.15em;
+    text-align: left;
+}
+#ct-questions label {
+    display: block;
+    margin: .35em 0;
+}
+#ct-questions select {
+    display: block;
+    width: 100%;
+    background: #191c24;
+    color: white;
+    padding: .25em;
+    font: inherit;
+}
+#ct-vocab {
+    flex: 1;
+    overflow: auto;
+    min-height: 0;
+}
+#ct-vocab button {
+    display: block;
+    text-align: left;
+    border: 0;
+    background: transparent;
+}
+#ct-support {
+    height: 100%;
+    overflow: auto;
+    text-align: left;
+}
+#ct-close {
+    float: right;
+}
+#ct-unit {
+    color: #edc978;
+    font-size: 1.3em;
+}
+#ct-lights {
+    color: #edc978;
+    letter-spacing: .15em;
+}
+#explore-people.ct-active .spy-prototype__support {
+    margin-left: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+    #ct-paper.ct-burning, #ct-paper.ct-burning::after {
+        animation-duration: .01s;
+    }
+}
+
+/* Classified Transmission — layered paper and animated fire. */
+#ct-fire-stage {
+    position: relative;
+    isolation: isolate;
+    margin: .5em 0;
+}
+#ct-fire-stage[hidden], #ct-paper[hidden] {
+    display: none !important;
+}
+#ct-paper {
+    min-height: 130px;
+    padding: 1em;
+    background: linear-gradient(135deg, #e6cba4, #c9a77c);
+    border-radius: 4px;
+    box-shadow: 0 5px 20px #0008;
+}
+.ct-secret-stamp {
+    display: table;
+    margin: 0 auto .6em;
+    padding: .15em .5em;
+    border: 3px solid #b51e19;
+    border-radius: 4px;
+    color: #b51e19;
+    font-size: 1.3em;
+    letter-spacing: .06em;
+}
+#ct-fire-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Classified Transmission — compact, full-width comprehension layout. */
+#explore-people.ct-active .spy-prototype {
+    grid-template-rows: minmax(0, 66fr) minmax(0, 34fr);
+}
+#ct-panel {
+    padding: 1.5% 2.5%;
+    line-height: 1.25;
+}
+#ct-panel header {
+    gap: 0.25em 0.75em;
+}
+#ct-panel .ct-toolbar {
+    gap: 0.35em;
+    margin: 0.3em 0;
+}
+#ct-panel #ct-status {
+    margin: 0.3em 0;
+}
+#ct-questions section:not([hidden]) {
+    display: grid;
+    gap: 0.3em;
+}
+#ct-questions label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.65em;
+    margin: 0;
+    text-align: left;
+}
+#ct-questions select {
+    min-width: 0;
+    width: 100%;
+    padding: 0.2em 0.35em;
+}
+#ct-check {
+    margin-top: 0.4em;
+}
+#ct-feedback {
+    display: inline;
+    margin: 0 0 0 0.5em;
+}
+#ct-panel .ct-toolbar:has(> button[hidden]:first-child):not(:has(> button:not([hidden]))) {
+    display: none;
+}
+
+/* Classified Transmission: compact instructional support. */
+#explore-people.ct-active .spy-prototype__support {
+    display: block;
+    padding: 5px 8px;
+    min-height: 0;
+    overflow: auto;
+    background: rgba(10, 19, 33, .88);
+}
+#ct-support:not([hidden]) {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 10px;
+    width: 100%;
+    padding-right: 28px;
+    overflow: visible;
+    font-size: clamp(11px, 1vw, 15px);
+    line-height: 1.25;
+    align-items: start;
+}
+#ct-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+#ct-support strong {
+    color: #edc978;
+    font-size: .85em;
+}
+#ct-help p {
+    margin: .3em 0;
+}
+#ct-pron {
+    border-left: 1px solid #a88c58;
+    padding-left: 8px;
+    min-width: 0;
+}
+#ct-word, #ct-unit {
+    font-family: "Times New Roman", serif;
+    font-size: 1.45em;
+    margin: 0;
+    line-height: 1.1;
+}
+#ct-word span {
+    color: #d7dce4;
+}
+#ct-word .ct-sound-active, #ct-unit, .ct-ending {
+    color: #ffd36e;
+    font-weight: bold;
+}
+.ct-guide-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+    margin-top: 3px;
+}
+#ct-support .ct-guide-row button {
+    font-size: .8em;
+    padding: .2em .4em;
+}
+#ct-support button[aria-pressed="true"] {
+    background: #d6b36c;
+    color: #172235;
+}
+#ct-reps {
+    color: #edc978;
+    white-space: nowrap;
+}
+
+/* Safe House — consistent instructional panels and readable dialogue. */
+#explore-people:not(.ct-active) .spy-prototype__content {
+    background: rgba(9, 15, 24, .88);
+}
+#explore-people .sh-log {
+    font-size: clamp(15px, 1.45vw, 23px);
+    line-height: 1.35;
+}
+#explore-people #sh-response {
+    font-size: clamp(14px, 1.3vw, 21px);
+}
+#explore-people:not(.ct-active) .spy-prototype__support {
+    margin-left: 44%;
+    padding: 6px 8px;
+    background: rgba(10, 19, 33, .92);
+}
+#ct-support:not([hidden]), #sh-phone-support:not([hidden]) {
+    font-size: clamp(13px, 1.18vw, 18px);
+    line-height: 1.25;
+}
+#sh-phone-support:not([hidden]) {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 8px;
+    padding-right: 25px;
+    align-items: start;
+    text-align: left;
+}
+#sh-phone-support strong {
+    color: #edc978;
+    font-size: .85em;
+}
+#sh-help p {
+    margin: .3em 0;
+}
+#sh-pron {
+    border-left: 1px solid #a88c58;
+    padding-left: 8px;
+    min-width: 0;
+}
+#sh-word, #sh-unit {
+    font-family: "Times New Roman", serif;
+    font-size: 1.45em;
+    line-height: 1.1;
+    margin: 0;
+}
+#sh-word span {
+    color: #d7dce4;
+}
+#sh-word .ct-sound-active, #sh-unit, #sh-reps {
+    color: #ffd36e;
+}
+#sh-phone-support button[aria-pressed="true"] {
+    background: #d6b36c;
+    color: #172235;
+}
+#sh-phone-support .ct-guide-row button {
+    font-size: .8em;
+    padding: .2em .4em;
+}
+
+/* Mechanic workshop — matching Safe House telephone styling. */
+.mw-main { display: grid; grid-template-columns: 1fr 1fr; gap: 2%; height: 100%; padding: 3% 2%; text-align: left; }
+.mw-log, .mw-controls { min-width: 0; min-height: 0; overflow: auto; }
+.mw-exchange { margin-bottom: 0.7em; }
+#explore-people .mw-phrase { color: white; background: transparent; border: 0; text-align: left; padding: 0; font: inherit; }
+.mw-phrase::before { content: attr(data-speaker) ": "; font-weight: bold; }
+.mw-answer { color: #edc978; margin: 0.25em 0; }
+.mw-controls { display: flex; flex-direction: column; gap: 0.35em; }
+.mw-controls p { margin: 0.3em 0; }
+.mw-buttons { display: flex; gap: 0.3em; flex-wrap: wrap; }
+#explore-people .mw-controls button, #explore-people .spy-prototype__support button, #mw-return { background: #22232a; color: #f5dfae; border: 1px solid #a88c58; font-size: 0.8em; padding: 0.3em 0.5em; }
+#explore-people button:disabled { opacity: 0.45; cursor: default; }
+#mw-response { width: 100%; background: #191c24; color: white; font: inherit; padding: 0.35em; }
+#mw-hint { align-self: flex-end; }
+#mw-close { position: absolute; top: 0.2em; right: 0.2em; }
+#mw-vocab { flex: 1; min-height: 0; overflow: auto; text-align: left; }
+#mw-vocab button { display: block; background: transparent; border: 0; color: #e9c77e; font: inherit; text-align: left; padding: 0.3em 0; }
+#mw-agent { width: 70%; height: 32%; object-fit: contain; align-self: center; border: 1px solid #bca674; border-radius: 6px; }
+#mw-caller { position: absolute; left: 6%; top: 57%; width: 16%; height: 30%; object-fit: contain; border: 1px solid #bca674; border-radius: 6px; }
+#mw-phone { position: absolute; left: 22.5%; top: 58%; width: 13%; height: 15%; background: transparent; border: 0; border-radius: 35%; animation: mw-ring 1s infinite alternate; }
+#mw-ring-label { position: absolute; bottom: 100%; left: 0; width: 150%; background: #211b13; color: #ffe0a0; font-size: clamp(9px,1vw,16px); border-radius: 5px; padding: 0.3em; }
+@keyframes mw-ring { from { box-shadow: 0 0 5px #f0b34766; } to { box-shadow: 0 0 22px 8px #f0b347aa; } }
+#mw-return { position: absolute; right: 3%; top: 0; transform: translateY(-50%); z-index: 3; }
+#mw-unit { color: #edc978; font-size: 1.3em; }
+
+/* Safe House — separate full activity reset */
+#explore-people #mw-reset-entire {
+    flex-shrink: 0;
+    align-self: center;
+    max-width: 100%;
+    margin-top: 0.5em;
+    padding: 0.35em 0.65em;
+    background: #43252a;
+    color: #f5dfae;
+    border: 1px solid #a66b64;
+    border-radius: 5px;
+    font-size: 0.8em;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+#explore-people #mw-reset-entire:hover,
+#explore-people #mw-reset-entire:focus-visible {
+    background: #63333a;
+    transform: translateY(-2px);
+}
+
+/* Safe House — silhouette glow, traced against the supplied layout. */
+#explore-people #mw-phone {
+    left: 22%;
+    top: 57.5%;
+    width: 13.3%;
+    height: 16%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    animation: none;
+}
+#mw-phone .mw-phone-outline {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: #ffd078;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    animation: mw-phone-pulse 1s infinite alternate;
+}
+@keyframes mw-phone-pulse {
+    from { opacity: 0.45; filter: drop-shadow(0 0 2px #ffb52f); }
+    to { opacity: 1; filter: drop-shadow(0 0 5px #ffb52f) drop-shadow(0 0 9px #ffb52f); }
+}
+
+/* Safe House: invisible phone hotspot, without a traced border. */
+#explore-people #mw-phone,
+#explore-people #mw-phone:hover,
+#explore-people #mw-phone:active {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+}
+#mw-phone .mw-phone-outline {
+    stroke: none;
+    fill: rgba(255, 181, 47, 0.13);
+    filter: blur(5px);
+    animation: mw-phone-soft-glow 1s infinite alternate;
+}
+@keyframes mw-phone-soft-glow {
+    from {
+        opacity: 0.3;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+
+/* Safe House — consistent instructional panels and readable dialogue. */
+#explore-people.mw-active .spy-prototype__content {
+    background: rgba(9, 15, 24, .88);
+}
+#explore-people .mw-log {
+    font-size: clamp(15px, 1.45vw, 23px);
+    line-height: 1.35;
+}
+#explore-people #mw-response {
+    font-size: clamp(14px, 1.3vw, 21px);
+}
+#explore-people.mw-active .spy-prototype__support {
+    margin-left: 44%;
+    padding: 6px 8px;
+    background: rgba(10, 19, 33, .92);
+}
+#ct-support:not([hidden]), #mw-phone-support:not([hidden]) {
+    font-size: clamp(13px, 1.18vw, 18px);
+    line-height: 1.25;
+}
+#mw-phone-support:not([hidden]) {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 8px;
+    padding-right: 25px;
+    align-items: start;
+    text-align: left;
+}
+#mw-phone-support strong {
+    color: #edc978;
+    font-size: .85em;
+}
+#mw-help p {
+    margin: .3em 0;
+}
+#mw-pron {
+    border-left: 1px solid #a88c58;
+    padding-left: 8px;
+    min-width: 0;
+}
+#mw-word, #mw-unit {
+    font-family: "Times New Roman", serif;
+    font-size: 1.45em;
+    line-height: 1.1;
+    margin: 0;
+}
+#mw-word span {
+    color: #d7dce4;
+}
+#mw-word .ct-sound-active, #mw-unit, #mw-reps {
+    color: #ffd36e;
+}
+#mw-phone-support button[aria-pressed="true"] {
+    background: #d6b36c;
+    color: #172235;
+}
+#mw-phone-support .ct-guide-row button {
+    font-size: .8em;
+    padding: .2em .4em;
+}
+
+#explore-people [hidden] { display: none !important; }
+#explore-people.mw-active .spy-prototype__support { margin-left: 0; }
+#explore-people.mw-active .spy-prototype__content { background: rgba(9, 15, 24, .88); }
+#mw-panel { height: 100%; }
+#mw-device { position: absolute; left: 23%; top: 58%; width: 13%; height: 23%; object-fit: contain; }
+#mw-caller { object-fit: contain; }
+#mw-vocab { flex: 1; min-height: 0; overflow: auto; }
+#mw-phone-support:not([hidden]), #sh-phone-support:not([hidden]) { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 8px; position: relative; text-align: left; font-size: clamp(13px,1.18vw,18px); }
+#mw-phone-support strong, #sh-phone-support strong { color: #edc978; }
+.sh-identity-notice { font-size: clamp(10px,.85vw,14px); line-height: 1.2; color: #f5dfae; margin: .35em 0; text-align: center; }
+#explore-people #sh-agent { height: 24%; flex-shrink: 0; }
+#mw-word .ct-sound-active, #mw-unit { color: #ffd36e; }
+
+
+/* Mechanic workshop: separate device display and instructional dialog. */
+#explore-people.mw-active .spy-prototype__support {
+    margin-left: 51%;
+    display: grid;
+    place-items: center;
+    padding: 12px;
+}
+#mw-phone-support:not([hidden]) {
+    display: block;
+    text-align: center;
+    padding: 0;
+}
+#mw-caller {
+    left: 6%;
+    top: 57%;
+    width: 16%;
+    height: 30%;
+}
+#mw-device {
+    left: 20%;
+    top: 68%;
+    width: 18%;
+    height: 22%;
+}
+#explore-people #mw-panel {
+    display: block;
+    overflow: hidden;
+    padding: 20px 12px 10px;
+    min-height: 0;
+}
+#explore-people #mw-panel[hidden] {
+    display: none;
+}
+#mw-main {
+    padding: 0;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+}
+#mw-teaching-dialog {
+    width: min(1000px, 90vw);
+    max-height: 85vh;
+    overflow: auto;
+    background: #101b2b;
+    color: #fff;
+    border: 1px solid #d6b36c;
+    border-radius: 12px;
+    padding: 30px;
+    font-size: 19px;
+    line-height: 1.5;
+}
+#mw-teaching-dialog::backdrop {
+    background: rgba(0, 0, 0, .65);
+}
+#mw-teaching-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+}
+#mw-teaching-dialog strong {
+    color: #edc978;
+}
+#mw-teaching-dialog button {
+    background: #22232a;
+    color: #f5dfae;
+    border: 1px solid #a88c58;
+    padding: 6px 10px;
+    font-size: 15px;
+}
+#mw-teaching-dialog button[aria-pressed="true"] {
+    background: #d6b36c;
+    color: #172235;
+}
+#mw-teaching-dialog #mw-close {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+}
+#mw-teaching-dialog #mw-pron {
+    padding-left: 20px;
+}
+#mw-teaching-dialog .ct-guide-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0;
+}
+#mw-teaching-dialog #mw-word,
+#mw-teaching-dialog #mw-unit {
+    font-size: 32px;
+}
+@media (max-width: 700px) {
+    #mw-teaching-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Workshop gadget display: keep the telephone and portrait unobstructed. */
+#explore-people.mw-active .spy-prototype__support {
+    margin-left: 51%;
+    background: rgba(0, 0, 0, .82);
+    padding: 8px 12px;
+    overflow: hidden;
+}
+#mw-phone-support:not([hidden]) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    gap: 4px;
+}
+#mw-hint-text {
+    margin: 0;
+    text-align: center;
+}
+#explore-people #mw-device {
+    position: static;
+    width: 90%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+}
+#explore-people #mw-gadget-caption {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 1.05em;
+    padding: 3px;
+}
+#explore-people #mw-gadget-caption:hover {
+    color: #ffd36e;
+}
+
+
+/* Workshop: lower the gadget without moving either sentence. */
+#explore-people #mw-device {
+    transform: translateY(55%);
+}
