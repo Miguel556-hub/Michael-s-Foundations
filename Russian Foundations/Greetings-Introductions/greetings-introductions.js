@@ -6806,3 +6806,101 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
     document.getElementById("sh-return").addEventListener("click", leaveWorkshop);
     room.querySelector(".explore-return-hallway").addEventListener("click", leaveWorkshop);
 })();
+
+// Door III — Secret Lair discovery navigation.
+(() => {
+    const room = document.getElementById("explore-conversation");
+    if (!room) {
+        return;
+    }
+    const hotspots = [...room.querySelectorAll("[data-lair-discovery]")];
+    const panels = [...room.querySelectorAll("[data-lair-panel]")];
+    const welcome = room.querySelector(".lair-welcome");
+    const navigation = room.querySelector(".spy-landing__navigation");
+    let activeHotspot = null;
+
+    function returnToLair() {
+        panels.forEach((panel) => {
+            panel.hidden = true;
+        });
+        hotspots.forEach((hotspot) => {
+            hotspot.hidden = false;
+        });
+        welcome.hidden = false;
+        navigation.hidden = false;
+        activeHotspot?.focus();
+        activeHotspot = null;
+    }
+
+    hotspots.forEach((hotspot) => {
+        hotspot.addEventListener("click", () => {
+            const panel = panels.find((item) => item.dataset.lairPanel === hotspot.dataset.lairDiscovery);
+            if (!panel) {
+                return;
+            }
+            activeHotspot = hotspot;
+            hotspots.forEach((item) => {
+                item.hidden = true;
+            });
+            welcome.hidden = true;
+            navigation.hidden = true;
+            panel.hidden = false;
+            panel.querySelector(".lair-return").focus();
+        });
+    });
+
+    panels.forEach((panel) => {
+        panel.querySelector(".lair-return").addEventListener("click", returnToLair);
+    });
+    room.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && activeHotspot) {
+            returnToLair();
+        }
+    });
+})();
+
+// Door IV — Shadow Network discovery navigation.
+(() => {
+    const room = document.getElementById("explore-russian");
+    if (!room) {
+        return;
+    }
+    const landing = room.querySelector(".shadow-landing");
+    const tabs = [...room.querySelectorAll("[data-shadow-tab]")];
+    const panels = [...room.querySelectorAll("[data-shadow-content]")];
+    let activeTab = null;
+
+    function returnToShadowNetwork() {
+        panels.forEach((panel) => {
+            panel.hidden = true;
+        });
+        landing.hidden = false;
+        if (activeTab) {
+            activeTab.setAttribute("aria-expanded", "false");
+            activeTab.focus();
+            activeTab = null;
+        }
+    }
+
+    tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+            const panel = panels.find((item) => item.dataset.shadowContent === tab.dataset.shadowTab);
+            if (!panel) {
+                return;
+            }
+            activeTab = tab;
+            tab.setAttribute("aria-expanded", "true");
+            landing.hidden = true;
+            panel.hidden = false;
+            panel.querySelector(".shadow-return").focus();
+        });
+    });
+    panels.forEach((panel) => {
+        panel.querySelector(".shadow-return").addEventListener("click", returnToShadowNetwork);
+    });
+    room.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && activeTab) {
+            returnToShadowNetwork();
+        }
+    });
+})();

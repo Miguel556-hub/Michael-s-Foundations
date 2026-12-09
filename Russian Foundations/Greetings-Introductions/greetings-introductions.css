@@ -6112,3 +6112,254 @@ button:hover {
 #explore-people #mw-device {
     transform: translateY(55%);
 }
+
+/* ==========================================
+   DOOR III — SECRET LAIR DISCOVERY SHELL
+========================================== */
+#explore-conversation .spy-landing__scene {
+    container-type: inline-size;
+}
+#explore-conversation [hidden] {
+    display: none !important;
+}
+#explore-conversation .spy-landing__navigation {
+    left: 3.8%;
+    bottom: 2.2%;
+    right: auto;
+    width: 14.5%;
+}
+#explore-conversation .spy-landing__button {
+    width: 100%;
+}
+.lair-welcome {
+    position: absolute;
+    left: 27.4%;
+    top: 27.4%;
+    width: 27.5%;
+    height: 32.8%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    padding: 1.3%;
+    border: 1px solid #d6af32;
+    border-radius: 1.6cqw;
+    background: rgba(0, 0, 0, 0.72);
+    color: white;
+    text-align: center;
+}
+.lair-welcome h2,
+.lair-welcome p {
+    margin: 0;
+    font-size: 1.48cqw;
+    line-height: 1.35;
+}
+.lair-welcome h2 {
+    color: #f5d477;
+    font-weight: 800;
+}
+.lair-hotspot {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background 180ms ease;
+}
+.lair-hotspot:hover,
+.lair-hotspot:focus-visible {
+    background: rgba(255, 205, 90, 0.19);
+    outline: none;
+}
+.lair-hotspot--emblem {
+    left: 13%;
+    top: 3.5%;
+    width: 10.5%;
+    height: 21%;
+    clip-path: ellipse(49% 50% at 50% 50%);
+}
+.lair-hotspot--monitors {
+    left: 0;
+    top: 59.4%;
+    width: 17.6%;
+    height: 19%;
+    clip-path: polygon(0 12%, 53% 5%, 56% 0, 94% 0, 100% 66%, 58% 78%, 56% 87%, 10% 100%);
+}
+.lair-hotspot--chest {
+    left: 62%;
+    top: 43.5%;
+    width: 8.5%;
+    height: 17%;
+    clip-path: polygon(50% 0, 100% 24%, 100% 100%, 0 100%, 0 24%);
+}
+.lair-hotspot--compass {
+    left: 39.3%;
+    top: 74.5%;
+    width: 23%;
+    height: 10%;
+    clip-path: ellipse(50% 48% at 50% 50%);
+}
+.lair-discovery {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    background: rgba(8, 16, 25, 0.96);
+    color: #fff;
+    text-align: center;
+}
+.lair-discovery h2 {
+    color: #f5d477;
+    font-size: 3cqw;
+    margin: 0;
+}
+.lair-discovery p {
+    font-size: 1.7cqw;
+}
+.lair-return {
+    position: absolute;
+    left: 3.8%;
+    bottom: 2.2%;
+    width: 14.5%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.lair-return img {
+    display: block;
+    width: 100%;
+}
+.lair-return:hover,
+.lair-return:focus-visible {
+    background: transparent;
+    transform: translateY(-3px);
+}
+
+/* Secret Lair — microscope discovery hotspot. */
+.lair-hotspot--microscope {
+    left: 84.1%;
+    top: 49.5%;
+    width: 9.2%;
+    height: 20.4%;
+    clip-path: polygon(65% 0, 81% 3%, 91% 14%, 76% 25%, 92% 42%, 97% 72%, 88% 87%, 100% 94%, 100% 100%, 0 100%, 0 89%, 28% 79%, 34% 63%, 10% 59%, 8% 49%, 39% 45%, 36% 35%, 49% 18%);
+}
+
+/* ==========================================
+   DOOR IV — THE SHADOW NETWORK SHELL
+========================================== */
+#explore-russian .spy-landing__scene {
+    container-type: inline-size;
+}
+#explore-russian [hidden] {
+    display: none !important;
+}
+#explore-russian .spy-landing__navigation {
+    left: 3.8%;
+    bottom: 2.2%;
+    right: auto;
+    width: 14.5%;
+}
+#explore-russian .spy-landing__button {
+    width: 100%;
+}
+.shadow-panel {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    padding: 1.5%;
+    border: 1px solid #e9c54d;
+    border-radius: 2.2cqw;
+    background: rgba(0, 0, 0, 0.60);
+    color: white;
+    font-size: 1.5cqw;
+    text-align: center;
+}
+.shadow-side {
+    left: 2%;
+    top: 43.5%;
+    width: 24.4%;
+    height: 44%;
+}
+.shadow-main {
+    left: 27.4%;
+    top: 6.2%;
+    width: 68%;
+    height: 53.7%;
+}
+.shadow-lower {
+    left: 27.4%;
+    top: 61.8%;
+    width: 68%;
+    height: 34.5%;
+}
+.shadow-tabs {
+    position: absolute;
+    left: 32%;
+    top: 3.8%;
+    width: 33%;
+    height: 5%;
+    display: flex;
+    gap: 2%;
+    z-index: 2;
+}
+.shadow-tabs button {
+    flex: 1;
+    padding: 0;
+    border: 1px solid #fff0d0;
+    border-radius: 0.6cqw;
+    background: linear-gradient(#d88d50, #8c401a);
+    color: white;
+    font-size: 1.15cqw;
+    font-weight: 400;
+}
+.shadow-tabs button[aria-selected="true"],
+.shadow-tabs button:hover {
+    background: linear-gradient(#f2b477, #a65a28);
+}
+
+/* Door IV — independent discovery screens. */
+.shadow-tabs {
+    width: 48%;
+}
+.shadow-tabs button:nth-child(3) {
+    flex: 2.3;
+    white-space: nowrap;
+}
+.shadow-discovery {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.65);
+    color: white;
+    text-align: center;
+}
+.shadow-discovery__message h2 {
+    color: #f5d477;
+    font-size: 3cqw;
+    margin: 0;
+}
+.shadow-discovery__message p {
+    font-size: 1.7cqw;
+}
+.shadow-return {
+    position: absolute;
+    left: 3.8%;
+    bottom: 2.2%;
+    width: 14.5%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.shadow-return img {
+    display: block;
+    width: 100%;
+}
+.shadow-return:hover,
+.shadow-return:focus-visible {
+    background: transparent;
+    transform: translateY(-3px);
+}

@@ -8191,6 +8191,52 @@
       <section class="explore-room explore-room--conversation spy-landing" id="explore-conversation" aria-label="The Secret Lair" hidden>
         <div class="spy-landing__scene">
           <img class="spy-landing__background" src="../../Images/greetings-introductions/door-3-the-secret-lair-landing.png" alt="The Secret Lair">
+          <div class="lair-welcome">
+            <h2>WELCOME TO THE SECRET LAIR!</h2>
+            <p>You will find all sorts of treasures here, click certain items to discover what the Lair has to offer!</p>
+          </div>
+          <button type="button" class="lair-hotspot lair-hotspot--emblem" data-lair-discovery="emblem" aria-label="Explore the spy emblem"></button>
+          <button type="button" class="lair-hotspot lair-hotspot--monitors" data-lair-discovery="monitors" aria-label="Explore the computer monitors"></button>
+          <button type="button" class="lair-hotspot lair-hotspot--chest" data-lair-discovery="chest" aria-label="Explore the treasure chest"></button>
+          <button type="button" class="lair-hotspot lair-hotspot--compass" data-lair-discovery="compass" aria-label="Explore the compass emblem"></button>
+          <button type="button" class="lair-hotspot lair-hotspot--microscope" data-lair-discovery="microscope" aria-label="Explore the microscope"></button>
+          <section class="lair-discovery" data-lair-panel="emblem" aria-label="Spy Emblem" hidden>
+            <h2>Spy Emblem</h2>
+            <p>This discovery is under development.</p>
+            <button type="button" class="lair-return" aria-label="Back to the Secret Lair">
+              <img src="../../Images/greetings-introductions/navigation-back-to-door-3.png" alt="Back to the Secret Lair">
+            </button>
+          </section>
+          <section class="lair-discovery" data-lair-panel="monitors" aria-label="Computer Monitors" hidden>
+            <h2>Computer Monitors</h2>
+            <p>This discovery is under development.</p>
+            <button type="button" class="lair-return" aria-label="Back to the Secret Lair">
+              <img src="../../Images/greetings-introductions/navigation-back-to-door-3.png" alt="Back to the Secret Lair">
+            </button>
+          </section>
+          <section class="lair-discovery" data-lair-panel="chest" aria-label="Mysterious Treasure" hidden>
+            <h2>Mysterious Treasure</h2>
+            <p>This discovery is under development.</p>
+            <button type="button" class="lair-return" aria-label="Back to the Secret Lair">
+              <img src="../../Images/greetings-introductions/navigation-back-to-door-3.png" alt="Back to the Secret Lair">
+            </button>
+          </section>
+          <section class="lair-discovery" data-lair-panel="compass" aria-label="Compass Emblem" hidden>
+            <h2>Compass Emblem</h2>
+            <p>This discovery is under development.</p>
+            <button type="button" class="lair-return" aria-label="Back to the Secret Lair">
+              <img src="../../Images/greetings-introductions/navigation-back-to-door-3.png" alt="Back to the Secret Lair">
+            </button>
+          </section>
+
+          <section class="lair-discovery" data-lair-panel="microscope" aria-label="Microscope" hidden>
+            <h2>Microscope</h2>
+            <p>This discovery is under development.</p>
+            <button type="button" class="lair-return" aria-label="Back to the Secret Lair">
+              <img src="../../Images/greetings-introductions/navigation-back-to-door-3.png" alt="Back to the Secret Lair">
+            </button>
+          </section>
+
           <nav class="spy-landing__navigation" aria-label="Door navigation">
             <button type="button" class="spy-landing__button explore-return-hallway" aria-label="Back to Four Doors">
               <img src="../../Images/greetings-introductions/navigation-back-to-four-doors.png" alt="">
@@ -8209,11 +8255,48 @@
       <section class="explore-room explore-room--russian spy-landing" id="explore-russian" aria-label="The Shadow Network" hidden>
         <div class="spy-landing__scene">
           <img class="spy-landing__background" src="../../Images/greetings-introductions/door-4-the-shadow-network-landing.png" alt="The Shadow Network">
-          <nav class="spy-landing__navigation" aria-label="Door navigation">
-            <button type="button" class="spy-landing__button explore-return-hallway" aria-label="Back to Four Doors">
-              <img src="../../Images/greetings-introductions/navigation-back-to-four-doors.png" alt="">
+          <div class="shadow-landing">
+            <div class="shadow-side shadow-panel">Content to come!</div>
+            <div class="shadow-tabs" role="group" aria-label="Shadow Network discoveries">
+              <button type="button" id="shadow-tab-1" aria-controls="shadow-content-1" aria-expanded="false" data-shadow-tab="1">Tab 1</button>
+              <button type="button" id="shadow-tab-2" aria-controls="shadow-content-2" aria-expanded="false" data-shadow-tab="2">Tab 2</button>
+              <button type="button" id="shadow-tab-3" aria-controls="shadow-content-3" aria-expanded="false" data-shadow-tab="3">Behind the Iron Curtain</button>
+            </div>
+            <div class="shadow-main shadow-panel">Content to come!</div>
+            <div class="shadow-lower shadow-panel">Content to come!</div>
+            <nav class="spy-landing__navigation" aria-label="Door navigation">
+              <button type="button" class="spy-landing__button explore-return-hallway" aria-label="Back to Four Doors">
+                <img src="../../Images/greetings-introductions/navigation-back-to-four-doors.png" alt="">
+              </button>
+            </nav>
+          </div>
+          <section class="shadow-discovery" id="shadow-content-1" aria-labelledby="shadow-title-1" data-shadow-content="1" hidden>
+            <div class="shadow-discovery__message">
+              <h2 id="shadow-title-1">Tab 1</h2>
+              <p>Content to come!</p>
+            </div>
+            <button type="button" class="shadow-return" aria-label="Back to the Shadow Network">
+              <img src="../../Images/greetings-introductions/navigation-back-to-door-4.png" alt="Back to the Shadow Network">
             </button>
-          </nav>
+          </section>
+          <section class="shadow-discovery" id="shadow-content-2" aria-labelledby="shadow-title-2" data-shadow-content="2" hidden>
+            <div class="shadow-discovery__message">
+              <h2 id="shadow-title-2">Tab 2</h2>
+              <p>Content to come!</p>
+            </div>
+            <button type="button" class="shadow-return" aria-label="Back to the Shadow Network">
+              <img src="../../Images/greetings-introductions/navigation-back-to-door-4.png" alt="Back to the Shadow Network">
+            </button>
+          </section>
+          <section class="shadow-discovery" id="shadow-content-3" aria-labelledby="shadow-title-3" data-shadow-content="3" hidden>
+            <div class="shadow-discovery__message">
+              <h2 id="shadow-title-3">Behind the Iron Curtain</h2>
+              <p>Content to come!</p>
+            </div>
+            <button type="button" class="shadow-return" aria-label="Back to the Shadow Network">
+              <img src="../../Images/greetings-introductions/navigation-back-to-door-4.png" alt="Back to the Shadow Network">
+            </button>
+          </section>
         </div>
       </section>
 
