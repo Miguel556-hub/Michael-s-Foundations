@@ -34511,3 +34511,323 @@ body.laboratory-pattern-open {
         transition: none;
     }
 }
+
+/* GRANDPA MISHA — LEARN TO BUILD BRIDGE */
+.grandpa-introduction {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin: 24px auto 14px;
+    padding: 0 20px;
+}
+
+.grandpa-introduction__image-button {
+    display: block;
+    width: min(760px, 100%);
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    cursor: pointer;
+    transition: transform 180ms ease;
+}
+
+.grandpa-introduction__image-button img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.grandpa-introduction__image-button:hover,
+.grandpa-introduction__image-button:focus-visible {
+    transform: translateY(-5px) scale(1.025);
+    background: transparent;
+}
+
+.grandpa-introduction__image-button:focus-visible {
+    outline: 3px solid #1768b2;
+    outline-offset: 5px;
+}
+
+.grandpa-screen__return {
+    background: #183c67;
+    color: #fff;
+    border: 1px solid #d5ad57;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-weight: 700;
+}
+
+.grandpa-screen__return:hover {
+    background: #285587;
+    color: #fff;
+}
+
+.grandpa-screen[hidden] {
+    display: none;
+}
+
+.grandpa-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #10213a;
+    color: #f1f5fa;
+    overflow: auto;
+    padding: 18px;
+}
+
+.grandpa-screen__shell {
+    width: min(1500px, 100%);
+    min-height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.grandpa-screen__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: #18304d;
+    border: 1px solid #46617e;
+}
+
+.grandpa-screen__header h2 {
+    color: #f2cf88;
+    margin: 0;
+    font-size: clamp(1.4rem, 2.3vw, 2.1rem);
+}
+
+.grandpa-screen__header p {
+    margin: 3px 0;
+}
+
+.grandpa-screen__eyebrow {
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    font-size: .78rem;
+    font-weight: 800;
+    color: #b8d0e8;
+}
+
+/* The video is centered above three large, side-by-side grammar references. */
+.grandpa-screen__content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+}
+
+.grandpa-screen__video-panel,
+.grandpa-screen__explanations figure {
+    margin: 0;
+    border: 1px solid #46617e;
+    border-radius: 12px;
+    background: #18304d;
+    padding: 10px;
+}
+
+.grandpa-screen__video-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.grandpa-screen__video-panel video {
+    display: block;
+    width: min(760px, 100%);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #10213a;
+    border-radius: 8px;
+}
+
+.grandpa-screen__video-panel p {
+    margin: 0;
+    text-align: center;
+    color: #d5e2ef;
+    font-size: .9rem;
+}
+
+.grandpa-screen__explanations {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    width: 100%;
+}
+
+.grandpa-screen__explanations figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+}
+
+.grandpa-screen__explanations img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+/* On narrower screens, prioritize legibility over forcing three tiny images. */
+@media (max-width: 850px) {
+    .grandpa-screen__header {
+        flex-wrap: wrap;
+    }
+
+    .grandpa-screen__explanations {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.grandpa-screen__placeholder {
+    width: min(760px, 100%);
+    aspect-ratio: 16 / 9;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: #10213a;
+    border-radius: 8px;
+}
+
+.grandpa-screen__placeholder h3,
+.grandpa-screen__explanations figcaption {
+    color: #f2cf88;
+}
+
+.grandpa-screen__explanations figure {
+    min-height: 0;
+    text-align: center;
+}
+
+
+/* GRANDPA MISHA — GRAMMAR CANDY REFERENCES */
+.grandpa-screen__explanations figure {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.grandpa-screen__explanations a {
+    display: block;
+    width: 100%;
+    cursor: zoom-in;
+}
+
+.grandpa-screen__explanations a:focus-visible {
+    outline: 2px solid #f2cf88;
+    outline-offset: 4px;
+    border-radius: 8px;
+}
+
+.grandpa-screen__gender-note {
+    width: min(1100px, 100%);
+    margin: 4px auto 16px;
+    padding: 0 12px;
+    color: #f1f5fa;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.grandpa-screen__gender-note h3 {
+    margin: 0 0 4px;
+    color: #f2cf88;
+    font-size: 1.05rem;
+}
+
+.grandpa-screen__gender-note p {
+    margin: 0;
+}
+
+
+/* GRANDPA MISHA — SELF-PACED SLIDE VIEWER */
+.grandpa-slides h3 {
+    margin: 0;
+    color: #f2cf88;
+    text-align: center;
+}
+
+.grandpa-slides__frame {
+    width: min(960px, 100%);
+    aspect-ratio: 16 / 9;
+    background: #10213a;
+    border: 1px solid #46617e;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.grandpa-slides__frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.grandpa-slides__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 4px;
+}
+
+.grandpa-slides__controls button {
+    background: #183c67;
+    color: #fff;
+    border: 1px solid #d5ad57;
+    min-width: 112px;
+}
+
+.grandpa-slides__controls button:hover:not(:disabled) {
+    background: #285587;
+}
+
+.grandpa-slides__controls button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.grandpa-slides__controls button:focus-visible {
+    outline: 2px solid #f2cf88;
+    outline-offset: 3px;
+}
+
+#grandpa-slide-counter {
+    color: #f2cf88;
+    font-weight: 700;
+    min-width: 100px;
+    text-align: center;
+}
+
+#grandpa-slide-status:empty {
+    display: none;
+}
+
+.grandpa-slides:fullscreen {
+    background: #10213a;
+    padding: 12px;
+    justify-content: center;
+    overflow: auto;
+}
+
+.grandpa-slides:fullscreen .grandpa-slides__frame {
+    width: min(100%, calc((100dvh - 150px) * 16 / 9));
+    flex-shrink: 0;
+}

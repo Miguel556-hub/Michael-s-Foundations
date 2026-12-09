@@ -19339,3 +19339,120 @@ document.querySelectorAll("#practice-1 .practice1-row").forEach((row) => {
         $('#d2-candy-toggle').setAttribute('aria-expanded', String(!content.hidden));
     });
 })();
+
+
+// GRANDPA MISHA — TEACHING SCREEN NAVIGATION
+(() => {
+    const screen = document.getElementById("grandpa-misha-screen");
+    const openButton = document.getElementById("open-grandpa-misha");
+    const closeButton = document.getElementById("close-grandpa-misha");
+
+    if (!screen || !openButton || !closeButton) {
+        return;
+    }
+
+    let previousOverflow = "";
+    let previousInert = [];
+
+    function openScreen() {
+        previousOverflow = document.body.style.overflow;
+        previousInert = Array.from(document.body.children)
+            .filter((element) => element !== screen && !element.matches("script, style"))
+            .map((element) => [element, element.inert]);
+        screen.hidden = false;
+        previousInert.forEach(([element]) => {
+            element.inert = true;
+        });
+        document.body.style.overflow = "hidden";
+        screen.scrollTop = 0;
+        closeButton.focus({ preventScroll: true });
+    }
+
+    function closeScreen() {
+        screen.hidden = true;
+        previousInert.forEach(([element, wasInert]) => {
+            element.inert = wasInert;
+        });
+        document.body.style.overflow = previousOverflow;
+        openButton.focus({ preventScroll: true });
+    }
+
+    openButton.addEventListener("click", openScreen);
+    closeButton.addEventListener("click", closeScreen);
+    screen.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !document.fullscreenElement) {
+            closeScreen();
+        }
+    });
+})();
+
+
+// GRANDPA MISHA — SELF-PACED SLIDE VIEWER
+(() => {
+    const viewer = document.getElementById("grandpa-slides");
+    const image = document.getElementById("grandpa-slide-image");
+    const previous = document.getElementById("grandpa-slide-prev");
+    const next = document.getElementById("grandpa-slide-next");
+    const counter = document.getElementById("grandpa-slide-counter");
+    const fullscreen = document.getElementById("grandpa-slide-fullscreen");
+    const status = document.getElementById("grandpa-slide-status");
+
+    if (!viewer || !image || !previous || !next || !counter || !fullscreen || !status) {
+        return;
+    }
+
+    const total = 10;
+    const folder = "../../Images/grandpa-misha/grandpa-misha-possessive-pronouns/";
+    let current = 1;
+
+    function showSlide(number) {
+        current = Math.max(1, Math.min(total, number));
+        status.textContent = "";
+        image.src = `${folder}Slide${current}.PNG`;
+        image.alt = `Possessive pronouns presentation — slide ${current} of ${total}`;
+        counter.textContent = `Slide ${current} of ${total}`;
+        previous.disabled = current === 1;
+        next.disabled = current === total;
+    }
+
+    previous.addEventListener("click", () => {
+        showSlide(current - 1);
+    });
+
+    next.addEventListener("click", () => {
+        showSlide(current + 1);
+    });
+
+    image.addEventListener("error", () => {
+        status.textContent = `Slide ${current} could not be loaded. Check the image folder and filename.`;
+    });
+
+    viewer.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            showSlide(current + (event.key === "ArrowRight" ? 1 : -1));
+        }
+    });
+
+    if (!document.fullscreenEnabled || !viewer.requestFullscreen) {
+        fullscreen.hidden = true;
+    }
+
+    fullscreen.addEventListener("click", async () => {
+        try {
+            if (document.fullscreenElement === viewer) {
+                await document.exitFullscreen();
+            } else {
+                await viewer.requestFullscreen();
+            }
+        } catch (error) {
+            status.textContent = "Full screen is unavailable in this browser.";
+        }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+        fullscreen.textContent = document.fullscreenElement === viewer
+            ? "Exit Full Screen"
+            : "Full Screen";
+    });
+})();

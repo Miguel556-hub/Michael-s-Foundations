@@ -228,6 +228,7 @@ document.addEventListener('click', event => {
         return;
     }
     if (button.matches('.nf-say')) {
+        if (button.closest("#tr-arrival-saturn .tr-arrival-panel")) document.dispatchEvent(new Event("saturn-pause-narration"));
         event.preventDefault();
         event.stopImmediatePropagation();
         nfStart(button.closest('.nf-speaking'));
@@ -4015,7 +4016,6 @@ document.getElementById("noun-exchange-person")?.addEventListener("change", upda
 // UNCLE MISHA — NUMBER CYCLE INTRODUCTORY LEARNING SCREEN
 // ==========================================================
 const mishaCycleScreen = document.getElementById("misha-cycle");
-const mishaCycleVideo = document.getElementById("misha-cycle-video");
 const openMishaCycleButton = document.getElementById("open-misha-cycle");
 const closeMishaCycleButton = document.getElementById("close-misha-cycle");
 
@@ -4027,10 +4027,6 @@ if (mishaCycleScreen && openMishaCycleButton && closeMishaCycleButton) {
     });
 
     closeMishaCycleButton.addEventListener("click", () => {
-        if (mishaCycleVideo) {
-            mishaCycleVideo.pause();
-        }
-
         mishaCycleScreen.hidden = true;
         document.body.style.overflow = "";
         openMishaCycleButton.focus();
@@ -11811,6 +11807,7 @@ function updatePodiumTensEnergy(activity, complete) {
                 card.querySelector(".conversation-pron-next").hidden = false;
             });
             dialog.querySelector("form[method=dialog] button").textContent = button.hasAttribute("data-tr-pron") ? "Back to the Game" : "Back to Conversation";
+            fallback.hidden = Boolean(selection.lesson);
             dialog.showModal();
         });
     });
@@ -21692,5 +21689,7095 @@ const masteryStationBank = {
         q('top').addEventListener('click', () => root.scrollTo({top: 0, behavior: 'smooth'}));
         q('exit').addEventListener('click', () => root.closest('dialog').close());
         render();
+    });
+})();
+
+
+// DOOR 3 — COMMUNICATIONS CENTER navigation (all hotspots are in HTML).
+(() => {
+    const pages = Array.from(document.querySelectorAll('.door3-page'));
+    document.querySelectorAll('[data-door3-target]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const destination = document.getElementById(button.dataset.door3Target);
+            if (!destination || !pages.includes(destination)) {
+                return;
+            }
+            numbersDoorLandings.forEach((page) => {
+                page.hidden = page !== destination;
+            });
+            numbersFourDoorsHub.hidden = true;
+            destination.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            destination.querySelector('.door3-hotspot')?.focus({ preventScroll: true });
+        });
+    });
+})();
+
+// Door 3 — local practice console and cultural discovery windows.
+(() => {
+    const phone = document.getElementById('door3-phone-numbers');
+    const display = phone.querySelector('[data-d3-number]');
+    const status = phone.querySelector('[data-d3-status]');
+    const spoken = phone.querySelector('[data-phone-spoken]');
+    const feedback = [...phone.querySelectorAll('[data-phone-group]')];
+    let digits = '';
+    let mode = 'explore';
+    let challenge = '';
+    let sequence = 0;
+    let audioContext;
+    let listeningPlayback = false;
+    let incomingVoice = null;
+    const answer = phone.querySelector('[data-phone-answer]');
+    const answerText = answer.querySelector('[lang="ru"]');
+    const activeSounds = new Set();
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const keys = '123456789*0#';
+    const rows = [697, 770, 852, 941];
+    const columns = [1209, 1336, 1477];
+
+    function unlockAudio() {
+        try {
+            const Audio = window.AudioContext || window.webkitAudioContext;
+            if (!audioContext && Audio) {
+                audioContext = new Audio();
+            }
+            audioContext?.resume().catch(() => {});
+        } catch (error) {
+            // Visual and spoken feedback remain available without tones.
+        }
+    }
+
+    function tone(key) {
+        const index = keys.indexOf(key);
+        if (!audioContext || index < 0 || audioContext.state !== 'running') {
+            return;
+        }
+        const now = audioContext.currentTime;
+        const gain = audioContext.createGain();
+        gain.connect(audioContext.destination);
+        gain.gain.setValueAtTime(0, now);
+        const volume = listeningPlayback ? 0.025 : 0.075;
+        gain.gain.linearRampToValueAtTime(volume, now + 0.008);
+        gain.gain.setValueAtTime(volume, now + 0.095);
+        gain.gain.linearRampToValueAtTime(0, now + 0.12);
+        [rows[Math.floor(index / 3)], columns[index % 3]].forEach(frequency => {
+            const oscillator = audioContext.createOscillator();
+            oscillator.frequency.value = frequency;
+            oscillator.connect(gain);
+            oscillator.start(now);
+            oscillator.stop(now + 0.125);
+        });
+        setTimeout(() => gain.disconnect(), 200);
+    }
+
+    function stopSequence() {
+        listeningPlayback = false;
+        answer.hidden = true;
+        activeSounds.forEach(oscillator => {
+            try { oscillator.stop(); } catch (error) { /* Already stopped. */ }
+        });
+        activeSounds.clear();
+        sequence += 1;
+        window.speechSynthesis?.cancel();
+        phone.querySelectorAll('.is-dialing-key').forEach(key => key.classList.remove('is-dialing-key'));
+    }
+
+    function speakGroup(text, answering = false) {
+        return new Promise(resolve => {
+            if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+                setTimeout(() => resolve(false), 700);
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 0.9;
+            const voices = window.speechSynthesis.getVoices().filter(item => /^ru/i.test(item.lang));
+            const voice = answering
+                ? voices.find(item => item.voiceURI !== incomingVoice) || voices[0]
+                : voices[0];
+            if (answering && (!voice || voice.voiceURI === incomingVoice)) {
+                utterance.pitch = 1.15;
+            }
+            if (voice) {
+                utterance.voice = voice;
+            }
+            const timeout = setTimeout(() => resolve(false), 12000);
+            utterance.onend = () => {
+                clearTimeout(timeout);
+                resolve(true);
+            };
+            utterance.onerror = () => {
+                clearTimeout(timeout);
+                resolve(false);
+            };
+            window.speechSynthesis.speak(utterance);
+        });
+    }
+
+    // Simulated ringback and receiver pickup; no external audio assets.
+    function callSound(frequencies, duration, volume) {
+        if (!audioContext || audioContext.state !== 'running') {
+            return;
+        }
+        const now = audioContext.currentTime;
+        const gain = audioContext.createGain();
+        gain.connect(audioContext.destination);
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+        gain.gain.setValueAtTime(volume, now + duration - 0.025);
+        gain.gain.linearRampToValueAtTime(0, now + duration);
+        frequencies.forEach(frequency => {
+            const oscillator = audioContext.createOscillator();
+            oscillator.frequency.value = frequency;
+            oscillator.connect(gain);
+            activeSounds.add(oscillator);
+            oscillator.onended = () => {
+                activeSounds.delete(oscillator);
+                oscillator.disconnect();
+            };
+            oscillator.start(now);
+            oscillator.stop(now + duration);
+        });
+        setTimeout(() => gain.disconnect(), (duration + 0.1) * 1000);
+    }
+
+    async function answerCorrectCall(token) {
+        status.textContent = 'Transmission verified! Ringing…';
+        for (let ring = 0; ring < 2; ring++) {
+            if (token !== sequence) return;
+            callSound([425], 0.85, 0.10);
+            await wait(900);
+            if (token !== sequence) return;
+            if (ring === 0) await wait(850);
+        }
+        if (token !== sequence) return;
+        callSound([180, 760], 0.065, 0.08);
+        await wait(180);
+        if (token !== sequence) return;
+        status.textContent = '';
+        answer.hidden = false;
+        const played = await speakGroup(answerText.textContent.trim(), true);
+        if (token === sequence && !played) {
+            status.textContent = 'Voice unavailable.';
+        }
+    }
+
+    async function dialSequence() {
+        stopSequence();
+        unlockAudio();
+        const token = sequence;
+        const entered = groups(digits);
+        const expected = groups(challenge);
+        const revealed = [];
+        const spokenGroups = [];
+        let audioWorked = true;
+        spoken.textContent = '';
+        feedback.forEach((item, i) => {
+            item.textContent = i < 2 ? '---' : '--';
+            delete item.dataset.result;
+        });
+        const updateDisplay = () => {
+            display.textContent = entered.map((part, i) => revealed[i] || '–'.repeat(part.length)).join('-');
+        };
+        updateDisplay();
+        for (let i = 0; i < entered.length; i++) {
+            status.textContent = `Dialing group ${i + 1} of 4…`;
+            for (const digit of entered[i]) {
+                if (token !== sequence) return;
+                const key = phone.querySelector(`[data-d3-key="${digit}"]`);
+                key?.classList.add('is-dialing-key');
+                tone(digit);
+                await wait(145);
+                key?.classList.remove('is-dialing-key');
+                if (token !== sequence) return;
+                await wait(45);
+            }
+            if (token !== sequence) return;
+            revealed.push(entered[i]);
+            updateDisplay();
+            if (mode === 'explore') {
+                spokenGroups.push(groupWords(entered[i]));
+                spoken.textContent = spokenGroups.join(' · ');
+                audioWorked = (await speakGroup(spokenGroups[i])) && audioWorked;
+            } else {
+                const correct = entered[i] === expected[i];
+                feedback[i].textContent = entered[i] + (correct ? ' ✓' : ' ↻');
+                feedback[i].dataset.result = correct ? 'correct' : 'retry';
+            }
+            if (token !== sequence) return;
+            await wait(350);
+            if (token !== sequence) return;
+        }
+        if (mode === 'listen' && entered.join('') === challenge) {
+            await answerCorrectCall(token);
+        } else {
+            status.textContent = mode === 'explore'
+                ? (audioWorked ? 'Practice call complete — no real call placed.' : 'Practice call complete. Russian audio was unavailable or interrupted.')
+                : 'Listen again and correct the amber groups.';
+        }
+    }
+    function groups(value) {
+        return [value.slice(0, 3), value.slice(3, 6), value.slice(6, 8), value.slice(8, 10)];
+    }
+    function groupWords(value) {
+        const parts = [];
+        while (value.length > 1 && value.startsWith('0')) {
+            parts.push('ноль');
+            value = value.slice(1);
+        }
+        if (value) {
+            parts.push(nfNumberWords(Number(value)));
+        }
+        return parts.join(' ');
+    }
+    function words(value) {
+        return groups(value).filter(Boolean).map(groupWords).join(', ');
+    }
+    function speak(text, slow = false) {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            status.textContent = 'Russian audio is unavailable in this browser.';
+            return;
+        }
+        stopSequence();
+        display.textContent = groups(digits).map((part, i) => part.padEnd(i < 2 ? 3 : 2, '–')).join('-');
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ru-RU';
+        utterance.rate = slow ? 0.65 : 0.9;
+        const voice = window.speechSynthesis.getVoices().find(item => /^ru/i.test(item.lang));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        const token = sequence;
+        listeningPlayback = mode === 'listen';
+        if (listeningPlayback) {
+            incomingVoice = voice?.voiceURI || null;
+        }
+        utterance.onend = () => {
+            if (token === sequence) {
+                listeningPlayback = false;
+            }
+        };
+        utterance.onerror = event => {
+            if (token !== sequence) {
+                return;
+            }
+            listeningPlayback = false;
+            if (!['canceled', 'interrupted'].includes(event.error)) {
+                status.textContent = 'Audio could not play. Try again or check your Russian voice settings.';
+            }
+        };
+        window.speechSynthesis.speak(utterance);
+    }
+    function render() {
+        display.textContent = groups(digits).map((part, i) => part.padEnd(i < 2 ? 3 : 2, '–')).join('-');
+        spoken.textContent = '';
+        feedback.forEach((item, i) => {
+            item.textContent = i < 2 ? '---' : '--';
+            delete item.dataset.result;
+        });
+        status.textContent = digits.length === 10 ? 'Ready — select Call.' : `${digits.length} of 10 digits entered.`;
+    }
+    function newChallenge() {
+        const previous = challenge;
+        do {
+            const prefix = ['495', '812', '916', '921'][Math.floor(Math.random() * 4)];
+            challenge = prefix + String(Math.floor(Math.random() * 10000000)).padStart(7, '0');
+        } while (challenge === previous);
+        digits = '';
+        render();
+        status.textContent = 'New transmission ready. Select Hear number.';
+    }
+    phone.querySelectorAll('[data-phone-mode]').forEach(button => {
+        button.addEventListener('click', () => {
+            mode = button.dataset.phoneMode;
+            stopSequence();
+            phone.querySelectorAll('[data-phone-mode]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+            phone.querySelectorAll('[data-phone-view]').forEach(view => {
+                view.hidden = view.dataset.phoneView !== mode;
+            });
+            digits = '';
+            render();
+            if (mode === 'listen') {
+                newChallenge();
+            }
+        });
+    });
+    phone.querySelectorAll('[data-phone-example]').forEach(button => {
+        button.addEventListener('click', () => {
+            stopSequence();
+            digits = button.dataset.phoneExample;
+            render();
+            spoken.textContent = words(digits);
+            speak(words(digits));
+        });
+    });
+    phone.querySelectorAll('[data-phone-play]').forEach(button => {
+        button.addEventListener('click', () => {
+            const value = mode === 'listen' ? challenge : digits;
+            if (value.length !== 10) {
+                status.textContent = 'Enter ten digits or choose an example first.';
+                return;
+            }
+            if (mode === 'explore') {
+                spoken.textContent = words(value);
+            }
+            speak(words(value), button.dataset.phonePlay === 'slow');
+        });
+    });
+    phone.querySelector('[data-phone-new]').addEventListener('click', () => {
+        stopSequence();
+        newChallenge();
+    });
+    phone.querySelectorAll('[data-d3-key]').forEach(button => {
+        button.addEventListener('click', () => {
+            // Incoming speech and manual keypad tones may play together.
+            if (!listeningPlayback) {
+                stopSequence();
+            }
+            unlockAudio();
+            tone(button.dataset.d3Key);
+            render();
+            if (!/^\d$/.test(button.dataset.d3Key)) {
+                status.textContent = 'Star and hash are service keys; use digits for this exercise.';
+                return;
+            }
+            if (digits.length < 10) {
+                digits += button.dataset.d3Key;
+                render();
+            }
+        });
+    });
+    phone.querySelectorAll('[data-d3-action]').forEach(button => {
+        button.addEventListener('click', () => {
+            if (button.dataset.d3Action === 'clear') {
+                if (!listeningPlayback) {
+                    stopSequence();
+                }
+                digits = '';
+                render();
+            } else if (button.dataset.d3Action === 'back') {
+                if (!listeningPlayback) {
+                    stopSequence();
+                }
+                digits = digits.slice(0, -1);
+                render();
+            } else if (digits.length !== 10) {
+                status.textContent = 'Enter all ten digits first.';
+            } else {
+                dialSequence();
+            }
+        });
+    });
+    document.querySelectorAll('[data-phone-vocab]').forEach(button => {
+        button.addEventListener('click', () => {
+            document.querySelector('[data-phone-meaning]').textContent = button.dataset.meaning;
+            speak(button.dataset.phoneVocab);
+        });
+    });
+    phone.querySelector('[data-door3-target]').addEventListener('click', () => {
+        stopSequence();
+        render();
+    });
+    new MutationObserver(() => {
+        if (phone.hidden) {
+            stopSequence();
+            render();
+        }
+    }).observe(phone, { attributes: true, attributeFilter: ['hidden'] });
+    render();
+    document.querySelectorAll('[data-d3-open]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const dialog = document.getElementById(button.dataset.d3Open);
+            if (!dialog || dialog.open) {
+                return;
+            }
+            fallback.hidden = Boolean(selection.lesson);
+            dialog.showModal();
+        });
+    });
+})();
+
+
+// Addresses & Locations — three independent content screens.
+(() => {
+    const page = document.getElementById('door3-addresses-locations');
+    const screens = page.querySelectorAll('[data-d3-address-screen]');
+    const choices = page.querySelectorAll('[data-d3-address-mode]');
+
+    function showScreen(mode) {
+        screens.forEach((screen) => {
+            screen.hidden = screen.dataset.d3AddressScreen !== mode;
+        });
+        choices.forEach((choice) => {
+            choice.setAttribute('aria-pressed', String(choice.dataset.d3AddressMode === mode));
+        });
+    }
+
+    choices.forEach((choice) => {
+        choice.addEventListener('click', () => {
+            showScreen(choice.dataset.d3AddressMode);
+        });
+    });
+
+    page.querySelectorAll('[data-d3-address-close]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const active = page.querySelector('[data-d3-address-mode][aria-pressed="true"]');
+            showScreen('intro');
+            active?.focus();
+        });
+    });
+
+    document.querySelectorAll('[data-door3-target="door3-addresses-locations"]').forEach((button) => {
+        button.addEventListener('click', () => {
+            showScreen('intro');
+        });
+    });
+    showScreen('intro');
+})();
+
+// Door 3 — introductory vocabulary and pronunciation.
+(() => {
+    const intro = document.getElementById('d3-address-intro');
+    if (!intro) {
+        return;
+    }
+    const result = intro.querySelector('[data-intro-result]');
+    const audio = intro.querySelector('.d3-intro-audio');
+    let selectedWord = '';
+
+    function speak(rate) {
+        if (!selectedWord || !window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            return;
+        }
+        const speech = window.speechSynthesis;
+        speech.cancel();
+        const utterance = new SpeechSynthesisUtterance(selectedWord.replace(/\u0301/g, ''));
+        utterance.lang = 'ru-RU';
+        utterance.rate = rate;
+        const voice = speech.getVoices().find((item) => item.lang.toLowerCase().startsWith('ru'));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        speech.speak(utterance);
+    }
+
+    intro.querySelectorAll('[data-intro-word]').forEach((button) => {
+        button.addEventListener('click', () => {
+            selectedWord = button.dataset.introWord;
+            result.textContent = `${selectedWord} — ${button.dataset.introMeaning}`;
+            audio.hidden = false;
+            intro.querySelectorAll('.d3-intro-unit').forEach((unit) => {
+                unit.setAttribute('aria-pressed', String(unit === button));
+            });
+            speak(0.95);
+        });
+    });
+    intro.querySelectorAll('[data-intro-rate]').forEach((button) => {
+        button.addEventListener('click', () => {
+            speak(Number(button.dataset.introRate));
+        });
+    });
+})();
+
+
+// Screen 1 — optional address example, independent of the main vocabulary panel.
+(() => {
+    const dialog = document.getElementById('d3-address-example-dialog');
+    const opener = document.querySelector('[data-address-modal-open]');
+    if (!dialog || !opener) {
+        return;
+    }
+    const result = dialog.querySelector('[data-address-modal-result]');
+    const fullAddress = 'Россия, Москва, улица Арбат, дом пятнадцать, квартира двадцать четыре';
+
+    function speak(text, rate) {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            return;
+        }
+        const speech = window.speechSynthesis;
+        speech.cancel();
+        const utterance = new SpeechSynthesisUtterance(text.replace(/\u0301/g, ''));
+        utterance.lang = 'ru-RU';
+        utterance.rate = rate;
+        const voice = speech.getVoices().find(item => item.lang.toLowerCase().startsWith('ru'));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        speech.speak(utterance);
+    }
+
+    opener.addEventListener('click', () => {
+        if (!dialog.open) {
+            result.textContent = 'Select any Russian address component to explore its meaning.';
+            fallback.hidden = Boolean(selection.lesson);
+            dialog.showModal();
+        }
+    });
+    dialog.querySelector('[data-address-modal-close]').addEventListener('click', () => {
+        dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+        window.speechSynthesis?.cancel();
+        opener.focus();
+    });
+    dialog.querySelectorAll('[data-address-modal-word]').forEach(button => {
+        button.addEventListener('click', () => {
+            result.textContent = `${button.dataset.addressModalWord} — ${button.dataset.addressModalMeaning}`;
+            speak(button.dataset.addressModalWord, 0.95);
+        });
+    });
+    dialog.querySelectorAll('[data-address-modal-rate]').forEach(button => {
+        button.addEventListener('click', () => {
+            speak(fullAddress, Number(button.dataset.addressModalRate));
+        });
+    });
+})();
+
+
+// Door 3 — Screen 2: independent address component discovery.
+(() => {
+    const main = document.getElementById('d3-address-addresses-content');
+    const support = document.getElementById('d3-address-addresses-support');
+    if (!main || !support) {
+        return;
+    }
+    const choices = main.querySelectorAll('[data-decoder-select]');
+    const details = support.querySelectorAll('[data-decoder-detail]');
+    const prompt = support.querySelector('[data-decoder-prompt]');
+    const status = support.querySelector('[data-decoder-status]');
+    choices.forEach(choice => {
+        choice.addEventListener('click', () => {
+            window.speechSynthesis?.cancel();
+            prompt.hidden = true;
+            status.textContent = '';
+            choices.forEach(item => {
+                item.setAttribute('aria-pressed', String(item === choice));
+            });
+            details.forEach(detail => {
+                detail.hidden = detail.dataset.decoderDetail !== choice.dataset.decoderSelect;
+            });
+            support.scrollTop = 0;
+        });
+    });
+    support.querySelectorAll('[data-decoder-speech]').forEach(button => {
+        button.addEventListener('click', () => {
+            const speech = window.speechSynthesis;
+            if (!speech || !window.SpeechSynthesisUtterance) {
+                status.textContent = 'Speech playback is unavailable in this browser.';
+                return;
+            }
+            status.textContent = '';
+            speech.cancel();
+            const utterance = new SpeechSynthesisUtterance(button.dataset.decoderSpeech);
+            utterance.lang = 'ru-RU';
+            utterance.rate = Number(button.dataset.decoderRate);
+            const voice = speech.getVoices().find(item => item.lang.toLowerCase().startsWith('ru'));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            speech.speak(utterance);
+        });
+    });
+    new MutationObserver(() => {
+        if (main.hidden) {
+            window.speechSynthesis?.cancel();
+        }
+    }).observe(main, { attributes: true, attributeFilter: ['hidden'] });
+})();
+
+// Door 3 — address listening practice.
+(() => {
+    const bank = [
+        [
+            {
+                "building": "28",
+                "apartment": "112"
+            },
+            {
+                "building": "36",
+                "apartment": "124"
+            },
+            {
+                "building": "42",
+                "apartment": "219"
+            },
+            {
+                "building": "81",
+                "apartment": "63"
+            }
+        ],
+        [
+            {
+                "building": "53",
+                "apartment": "207"
+            },
+            {
+                "building": "19",
+                "apartment": "87"
+            },
+            {
+                "building": "64",
+                "apartment": "302"
+            },
+            {
+                "building": "95",
+                "apartment": "156"
+            }
+        ],
+        [
+            {
+                "building": "14",
+                "apartment": "48",
+                "block": "2"
+            },
+            {
+                "building": "23",
+                "apartment": "91",
+                "block": "3"
+            },
+            {
+                "building": "48",
+                "apartment": "172",
+                "block": "4"
+            },
+            {
+                "building": "76",
+                "apartment": "208",
+                "block": "1"
+            }
+        ],
+        [
+            {
+                "building": "67",
+                "apartment": "305",
+                "block": "3"
+            },
+            {
+                "building": "32",
+                "apartment": "116",
+                "block": "4"
+            },
+            {
+                "building": "85",
+                "apartment": "250",
+                "block": "1"
+            },
+            {
+                "building": "59",
+                "apartment": "413",
+                "block": "2"
+            }
+        ],
+        [
+            {
+                "building": "12/4",
+                "apartment": "76"
+            },
+            {
+                "building": "16/2",
+                "apartment": "83"
+            },
+            {
+                "building": "24/5",
+                "apartment": "138"
+            },
+            {
+                "building": "43/8",
+                "apartment": "201"
+            }
+        ],
+        [
+            {
+                "building": "31/7",
+                "apartment": "94"
+            },
+            {
+                "building": "17/6",
+                "apartment": "57"
+            },
+            {
+                "building": "52/3",
+                "apartment": "184"
+            },
+            {
+                "building": "69/9",
+                "apartment": "273"
+            }
+        ],
+        [
+            {
+                "building": "25",
+                "apartment": "81",
+                "block": "",
+                "postal": "125009",
+                "city": "Москва",
+                "street": "Тверская"
+            },
+            {
+                "building": "38",
+                "apartment": "96",
+                "block": "",
+                "postal": "190000",
+                "city": "Санкт-Петербург",
+                "street": "Гороховая"
+            },
+            {
+                "building": "57",
+                "apartment": "143",
+                "block": "",
+                "postal": "420111",
+                "city": "Казань",
+                "street": "Баумана"
+            },
+            {
+                "building": "84",
+                "apartment": "267",
+                "block": "",
+                "postal": "630099",
+                "city": "Новосибирск",
+                "street": "Советская"
+            }
+        ],
+        [
+            {
+                "building": "46",
+                "apartment": "129",
+                "block": "2",
+                "postal": "190000",
+                "city": "Санкт-Петербург",
+                "street": "Гороховая"
+            },
+            {
+                "building": "29",
+                "apartment": "137",
+                "block": "3",
+                "postal": "420111",
+                "city": "Казань",
+                "street": "Баумана"
+            },
+            {
+                "building": "63",
+                "apartment": "218",
+                "block": "4",
+                "postal": "630099",
+                "city": "Новосибирск",
+                "street": "Советская"
+            },
+            {
+                "building": "91",
+                "apartment": "354",
+                "block": "1",
+                "postal": "125009",
+                "city": "Москва",
+                "street": "Тверская"
+            }
+        ],
+        [
+            {
+                "building": "18/3",
+                "apartment": "215",
+                "block": "",
+                "postal": "420111",
+                "city": "Казань",
+                "street": "Баумана"
+            },
+            {
+                "building": "22/5",
+                "apartment": "108",
+                "block": "",
+                "postal": "630099",
+                "city": "Новосибирск",
+                "street": "Советская"
+            },
+            {
+                "building": "37/8",
+                "apartment": "192",
+                "block": "",
+                "postal": "125009",
+                "city": "Москва",
+                "street": "Тверская"
+            },
+            {
+                "building": "54/2",
+                "apartment": "281",
+                "block": "",
+                "postal": "190000",
+                "city": "Санкт-Петербург",
+                "street": "Гороховая"
+            }
+        ],
+        [
+            {
+                "building": "72",
+                "apartment": "346",
+                "block": "4",
+                "postal": "630099",
+                "city": "Новосибирск",
+                "street": "Советская"
+            },
+            {
+                "building": "35",
+                "apartment": "154",
+                "block": "1",
+                "postal": "125009",
+                "city": "Москва",
+                "street": "Тверская"
+            },
+            {
+                "building": "68",
+                "apartment": "237",
+                "block": "2",
+                "postal": "190000",
+                "city": "Санкт-Петербург",
+                "street": "Гороховая"
+            },
+            {
+                "building": "93",
+                "apartment": "412",
+                "block": "3",
+                "postal": "420111",
+                "city": "Казань",
+                "street": "Баумана"
+            }
+        ]
+    ];
+    const pools = {
+        "building": [
+            "28",
+            "53",
+            "14",
+            "67",
+            "12/4",
+            "31/7",
+            "25",
+            "46",
+            "18/3",
+            "72",
+            "36",
+            "42",
+            "81",
+            "19",
+            "64",
+            "95",
+            "23",
+            "48",
+            "76",
+            "32",
+            "85",
+            "59",
+            "16/2",
+            "24/5",
+            "43/8",
+            "17/6",
+            "52/3",
+            "69/9",
+            "38",
+            "57",
+            "84",
+            "29",
+            "63",
+            "91",
+            "22/5",
+            "37/8",
+            "54/2",
+            "35",
+            "68",
+            "93"
+        ],
+        "apartment": [
+            "112",
+            "207",
+            "48",
+            "305",
+            "76",
+            "94",
+            "81",
+            "129",
+            "215",
+            "346",
+            "124",
+            "219",
+            "63",
+            "87",
+            "302",
+            "156",
+            "91",
+            "172",
+            "208",
+            "116",
+            "250",
+            "413",
+            "83",
+            "138",
+            "201",
+            "57",
+            "184",
+            "273",
+            "96",
+            "143",
+            "267",
+            "137",
+            "218",
+            "354",
+            "108",
+            "192",
+            "281",
+            "154",
+            "237",
+            "412"
+        ],
+        "block": [
+            "1",
+            "2",
+            "3",
+            "4"
+        ],
+        "postal": [
+            "125009",
+            "190000",
+            "420111",
+            "630099"
+        ],
+        "city": [
+            "Москва",
+            "Санкт-Петербург",
+            "Казань",
+            "Новосибирск"
+        ],
+        "street": [
+            "Тверская",
+            "Гороховая",
+            "Баумана",
+            "Советская"
+        ]
+    };
+    const originalPools = {
+        "building": [
+            "28",
+            "53",
+            "14",
+            "67",
+            "12/4",
+            "31/7",
+            "25",
+            "46",
+            "18/3",
+            "72"
+        ],
+        "apartment": [
+            "112",
+            "207",
+            "48",
+            "305",
+            "76",
+            "94",
+            "81",
+            "129",
+            "215",
+            "346"
+        ],
+        "block": [
+            "1",
+            "2",
+            "3",
+            "4"
+        ],
+        "postal": [
+            "125009",
+            "190000",
+            "420111",
+            "630099"
+        ],
+        "city": [
+            "Москва",
+            "Санкт-Петербург",
+            "Казань",
+            "Новосибирск"
+        ],
+        "street": [
+            "Тверская",
+            "Гороховая",
+            "Баумана",
+            "Советская"
+        ]
+    };
+    const main = document.getElementById('d3-address-addresses-content');
+    const support = document.getElementById('d3-address-addresses-support');
+    const root = main.querySelector('[data-ap-root]');
+    const index = root.querySelector('[data-ap-index]');
+    const fields = [...root.querySelectorAll('[data-ap-field]')];
+    const feedback = support.querySelector('[data-ap-feedback]');
+    const message = feedback.querySelector('[data-ap-message]');
+    const russian = feedback.querySelector('[data-ap-russian]');
+    const english = feedback.querySelector('[data-ap-english]');
+    const heading = support.querySelector('h3');
+    const originalHeading = heading.textContent;
+    const storageKey = 'numbers-address-listening-v1';
+    let saved = {};
+    try {
+        saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
+    } catch (error) {
+        saved = {};
+    }
+    const variantIndex = () => {
+        const value = saved[index.value]?.variant;
+        return Number.isInteger(value) && value >= 0 && value < 4 ? value : 0;
+    };
+    const current = () => bank[Number(index.value)][variantIndex()];
+    function save() {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(saved));
+        } catch (error) {
+            // Keep session progress when storage is unavailable.
+        }
+        [...index.options].forEach((option, i) => {
+            option.textContent = `${i + 1} of 10${saved[i]?.done ? ' ✓' : ''}`;
+        });
+        root.querySelector('[data-ap-count]').textContent = `${bank.filter((_, i) => saved[i]?.done).length}/10 complete`;
+    }
+    function showFeedback() {
+        heading.textContent = 'Address Verification';
+        support.querySelectorAll('[data-decoder-detail], [data-decoder-prompt]').forEach(el => {
+            el.hidden = true;
+        });
+        main.querySelectorAll('[data-decoder-select]').forEach(el => el.setAttribute('aria-pressed', 'false'));
+        feedback.hidden = false;
+    }
+    function words(value) {
+        return value.split('/').map(part => nfNumberWords(Number(part))).join(' дробь ');
+    }
+    function address(row, spoken = false) {
+        const parts = [];
+        if (row.postal) {
+            parts.push(spoken ? 'почтовый индекс ' + [...row.postal].map(d => nfNumberWords(Number(d))).join(', ') : row.postal);
+            parts.push((spoken ? 'город ' : 'г. ') + row.city);
+            parts.push((spoken ? 'улица ' : 'ул. ') + row.street);
+        }
+        parts.push((spoken ? 'дом ' : 'д. ') + (spoken ? words(row.building) : row.building));
+        if (row.block) {
+            parts.push((spoken ? 'корпус ' : 'корп. ') + (spoken ? words(row.block) : row.block));
+        }
+        parts.push((spoken ? 'квартира ' : 'кв. ') + (spoken ? words(row.apartment) : row.apartment));
+        return parts.join(', ');
+    }
+    function reveal(row) {
+        russian.textContent = address(row);
+        const cities = {'Москва': 'Moscow', 'Санкт-Петербург': 'Saint Petersburg', 'Казань': 'Kazan', 'Новосибирск': 'Novosibirsk'};
+        const streets = {'Тверская': 'Tverskaya', 'Гороховая': 'Gorokhovaya', 'Баумана': 'Bauman', 'Советская': 'Sovetskaya'};
+        english.textContent = [row.postal, cities[row.city], row.street ? streets[row.street] + ' Street' : '', 'Building ' + row.building, row.block ? 'Block ' + row.block : '', 'Apartment ' + row.apartment].filter(Boolean).join(', ');
+    }
+    function render() {
+        const row = current();
+        const state = saved[index.value] || {};
+        fields.forEach(label => {
+            const key = label.dataset.apField;
+            const select = label.querySelector('select');
+            label.hidden = !row[key];
+            select.replaceChildren(new Option('Select', ''));
+            delete select.dataset.result;
+            if (!row[key]) return;
+            const sourcePool = variantIndex() === 0 ? originalPools[key] : pools[key];
+            const pool = key === 'building' ? sourcePool.filter(v => v.includes('/') === row[key].includes('/')) : sourcePool;
+            const distractors = pool.filter(v => v !== row[key]);
+            const offset = variantIndex() * 3 % distractors.length;
+            const rotated = distractors.slice(offset).concat(distractors.slice(0, offset));
+            const options = [row[key], ...rotated.slice(0, 3)].sort((a, b) => a.localeCompare(b, 'ru', {numeric: true}));
+            options.forEach(value => select.add(new Option(value, value)));
+            select.value = state.answers?.[key] || '';
+            if (state.done && select.value === row[key]) select.dataset.result = 'good';
+        });
+        russian.textContent = '';
+        english.textContent = '';
+        const solved = Object.keys(row).filter(key => row[key]).every(key => state.answers?.[key] === row[key]);
+        message.textContent = solved ? 'Coordinates confirmed!' : 'Listen and select the address components.';
+        if (solved) reveal(row);
+        save();
+    }
+    index.addEventListener('change', () => {
+        window.speechSynthesis?.cancel();
+        showFeedback();
+        render();
+    });
+    root.querySelectorAll('[data-ap-rate]').forEach(button => {
+        button.addEventListener('click', () => {
+            showFeedback();
+            if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+                message.textContent = 'Speech playback unavailable.';
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(address(current(), true));
+            utterance.lang = 'ru-RU';
+            utterance.rate = Number(button.dataset.apRate);
+            const voice = speechSynthesis.getVoices().find(v => /^ru/i.test(v.lang));
+            if (voice) utterance.voice = voice;
+            speechSynthesis.speak(utterance);
+        });
+    });
+    function answers() {
+        return Object.fromEntries(fields.filter(label => !label.hidden).map(label => [label.dataset.apField, label.querySelector('select').value]));
+    }
+    fields.forEach(label => label.querySelector('select').addEventListener('change', () => {
+        showFeedback();
+        const state = saved[index.value] || {};
+        saved[index.value] = {variant: variantIndex(), done: Boolean(state.done), answers: answers()};
+        delete label.querySelector('select').dataset.result;
+        russian.textContent = '';
+        english.textContent = '';
+        message.textContent = 'Verify your selections when ready.';
+        save();
+    }));
+    root.querySelector('[data-ap-verify]').addEventListener('click', () => {
+        showFeedback();
+        const row = current();
+        const selected = answers();
+        let correct = true;
+        fields.filter(label => !label.hidden).forEach(label => {
+            const select = label.querySelector('select');
+            const match = select.value === row[label.dataset.apField];
+            select.dataset.result = match ? 'good' : 'retry';
+            correct = correct && match;
+        });
+        saved[index.value] = {variant: variantIndex(), done: correct || Boolean(saved[index.value]?.done), answers: selected};
+        message.textContent = correct ? 'Coordinates confirmed!' : 'Listen again and check the amber selections.';
+        if (correct) reveal(row);
+        else {
+            russian.textContent = '';
+            english.textContent = '';
+        }
+        save();
+    });
+    root.querySelector('[data-ap-reset]').addEventListener('click', () => {
+        window.speechSynthesis?.cancel();
+        const previous = variantIndex();
+        const next = (previous + 1 + Math.floor(Math.random() * 3)) % 4;
+        saved[index.value] = {variant: next, done: false, answers: {}};
+        showFeedback();
+        render();
+    });
+    main.querySelectorAll('[data-decoder-select]').forEach(button => button.addEventListener('click', () => {
+        feedback.hidden = true;
+        heading.textContent = originalHeading;
+    }));
+    render();
+})();
+
+
+// Door 3 — Locations and Navigation. All controls are authored in HTML.
+(() => {
+    const bank = [
+        [
+            [
+                {
+                    "ru": "Офис находится на первом этаже.",
+                    "en": "The office is on floor 1.",
+                    "fields": [
+                        [
+                            "Floor",
+                            1,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Офис находится на четвёртом этаже.",
+                    "en": "The office is on floor 4.",
+                    "fields": [
+                        [
+                            "Floor",
+                            4,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Офис находится на седьмом этаже.",
+                    "en": "The office is on floor 7.",
+                    "fields": [
+                        [
+                            "Floor",
+                            7,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Офис находится на десятом этаже.",
+                    "en": "The office is on floor 10.",
+                    "fields": [
+                        [
+                            "Floor",
+                            10,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Офис находится на тринадцатом этаже.",
+                    "en": "The office is on floor 13.",
+                    "fields": [
+                        [
+                            "Floor",
+                            13,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Офис находится на шестнадцатом этаже.",
+                    "en": "The office is on floor 16.",
+                    "fields": [
+                        [
+                            "Floor",
+                            16,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Офис находится на девятнадцатом этаже.",
+                    "en": "The office is on floor 19.",
+                    "fields": [
+                        [
+                            "Floor",
+                            19,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Офис находится на втором этаже.",
+                    "en": "The office is on floor 2.",
+                    "fields": [
+                        [
+                            "Floor",
+                            2,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Офис находится на пятом этаже.",
+                    "en": "The office is on floor 5.",
+                    "fields": [
+                        [
+                            "Floor",
+                            5,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Офис находится на восьмом этаже.",
+                    "en": "The office is on floor 8.",
+                    "fields": [
+                        [
+                            "Floor",
+                            8,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Магазин находится на третьем этаже.",
+                    "en": "The shop is on floor 3.",
+                    "fields": [
+                        [
+                            "Floor",
+                            3,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на шестом этаже.",
+                    "en": "The shop is on floor 6.",
+                    "fields": [
+                        [
+                            "Floor",
+                            6,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на девятом этаже.",
+                    "en": "The shop is on floor 9.",
+                    "fields": [
+                        [
+                            "Floor",
+                            9,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на двенадцатом этаже.",
+                    "en": "The shop is on floor 12.",
+                    "fields": [
+                        [
+                            "Floor",
+                            12,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на пятнадцатом этаже.",
+                    "en": "The shop is on floor 15.",
+                    "fields": [
+                        [
+                            "Floor",
+                            15,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на восемнадцатом этаже.",
+                    "en": "The shop is on floor 18.",
+                    "fields": [
+                        [
+                            "Floor",
+                            18,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на первом этаже.",
+                    "en": "The shop is on floor 1.",
+                    "fields": [
+                        [
+                            "Floor",
+                            1,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на четвёртом этаже.",
+                    "en": "The shop is on floor 4.",
+                    "fields": [
+                        [
+                            "Floor",
+                            4,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на седьмом этаже.",
+                    "en": "The shop is on floor 7.",
+                    "fields": [
+                        [
+                            "Floor",
+                            7,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на десятом этаже.",
+                    "en": "The shop is on floor 10.",
+                    "fields": [
+                        [
+                            "Floor",
+                            10,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Кафе находится на пятом этаже.",
+                    "en": "The café is on floor 5.",
+                    "fields": [
+                        [
+                            "Floor",
+                            5,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на восьмом этаже.",
+                    "en": "The café is on floor 8.",
+                    "fields": [
+                        [
+                            "Floor",
+                            8,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на одиннадцатом этаже.",
+                    "en": "The café is on floor 11.",
+                    "fields": [
+                        [
+                            "Floor",
+                            11,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на четырнадцатом этаже.",
+                    "en": "The café is on floor 14.",
+                    "fields": [
+                        [
+                            "Floor",
+                            14,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на семнадцатом этаже.",
+                    "en": "The café is on floor 17.",
+                    "fields": [
+                        [
+                            "Floor",
+                            17,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на двадцатом этаже.",
+                    "en": "The café is on floor 20.",
+                    "fields": [
+                        [
+                            "Floor",
+                            20,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на третьем этаже.",
+                    "en": "The café is on floor 3.",
+                    "fields": [
+                        [
+                            "Floor",
+                            3,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на шестом этаже.",
+                    "en": "The café is on floor 6.",
+                    "fields": [
+                        [
+                            "Floor",
+                            6,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на девятом этаже.",
+                    "en": "The café is on floor 9.",
+                    "fields": [
+                        [
+                            "Floor",
+                            9,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на двенадцатом этаже.",
+                    "en": "The café is on floor 12.",
+                    "fields": [
+                        [
+                            "Floor",
+                            12,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Аптека находится на седьмом этаже.",
+                    "en": "The pharmacy is on floor 7.",
+                    "fields": [
+                        [
+                            "Floor",
+                            7,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на десятом этаже.",
+                    "en": "The pharmacy is on floor 10.",
+                    "fields": [
+                        [
+                            "Floor",
+                            10,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на тринадцатом этаже.",
+                    "en": "The pharmacy is on floor 13.",
+                    "fields": [
+                        [
+                            "Floor",
+                            13,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на шестнадцатом этаже.",
+                    "en": "The pharmacy is on floor 16.",
+                    "fields": [
+                        [
+                            "Floor",
+                            16,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на девятнадцатом этаже.",
+                    "en": "The pharmacy is on floor 19.",
+                    "fields": [
+                        [
+                            "Floor",
+                            19,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на втором этаже.",
+                    "en": "The pharmacy is on floor 2.",
+                    "fields": [
+                        [
+                            "Floor",
+                            2,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на пятом этаже.",
+                    "en": "The pharmacy is on floor 5.",
+                    "fields": [
+                        [
+                            "Floor",
+                            5,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на восьмом этаже.",
+                    "en": "The pharmacy is on floor 8.",
+                    "fields": [
+                        [
+                            "Floor",
+                            8,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на одиннадцатом этаже.",
+                    "en": "The pharmacy is on floor 11.",
+                    "fields": [
+                        [
+                            "Floor",
+                            11,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на четырнадцатом этаже.",
+                    "en": "The pharmacy is on floor 14.",
+                    "fields": [
+                        [
+                            "Floor",
+                            14,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Ресторан находится на девятом этаже.",
+                    "en": "The restaurant is on floor 9.",
+                    "fields": [
+                        [
+                            "Floor",
+                            9,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на двенадцатом этаже.",
+                    "en": "The restaurant is on floor 12.",
+                    "fields": [
+                        [
+                            "Floor",
+                            12,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на пятнадцатом этаже.",
+                    "en": "The restaurant is on floor 15.",
+                    "fields": [
+                        [
+                            "Floor",
+                            15,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на восемнадцатом этаже.",
+                    "en": "The restaurant is on floor 18.",
+                    "fields": [
+                        [
+                            "Floor",
+                            18,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на первом этаже.",
+                    "en": "The restaurant is on floor 1.",
+                    "fields": [
+                        [
+                            "Floor",
+                            1,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на четвёртом этаже.",
+                    "en": "The restaurant is on floor 4.",
+                    "fields": [
+                        [
+                            "Floor",
+                            4,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на седьмом этаже.",
+                    "en": "The restaurant is on floor 7.",
+                    "fields": [
+                        [
+                            "Floor",
+                            7,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на десятом этаже.",
+                    "en": "The restaurant is on floor 10.",
+                    "fields": [
+                        [
+                            "Floor",
+                            10,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на тринадцатом этаже.",
+                    "en": "The restaurant is on floor 13.",
+                    "fields": [
+                        [
+                            "Floor",
+                            13,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на шестнадцатом этаже.",
+                    "en": "The restaurant is on floor 16.",
+                    "fields": [
+                        [
+                            "Floor",
+                            16,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Библиотека находится на одиннадцатом этаже.",
+                    "en": "The library is on floor 11.",
+                    "fields": [
+                        [
+                            "Floor",
+                            11,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на четырнадцатом этаже.",
+                    "en": "The library is on floor 14.",
+                    "fields": [
+                        [
+                            "Floor",
+                            14,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на семнадцатом этаже.",
+                    "en": "The library is on floor 17.",
+                    "fields": [
+                        [
+                            "Floor",
+                            17,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на двадцатом этаже.",
+                    "en": "The library is on floor 20.",
+                    "fields": [
+                        [
+                            "Floor",
+                            20,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на третьем этаже.",
+                    "en": "The library is on floor 3.",
+                    "fields": [
+                        [
+                            "Floor",
+                            3,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на шестом этаже.",
+                    "en": "The library is on floor 6.",
+                    "fields": [
+                        [
+                            "Floor",
+                            6,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на девятом этаже.",
+                    "en": "The library is on floor 9.",
+                    "fields": [
+                        [
+                            "Floor",
+                            9,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на двенадцатом этаже.",
+                    "en": "The library is on floor 12.",
+                    "fields": [
+                        [
+                            "Floor",
+                            12,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на пятнадцатом этаже.",
+                    "en": "The library is on floor 15.",
+                    "fields": [
+                        [
+                            "Floor",
+                            15,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на восемнадцатом этаже.",
+                    "en": "The library is on floor 18.",
+                    "fields": [
+                        [
+                            "Floor",
+                            18,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Музей находится на тринадцатом этаже.",
+                    "en": "The museum is on floor 13.",
+                    "fields": [
+                        [
+                            "Floor",
+                            13,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на шестнадцатом этаже.",
+                    "en": "The museum is on floor 16.",
+                    "fields": [
+                        [
+                            "Floor",
+                            16,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на девятнадцатом этаже.",
+                    "en": "The museum is on floor 19.",
+                    "fields": [
+                        [
+                            "Floor",
+                            19,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на втором этаже.",
+                    "en": "The museum is on floor 2.",
+                    "fields": [
+                        [
+                            "Floor",
+                            2,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на пятом этаже.",
+                    "en": "The museum is on floor 5.",
+                    "fields": [
+                        [
+                            "Floor",
+                            5,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на восьмом этаже.",
+                    "en": "The museum is on floor 8.",
+                    "fields": [
+                        [
+                            "Floor",
+                            8,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на одиннадцатом этаже.",
+                    "en": "The museum is on floor 11.",
+                    "fields": [
+                        [
+                            "Floor",
+                            11,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на четырнадцатом этаже.",
+                    "en": "The museum is on floor 14.",
+                    "fields": [
+                        [
+                            "Floor",
+                            14,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на семнадцатом этаже.",
+                    "en": "The museum is on floor 17.",
+                    "fields": [
+                        [
+                            "Floor",
+                            17,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на двадцатом этаже.",
+                    "en": "The museum is on floor 20.",
+                    "fields": [
+                        [
+                            "Floor",
+                            20,
+                            20
+                        ]
+                    ]
+                }
+            ]
+        ],
+        [
+            [
+                {
+                    "ru": "Магазин находится на первой линии.",
+                    "en": "The shop is on street line 1.",
+                    "fields": [
+                        [
+                            "Street line",
+                            1,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на четвёртой линии.",
+                    "en": "The shop is on street line 4.",
+                    "fields": [
+                        [
+                            "Street line",
+                            4,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на седьмой линии.",
+                    "en": "The shop is on street line 7.",
+                    "fields": [
+                        [
+                            "Street line",
+                            7,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на десятой линии.",
+                    "en": "The shop is on street line 10.",
+                    "fields": [
+                        [
+                            "Street line",
+                            10,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на тринадцатой линии.",
+                    "en": "The shop is on street line 13.",
+                    "fields": [
+                        [
+                            "Street line",
+                            13,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на шестнадцатой линии.",
+                    "en": "The shop is on street line 16.",
+                    "fields": [
+                        [
+                            "Street line",
+                            16,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на девятнадцатой линии.",
+                    "en": "The shop is on street line 19.",
+                    "fields": [
+                        [
+                            "Street line",
+                            19,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на второй линии.",
+                    "en": "The shop is on street line 2.",
+                    "fields": [
+                        [
+                            "Street line",
+                            2,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на пятой линии.",
+                    "en": "The shop is on street line 5.",
+                    "fields": [
+                        [
+                            "Street line",
+                            5,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Магазин находится на восьмой линии.",
+                    "en": "The shop is on street line 8.",
+                    "fields": [
+                        [
+                            "Street line",
+                            8,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Аптека находится на третьей линии.",
+                    "en": "The pharmacy is on street line 3.",
+                    "fields": [
+                        [
+                            "Street line",
+                            3,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на шестой линии.",
+                    "en": "The pharmacy is on street line 6.",
+                    "fields": [
+                        [
+                            "Street line",
+                            6,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на девятой линии.",
+                    "en": "The pharmacy is on street line 9.",
+                    "fields": [
+                        [
+                            "Street line",
+                            9,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на двенадцатой линии.",
+                    "en": "The pharmacy is on street line 12.",
+                    "fields": [
+                        [
+                            "Street line",
+                            12,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на пятнадцатой линии.",
+                    "en": "The pharmacy is on street line 15.",
+                    "fields": [
+                        [
+                            "Street line",
+                            15,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на восемнадцатой линии.",
+                    "en": "The pharmacy is on street line 18.",
+                    "fields": [
+                        [
+                            "Street line",
+                            18,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на первой линии.",
+                    "en": "The pharmacy is on street line 1.",
+                    "fields": [
+                        [
+                            "Street line",
+                            1,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на четвёртой линии.",
+                    "en": "The pharmacy is on street line 4.",
+                    "fields": [
+                        [
+                            "Street line",
+                            4,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на седьмой линии.",
+                    "en": "The pharmacy is on street line 7.",
+                    "fields": [
+                        [
+                            "Street line",
+                            7,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Аптека находится на десятой линии.",
+                    "en": "The pharmacy is on street line 10.",
+                    "fields": [
+                        [
+                            "Street line",
+                            10,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Кафе находится на пятой линии.",
+                    "en": "The café is on street line 5.",
+                    "fields": [
+                        [
+                            "Street line",
+                            5,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на восьмой линии.",
+                    "en": "The café is on street line 8.",
+                    "fields": [
+                        [
+                            "Street line",
+                            8,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на одиннадцатой линии.",
+                    "en": "The café is on street line 11.",
+                    "fields": [
+                        [
+                            "Street line",
+                            11,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на четырнадцатой линии.",
+                    "en": "The café is on street line 14.",
+                    "fields": [
+                        [
+                            "Street line",
+                            14,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на семнадцатой линии.",
+                    "en": "The café is on street line 17.",
+                    "fields": [
+                        [
+                            "Street line",
+                            17,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на двадцатой линии.",
+                    "en": "The café is on street line 20.",
+                    "fields": [
+                        [
+                            "Street line",
+                            20,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на третьей линии.",
+                    "en": "The café is on street line 3.",
+                    "fields": [
+                        [
+                            "Street line",
+                            3,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на шестой линии.",
+                    "en": "The café is on street line 6.",
+                    "fields": [
+                        [
+                            "Street line",
+                            6,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на девятой линии.",
+                    "en": "The café is on street line 9.",
+                    "fields": [
+                        [
+                            "Street line",
+                            9,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Кафе находится на двенадцатой линии.",
+                    "en": "The café is on street line 12.",
+                    "fields": [
+                        [
+                            "Street line",
+                            12,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Ресторан находится на седьмой линии.",
+                    "en": "The restaurant is on street line 7.",
+                    "fields": [
+                        [
+                            "Street line",
+                            7,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на десятой линии.",
+                    "en": "The restaurant is on street line 10.",
+                    "fields": [
+                        [
+                            "Street line",
+                            10,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на тринадцатой линии.",
+                    "en": "The restaurant is on street line 13.",
+                    "fields": [
+                        [
+                            "Street line",
+                            13,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на шестнадцатой линии.",
+                    "en": "The restaurant is on street line 16.",
+                    "fields": [
+                        [
+                            "Street line",
+                            16,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на девятнадцатой линии.",
+                    "en": "The restaurant is on street line 19.",
+                    "fields": [
+                        [
+                            "Street line",
+                            19,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на второй линии.",
+                    "en": "The restaurant is on street line 2.",
+                    "fields": [
+                        [
+                            "Street line",
+                            2,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на пятой линии.",
+                    "en": "The restaurant is on street line 5.",
+                    "fields": [
+                        [
+                            "Street line",
+                            5,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на восьмой линии.",
+                    "en": "The restaurant is on street line 8.",
+                    "fields": [
+                        [
+                            "Street line",
+                            8,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на одиннадцатой линии.",
+                    "en": "The restaurant is on street line 11.",
+                    "fields": [
+                        [
+                            "Street line",
+                            11,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Ресторан находится на четырнадцатой линии.",
+                    "en": "The restaurant is on street line 14.",
+                    "fields": [
+                        [
+                            "Street line",
+                            14,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Банк находится на девятой линии.",
+                    "en": "The bank is on street line 9.",
+                    "fields": [
+                        [
+                            "Street line",
+                            9,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Банк находится на двенадцатой линии.",
+                    "en": "The bank is on street line 12.",
+                    "fields": [
+                        [
+                            "Street line",
+                            12,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Банк находится на пятнадцатой линии.",
+                    "en": "The bank is on street line 15.",
+                    "fields": [
+                        [
+                            "Street line",
+                            15,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Банк находится на восемнадцатой линии.",
+                    "en": "The bank is on street line 18.",
+                    "fields": [
+                        [
+                            "Street line",
+                            18,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Банк находится на первой линии.",
+                    "en": "The bank is on street line 1.",
+                    "fields": [
+                        [
+                            "Street line",
+                            1,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Банк находится на четвёртой линии.",
+                    "en": "The bank is on street line 4.",
+                    "fields": [
+                        [
+                            "Street line",
+                            4,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Банк находится на седьмой линии.",
+                    "en": "The bank is on street line 7.",
+                    "fields": [
+                        [
+                            "Street line",
+                            7,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Банк находится на десятой линии.",
+                    "en": "The bank is on street line 10.",
+                    "fields": [
+                        [
+                            "Street line",
+                            10,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Банк находится на тринадцатой линии.",
+                    "en": "The bank is on street line 13.",
+                    "fields": [
+                        [
+                            "Street line",
+                            13,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Банк находится на шестнадцатой линии.",
+                    "en": "The bank is on street line 16.",
+                    "fields": [
+                        [
+                            "Street line",
+                            16,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Библиотека находится на одиннадцатой линии.",
+                    "en": "The library is on street line 11.",
+                    "fields": [
+                        [
+                            "Street line",
+                            11,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на четырнадцатой линии.",
+                    "en": "The library is on street line 14.",
+                    "fields": [
+                        [
+                            "Street line",
+                            14,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на семнадцатой линии.",
+                    "en": "The library is on street line 17.",
+                    "fields": [
+                        [
+                            "Street line",
+                            17,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на двадцатой линии.",
+                    "en": "The library is on street line 20.",
+                    "fields": [
+                        [
+                            "Street line",
+                            20,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на третьей линии.",
+                    "en": "The library is on street line 3.",
+                    "fields": [
+                        [
+                            "Street line",
+                            3,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на шестой линии.",
+                    "en": "The library is on street line 6.",
+                    "fields": [
+                        [
+                            "Street line",
+                            6,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на девятой линии.",
+                    "en": "The library is on street line 9.",
+                    "fields": [
+                        [
+                            "Street line",
+                            9,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на двенадцатой линии.",
+                    "en": "The library is on street line 12.",
+                    "fields": [
+                        [
+                            "Street line",
+                            12,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на пятнадцатой линии.",
+                    "en": "The library is on street line 15.",
+                    "fields": [
+                        [
+                            "Street line",
+                            15,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Библиотека находится на восемнадцатой линии.",
+                    "en": "The library is on street line 18.",
+                    "fields": [
+                        [
+                            "Street line",
+                            18,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Музей находится на тринадцатой линии.",
+                    "en": "The museum is on street line 13.",
+                    "fields": [
+                        [
+                            "Street line",
+                            13,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на шестнадцатой линии.",
+                    "en": "The museum is on street line 16.",
+                    "fields": [
+                        [
+                            "Street line",
+                            16,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на девятнадцатой линии.",
+                    "en": "The museum is on street line 19.",
+                    "fields": [
+                        [
+                            "Street line",
+                            19,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на второй линии.",
+                    "en": "The museum is on street line 2.",
+                    "fields": [
+                        [
+                            "Street line",
+                            2,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на пятой линии.",
+                    "en": "The museum is on street line 5.",
+                    "fields": [
+                        [
+                            "Street line",
+                            5,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на восьмой линии.",
+                    "en": "The museum is on street line 8.",
+                    "fields": [
+                        [
+                            "Street line",
+                            8,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на одиннадцатой линии.",
+                    "en": "The museum is on street line 11.",
+                    "fields": [
+                        [
+                            "Street line",
+                            11,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на четырнадцатой линии.",
+                    "en": "The museum is on street line 14.",
+                    "fields": [
+                        [
+                            "Street line",
+                            14,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на семнадцатой линии.",
+                    "en": "The museum is on street line 17.",
+                    "fields": [
+                        [
+                            "Street line",
+                            17,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Музей находится на двадцатой линии.",
+                    "en": "The museum is on street line 20.",
+                    "fields": [
+                        [
+                            "Street line",
+                            20,
+                            20
+                        ]
+                    ]
+                }
+            ]
+        ],
+        [
+            [
+                {
+                    "ru": "Садитесь на автобус номер одиннадцать.",
+                    "en": "Take bus number 11.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            11,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер восемнадцать.",
+                    "en": "Take bus number 18.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            18,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер двадцать пять.",
+                    "en": "Take bus number 25.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            25,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер тридцать два.",
+                    "en": "Take bus number 32.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            32,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер тридцать девять.",
+                    "en": "Take bus number 39.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            39,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер сорок шесть.",
+                    "en": "Take bus number 46.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            46,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер пятьдесят три.",
+                    "en": "Take bus number 53.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            53,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер шестьдесят.",
+                    "en": "Take bus number 60.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            60,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер шестьдесят семь.",
+                    "en": "Take bus number 67.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            67,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер семьдесят четыре.",
+                    "en": "Take bus number 74.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            74,
+                            99
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Садитесь на трамвай номер двадцать.",
+                    "en": "Take tram number 20.",
+                    "fields": [
+                        [
+                            "Tram number",
+                            20,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер двадцать семь.",
+                    "en": "Take tram number 27.",
+                    "fields": [
+                        [
+                            "Tram number",
+                            27,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер тридцать четыре.",
+                    "en": "Take tram number 34.",
+                    "fields": [
+                        [
+                            "Tram number",
+                            34,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер сорок один.",
+                    "en": "Take tram number 41.",
+                    "fields": [
+                        [
+                            "Tram number",
+                            41,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер сорок восемь.",
+                    "en": "Take tram number 48.",
+                    "fields": [
+                        [
+                            "Tram number",
+                            48,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер пятьдесят пять.",
+                    "en": "Take tram number 55.",
+                    "fields": [
+                        [
+                            "Tram number",
+                            55,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер шестьдесят два.",
+                    "en": "Take tram number 62.",
+                    "fields": [
+                        [
+                            "Tram number",
+                            62,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер шестьдесят девять.",
+                    "en": "Take tram number 69.",
+                    "fields": [
+                        [
+                            "Tram number",
+                            69,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер семьдесят шесть.",
+                    "en": "Take tram number 76.",
+                    "fields": [
+                        [
+                            "Tram number",
+                            76,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер восемьдесят три.",
+                    "en": "Take tram number 83.",
+                    "fields": [
+                        [
+                            "Tram number",
+                            83,
+                            99
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Садитесь на автобус номер двадцать девять.",
+                    "en": "Take bus number 29.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            29,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер тридцать шесть.",
+                    "en": "Take bus number 36.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            36,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер сорок три.",
+                    "en": "Take bus number 43.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            43,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер пятьдесят.",
+                    "en": "Take bus number 50.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            50,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер пятьдесят семь.",
+                    "en": "Take bus number 57.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            57,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер шестьдесят четыре.",
+                    "en": "Take bus number 64.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            64,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер семьдесят один.",
+                    "en": "Take bus number 71.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            71,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер семьдесят восемь.",
+                    "en": "Take bus number 78.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            78,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер восемьдесят пять.",
+                    "en": "Take bus number 85.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            85,
+                            99
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер двенадцать.",
+                    "en": "Take bus number 12.",
+                    "fields": [
+                        [
+                            "Bus number",
+                            12,
+                            99
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Садитесь на трамвай номер тридцать восемь. Проедьте четыре остановки.",
+                    "en": "Take tram number 38. Travel 4 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            38,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер сорок пять. Проедьте семь остановок.",
+                    "en": "Take tram number 45. Travel 7 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            45,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер пятьдесят два. Проедьте одну остановку.",
+                    "en": "Take tram number 52. Travel 1 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            52,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            1,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер пятьдесят девять. Проедьте четыре остановки.",
+                    "en": "Take tram number 59. Travel 4 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            59,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер шестьдесят шесть. Проедьте семь остановок.",
+                    "en": "Take tram number 66. Travel 7 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            66,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер семьдесят три. Проедьте одну остановку.",
+                    "en": "Take tram number 73. Travel 1 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            73,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            1,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер восемьдесят. Проедьте четыре остановки.",
+                    "en": "Take tram number 80. Travel 4 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            80,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер восемьдесят семь. Проедьте семь остановок.",
+                    "en": "Take tram number 87. Travel 7 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            87,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер четырнадцать. Проедьте одну остановку.",
+                    "en": "Take tram number 14. Travel 1 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            14,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            1,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер двадцать один. Проедьте четыре остановки.",
+                    "en": "Take tram number 21. Travel 4 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            21,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Садитесь на автобус номер сорок семь. Проедьте пять остановок.",
+                    "en": "Take bus number 47. Travel 5 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            47,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            5,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер пятьдесят четыре. Проедьте восемь остановок.",
+                    "en": "Take bus number 54. Travel 8 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            54,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            8,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер шестьдесят один. Проедьте две остановки.",
+                    "en": "Take bus number 61. Travel 2 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            61,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            2,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер шестьдесят восемь. Проедьте пять остановок.",
+                    "en": "Take bus number 68. Travel 5 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            68,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            5,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер семьдесят пять. Проедьте восемь остановок.",
+                    "en": "Take bus number 75. Travel 8 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            75,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            8,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер восемьдесят два. Проедьте две остановки.",
+                    "en": "Take bus number 82. Travel 2 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            82,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            2,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер восемьдесят девять. Проедьте пять остановок.",
+                    "en": "Take bus number 89. Travel 5 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            89,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            5,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер шестнадцать. Проедьте восемь остановок.",
+                    "en": "Take bus number 16. Travel 8 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            16,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            8,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер двадцать три. Проедьте две остановки.",
+                    "en": "Take bus number 23. Travel 2 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            23,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            2,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер тридцать. Проедьте пять остановок.",
+                    "en": "Take bus number 30. Travel 5 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            30,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            5,
+                            10
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Садитесь на трамвай номер пятьдесят шесть. Проедьте шесть остановок.",
+                    "en": "Take tram number 56. Travel 6 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            56,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            6,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер шестьдесят три. Проедьте девять остановок.",
+                    "en": "Take tram number 63. Travel 9 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            63,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            9,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер семьдесят. Проедьте три остановки.",
+                    "en": "Take tram number 70. Travel 3 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            70,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            3,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер семьдесят семь. Проедьте шесть остановок.",
+                    "en": "Take tram number 77. Travel 6 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            77,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            6,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер восемьдесят четыре. Проедьте девять остановок.",
+                    "en": "Take tram number 84. Travel 9 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            84,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            9,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер одиннадцать. Проедьте три остановки.",
+                    "en": "Take tram number 11. Travel 3 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            11,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            3,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер восемнадцать. Проедьте шесть остановок.",
+                    "en": "Take tram number 18. Travel 6 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            18,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            6,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер двадцать пять. Проедьте девять остановок.",
+                    "en": "Take tram number 25. Travel 9 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            25,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            9,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер тридцать два. Проедьте три остановки.",
+                    "en": "Take tram number 32. Travel 3 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            32,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            3,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на трамвай номер тридцать девять. Проедьте шесть остановок.",
+                    "en": "Take tram number 39. Travel 6 stop(s).",
+                    "fields": [
+                        [
+                            "Tram number",
+                            39,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            6,
+                            10
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Садитесь на автобус номер шестьдесят пять. Проедьте семь остановок.",
+                    "en": "Take bus number 65. Travel 7 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            65,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер семьдесят два. Проедьте одну остановку.",
+                    "en": "Take bus number 72. Travel 1 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            72,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            1,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер семьдесят девять. Проедьте четыре остановки.",
+                    "en": "Take bus number 79. Travel 4 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            79,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер восемьдесят шесть. Проедьте семь остановок.",
+                    "en": "Take bus number 86. Travel 7 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            86,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер тринадцать. Проедьте одну остановку.",
+                    "en": "Take bus number 13. Travel 1 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            13,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            1,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер двадцать. Проедьте четыре остановки.",
+                    "en": "Take bus number 20. Travel 4 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            20,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер двадцать семь. Проедьте семь остановок.",
+                    "en": "Take bus number 27. Travel 7 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            27,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер тридцать четыре. Проедьте одну остановку.",
+                    "en": "Take bus number 34. Travel 1 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            34,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            1,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер сорок один. Проедьте четыре остановки.",
+                    "en": "Take bus number 41. Travel 4 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            41,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер сорок восемь. Проедьте семь остановок.",
+                    "en": "Take bus number 48. Travel 7 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            48,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ]
+                    ]
+                }
+            ]
+        ],
+        [
+            [
+                {
+                    "ru": "Выходите через первый выход. Офис находится на первом этаже.",
+                    "en": "Use exit 1. The office is on floor 1.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            1,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            1,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через второй выход. Офис находится на четвёртом этаже.",
+                    "en": "Use exit 2. The office is on floor 4.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            2,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            4,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через третий выход. Офис находится на седьмом этаже.",
+                    "en": "Use exit 3. The office is on floor 7.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            3,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            7,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через четвёртый выход. Офис находится на десятом этаже.",
+                    "en": "Use exit 4. The office is on floor 10.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            4,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            10,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через пятый выход. Офис находится на тринадцатом этаже.",
+                    "en": "Use exit 5. The office is on floor 13.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            5,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            13,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через шестой выход. Офис находится на шестнадцатом этаже.",
+                    "en": "Use exit 6. The office is on floor 16.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            6,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            16,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через седьмой выход. Офис находится на девятнадцатом этаже.",
+                    "en": "Use exit 7. The office is on floor 19.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            7,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            19,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через восьмой выход. Офис находится на втором этаже.",
+                    "en": "Use exit 8. The office is on floor 2.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            8,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            2,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через девятый выход. Офис находится на пятом этаже.",
+                    "en": "Use exit 9. The office is on floor 5.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            9,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            5,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через десятый выход. Офис находится на восьмом этаже.",
+                    "en": "Use exit 10. The office is on floor 8.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            10,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            8,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Садитесь на автобус номер двадцать. Проедьте две остановки.",
+                    "en": "Take bus 20. Travel 2 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            20,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            2,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер двадцать семь. Проедьте пять остановок.",
+                    "en": "Take bus 27. Travel 5 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            27,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            5,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер тридцать четыре. Проедьте восемь остановок.",
+                    "en": "Take bus 34. Travel 8 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            34,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            8,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер сорок один. Проедьте две остановки.",
+                    "en": "Take bus 41. Travel 2 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            41,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            2,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер сорок восемь. Проедьте пять остановок.",
+                    "en": "Take bus 48. Travel 5 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            48,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            5,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер пятьдесят пять. Проедьте восемь остановок.",
+                    "en": "Take bus 55. Travel 8 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            55,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            8,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер шестьдесят два. Проедьте две остановки.",
+                    "en": "Take bus 62. Travel 2 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            62,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            2,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер шестьдесят девять. Проедьте пять остановок.",
+                    "en": "Take bus 69. Travel 5 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            69,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            5,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер семьдесят шесть. Проедьте восемь остановок.",
+                    "en": "Take bus 76. Travel 8 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            76,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            8,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Садитесь на автобус номер восемьдесят три. Проедьте две остановки.",
+                    "en": "Take bus 83. Travel 2 stop(s).",
+                    "fields": [
+                        [
+                            "Bus number",
+                            83,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            2,
+                            10
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Выходите через третий выход. Садитесь на автобус номер двадцать девять. Проедьте три остановки.",
+                    "en": "Use exit 3. Take bus 29. Travel 3 stop(s).",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            3,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            29,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            3,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через четвёртый выход. Садитесь на автобус номер тридцать шесть. Проедьте шесть остановок.",
+                    "en": "Use exit 4. Take bus 36. Travel 6 stop(s).",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            4,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            36,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            6,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через пятый выход. Садитесь на автобус номер сорок три. Проедьте девять остановок.",
+                    "en": "Use exit 5. Take bus 43. Travel 9 stop(s).",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            5,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            43,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            9,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через шестой выход. Садитесь на автобус номер пятьдесят. Проедьте три остановки.",
+                    "en": "Use exit 6. Take bus 50. Travel 3 stop(s).",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            6,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            50,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            3,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через седьмой выход. Садитесь на автобус номер пятьдесят семь. Проедьте шесть остановок.",
+                    "en": "Use exit 7. Take bus 57. Travel 6 stop(s).",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            7,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            57,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            6,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через восьмой выход. Садитесь на автобус номер шестьдесят четыре. Проедьте девять остановок.",
+                    "en": "Use exit 8. Take bus 64. Travel 9 stop(s).",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            8,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            64,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            9,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через девятый выход. Садитесь на автобус номер семьдесят один. Проедьте три остановки.",
+                    "en": "Use exit 9. Take bus 71. Travel 3 stop(s).",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            9,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            71,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            3,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через десятый выход. Садитесь на автобус номер семьдесят восемь. Проедьте шесть остановок.",
+                    "en": "Use exit 10. Take bus 78. Travel 6 stop(s).",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            10,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            78,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            6,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через первый выход. Садитесь на автобус номер восемьдесят пять. Проедьте девять остановок.",
+                    "en": "Use exit 1. Take bus 85. Travel 9 stop(s).",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            1,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            85,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            9,
+                            10
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через второй выход. Садитесь на автобус номер двенадцать. Проедьте три остановки.",
+                    "en": "Use exit 2. Take bus 12. Travel 3 stop(s).",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            2,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            12,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            3,
+                            10
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Выходите через четвёртый выход. Садитесь на автобус номер тридцать восемь. Проедьте четыре остановки. Офис находится на седьмом этаже.",
+                    "en": "Use exit 4. Take bus 38. Travel 4 stop(s). The office is on floor 7.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            4,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            38,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            7,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через пятый выход. Садитесь на автобус номер сорок пять. Проедьте семь остановок. Офис находится на десятом этаже.",
+                    "en": "Use exit 5. Take bus 45. Travel 7 stop(s). The office is on floor 10.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            5,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            45,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            10,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через шестой выход. Садитесь на автобус номер пятьдесят два. Проедьте одну остановку. Офис находится на тринадцатом этаже.",
+                    "en": "Use exit 6. Take bus 52. Travel 1 stop(s). The office is on floor 13.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            6,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            52,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            1,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            13,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через седьмой выход. Садитесь на автобус номер пятьдесят девять. Проедьте четыре остановки. Офис находится на шестнадцатом этаже.",
+                    "en": "Use exit 7. Take bus 59. Travel 4 stop(s). The office is on floor 16.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            7,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            59,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            16,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через восьмой выход. Садитесь на автобус номер шестьдесят шесть. Проедьте семь остановок. Офис находится на девятнадцатом этаже.",
+                    "en": "Use exit 8. Take bus 66. Travel 7 stop(s). The office is on floor 19.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            8,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            66,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            19,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через девятый выход. Садитесь на автобус номер семьдесят три. Проедьте одну остановку. Офис находится на втором этаже.",
+                    "en": "Use exit 9. Take bus 73. Travel 1 stop(s). The office is on floor 2.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            9,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            73,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            1,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            2,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через десятый выход. Садитесь на автобус номер восемьдесят. Проедьте четыре остановки. Офис находится на пятом этаже.",
+                    "en": "Use exit 10. Take bus 80. Travel 4 stop(s). The office is on floor 5.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            10,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            80,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            5,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через первый выход. Садитесь на автобус номер восемьдесят семь. Проедьте семь остановок. Офис находится на восьмом этаже.",
+                    "en": "Use exit 1. Take bus 87. Travel 7 stop(s). The office is on floor 8.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            1,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            87,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            8,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через второй выход. Садитесь на автобус номер четырнадцать. Проедьте одну остановку. Офис находится на одиннадцатом этаже.",
+                    "en": "Use exit 2. Take bus 14. Travel 1 stop(s). The office is on floor 11.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            2,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            14,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            1,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            11,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через третий выход. Садитесь на автобус номер двадцать один. Проедьте четыре остановки. Офис находится на четырнадцатом этаже.",
+                    "en": "Use exit 3. Take bus 21. Travel 4 stop(s). The office is on floor 14.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            3,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            21,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            14,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Выходите через пятый выход. Садитесь на автобус номер сорок семь. Проедьте пять остановок. Офис находится на девятом этаже.",
+                    "en": "Use exit 5. Take bus 47. Travel 5 stop(s). The office is on floor 9.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            5,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            47,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            5,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            9,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через шестой выход. Садитесь на автобус номер пятьдесят четыре. Проедьте восемь остановок. Офис находится на двенадцатом этаже.",
+                    "en": "Use exit 6. Take bus 54. Travel 8 stop(s). The office is on floor 12.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            6,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            54,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            8,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            12,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через седьмой выход. Садитесь на автобус номер шестьдесят один. Проедьте две остановки. Офис находится на пятнадцатом этаже.",
+                    "en": "Use exit 7. Take bus 61. Travel 2 stop(s). The office is on floor 15.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            7,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            61,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            2,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            15,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через восьмой выход. Садитесь на автобус номер шестьдесят восемь. Проедьте пять остановок. Офис находится на восемнадцатом этаже.",
+                    "en": "Use exit 8. Take bus 68. Travel 5 stop(s). The office is on floor 18.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            8,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            68,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            5,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            18,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через девятый выход. Садитесь на автобус номер семьдесят пять. Проедьте восемь остановок. Офис находится на первом этаже.",
+                    "en": "Use exit 9. Take bus 75. Travel 8 stop(s). The office is on floor 1.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            9,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            75,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            8,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            1,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через десятый выход. Садитесь на автобус номер восемьдесят два. Проедьте две остановки. Офис находится на четвёртом этаже.",
+                    "en": "Use exit 10. Take bus 82. Travel 2 stop(s). The office is on floor 4.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            10,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            82,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            2,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            4,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через первый выход. Садитесь на автобус номер восемьдесят девять. Проедьте пять остановок. Офис находится на седьмом этаже.",
+                    "en": "Use exit 1. Take bus 89. Travel 5 stop(s). The office is on floor 7.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            1,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            89,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            5,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            7,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через второй выход. Садитесь на автобус номер шестнадцать. Проедьте восемь остановок. Офис находится на десятом этаже.",
+                    "en": "Use exit 2. Take bus 16. Travel 8 stop(s). The office is on floor 10.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            2,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            16,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            8,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            10,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через третий выход. Садитесь на автобус номер двадцать три. Проедьте две остановки. Офис находится на тринадцатом этаже.",
+                    "en": "Use exit 3. Take bus 23. Travel 2 stop(s). The office is on floor 13.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            3,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            23,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            2,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            13,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через четвёртый выход. Садитесь на автобус номер тридцать. Проедьте пять остановок. Офис находится на шестнадцатом этаже.",
+                    "en": "Use exit 4. Take bus 30. Travel 5 stop(s). The office is on floor 16.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            4,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            30,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            5,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            16,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Выходите через шестой выход. Садитесь на автобус номер пятьдесят шесть. Проедьте шесть остановок. Офис находится на одиннадцатом этаже.",
+                    "en": "Use exit 6. Take bus 56. Travel 6 stop(s). The office is on floor 11.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            6,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            56,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            6,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            11,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через седьмой выход. Садитесь на автобус номер шестьдесят три. Проедьте девять остановок. Офис находится на четырнадцатом этаже.",
+                    "en": "Use exit 7. Take bus 63. Travel 9 stop(s). The office is on floor 14.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            7,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            63,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            9,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            14,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через восьмой выход. Садитесь на автобус номер семьдесят. Проедьте три остановки. Офис находится на семнадцатом этаже.",
+                    "en": "Use exit 8. Take bus 70. Travel 3 stop(s). The office is on floor 17.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            8,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            70,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            3,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            17,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через девятый выход. Садитесь на автобус номер семьдесят семь. Проедьте шесть остановок. Офис находится на двадцатом этаже.",
+                    "en": "Use exit 9. Take bus 77. Travel 6 stop(s). The office is on floor 20.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            9,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            77,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            6,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            20,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через десятый выход. Садитесь на автобус номер восемьдесят четыре. Проедьте девять остановок. Офис находится на третьем этаже.",
+                    "en": "Use exit 10. Take bus 84. Travel 9 stop(s). The office is on floor 3.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            10,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            84,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            9,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            3,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через первый выход. Садитесь на автобус номер одиннадцать. Проедьте три остановки. Офис находится на шестом этаже.",
+                    "en": "Use exit 1. Take bus 11. Travel 3 stop(s). The office is on floor 6.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            1,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            11,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            3,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            6,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через второй выход. Садитесь на автобус номер восемнадцать. Проедьте шесть остановок. Офис находится на девятом этаже.",
+                    "en": "Use exit 2. Take bus 18. Travel 6 stop(s). The office is on floor 9.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            2,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            18,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            6,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            9,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через третий выход. Садитесь на автобус номер двадцать пять. Проедьте девять остановок. Офис находится на двенадцатом этаже.",
+                    "en": "Use exit 3. Take bus 25. Travel 9 stop(s). The office is on floor 12.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            3,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            25,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            9,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            12,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через четвёртый выход. Садитесь на автобус номер тридцать два. Проедьте три остановки. Офис находится на пятнадцатом этаже.",
+                    "en": "Use exit 4. Take bus 32. Travel 3 stop(s). The office is on floor 15.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            4,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            32,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            3,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            15,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через пятый выход. Садитесь на автобус номер тридцать девять. Проедьте шесть остановок. Офис находится на восемнадцатом этаже.",
+                    "en": "Use exit 5. Take bus 39. Travel 6 stop(s). The office is on floor 18.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            5,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            39,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            6,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            18,
+                            20
+                        ]
+                    ]
+                }
+            ],
+            [
+                {
+                    "ru": "Выходите через седьмой выход. Садитесь на автобус номер шестьдесят пять. Проедьте семь остановок. Офис находится на тринадцатом этаже.",
+                    "en": "Use exit 7. Take bus 65. Travel 7 stop(s). The office is on floor 13.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            7,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            65,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            13,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через восьмой выход. Садитесь на автобус номер семьдесят два. Проедьте одну остановку. Офис находится на шестнадцатом этаже.",
+                    "en": "Use exit 8. Take bus 72. Travel 1 stop(s). The office is on floor 16.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            8,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            72,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            1,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            16,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через девятый выход. Садитесь на автобус номер семьдесят девять. Проедьте четыре остановки. Офис находится на девятнадцатом этаже.",
+                    "en": "Use exit 9. Take bus 79. Travel 4 stop(s). The office is on floor 19.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            9,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            79,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            19,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через десятый выход. Садитесь на автобус номер восемьдесят шесть. Проедьте семь остановок. Офис находится на втором этаже.",
+                    "en": "Use exit 10. Take bus 86. Travel 7 stop(s). The office is on floor 2.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            10,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            86,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            2,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через первый выход. Садитесь на автобус номер тринадцать. Проедьте одну остановку. Офис находится на пятом этаже.",
+                    "en": "Use exit 1. Take bus 13. Travel 1 stop(s). The office is on floor 5.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            1,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            13,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            1,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            5,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через второй выход. Садитесь на автобус номер двадцать. Проедьте четыре остановки. Офис находится на восьмом этаже.",
+                    "en": "Use exit 2. Take bus 20. Travel 4 stop(s). The office is on floor 8.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            2,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            20,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            8,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через третий выход. Садитесь на автобус номер двадцать семь. Проедьте семь остановок. Офис находится на одиннадцатом этаже.",
+                    "en": "Use exit 3. Take bus 27. Travel 7 stop(s). The office is on floor 11.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            3,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            27,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            11,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через четвёртый выход. Садитесь на автобус номер тридцать четыре. Проедьте одну остановку. Офис находится на четырнадцатом этаже.",
+                    "en": "Use exit 4. Take bus 34. Travel 1 stop(s). The office is on floor 14.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            4,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            34,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            1,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            14,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через пятый выход. Садитесь на автобус номер сорок один. Проедьте четыре остановки. Офис находится на семнадцатом этаже.",
+                    "en": "Use exit 5. Take bus 41. Travel 4 stop(s). The office is on floor 17.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            5,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            41,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            4,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            17,
+                            20
+                        ]
+                    ]
+                },
+                {
+                    "ru": "Выходите через шестой выход. Садитесь на автобус номер сорок восемь. Проедьте семь остановок. Офис находится на двадцатом этаже.",
+                    "en": "Use exit 6. Take bus 48. Travel 7 stop(s). The office is on floor 20.",
+                    "fields": [
+                        [
+                            "Metro exit",
+                            6,
+                            10
+                        ],
+                        [
+                            "Bus number",
+                            48,
+                            99
+                        ],
+                        [
+                            "Stops",
+                            7,
+                            10
+                        ],
+                        [
+                            "Floor",
+                            20,
+                            20
+                        ]
+                    ]
+                }
+            ]
+        ]
+    ];
+    const examples = [
+    [
+        [
+            "на первом этаже",
+            "On the first floor"
+        ],
+        [
+            "на третьем этаже",
+            "On the third floor"
+        ],
+        [
+            "на седьмом этаже",
+            "On the seventh floor"
+        ]
+    ],
+    [
+        [
+            "на первой линии",
+            "On the first line"
+        ],
+        [
+            "на третьей линии",
+            "On the third line"
+        ],
+        [
+            "на пятой линии",
+            "On the fifth line"
+        ]
+    ],
+    [
+        [
+            "автобус номер пять",
+            "Bus number 5"
+        ],
+        [
+            "автобус номер двадцать один",
+            "Bus number 21"
+        ],
+        [
+            "три остановки",
+            "Three stops"
+        ]
+    ],
+    [
+        [
+            "через четвёртый выход",
+            "Through the fourth exit"
+        ],
+        [
+            "три остановки",
+            "Three stops"
+        ],
+        [
+            "на седьмом этаже",
+            "On the seventh floor"
+        ]
+    ]
+];
+    const vocabulary = [
+    [
+        [
+            "этаж",
+            "floor"
+        ],
+        [
+            "на",
+            "on"
+        ],
+        [
+            "офис",
+            "office"
+        ],
+        [
+            "находится",
+            "is located"
+        ],
+        [
+            "лифт",
+            "elevator"
+        ]
+    ],
+    [
+        [
+            "линия",
+            "line"
+        ],
+        [
+            "магазин",
+            "shop"
+        ],
+        [
+            "аптека",
+            "pharmacy"
+        ],
+        [
+            "находится",
+            "is located"
+        ]
+    ],
+    [
+        [
+            "автобус",
+            "bus"
+        ],
+        [
+            "трамвай",
+            "tram"
+        ],
+        [
+            "номер",
+            "number"
+        ],
+        [
+            "остановка",
+            "stop"
+        ],
+        [
+            "проедьте",
+            "travel"
+        ],
+        [
+            "садитесь",
+            "board"
+        ]
+    ],
+    [
+        [
+            "выход",
+            "exit"
+        ],
+        [
+            "через",
+            "through"
+        ],
+        [
+            "выходите",
+            "exit"
+        ],
+        [
+            "садитесь",
+            "board"
+        ],
+        [
+            "автобус",
+            "bus"
+        ],
+        [
+            "проедьте",
+            "travel"
+        ],
+        [
+            "остановка",
+            "stop"
+        ],
+        [
+            "офис",
+            "office"
+        ],
+        [
+            "этаж",
+            "floor"
+        ]
+    ]
+];
+    const notes = [
+    "На + ordinal in the prepositional case describes the floor.",
+    "Линия is feminine: notice первой and третьей. These numbered street lines occur in St. Petersburg.",
+    "Номер + cardinal identifies a route. Stops are counted with cardinal numbers.",
+    "Через takes the accusative; на with a stationary location takes the prepositional."
+];
+    const root = document.querySelector('[data-loc-root]');
+    const support = document.getElementById('d3-address-locations-support');
+    const q = name => root.querySelector('[data-loc-' + name + ']');
+    const sq = name => support.querySelector('[data-loc-' + name + ']');
+    const key = 'numbers-locations-v1';
+    let state = {};
+    try {
+        state = JSON.parse(localStorage.getItem(key) || '{}') || {};
+    } catch (error) {
+        state = {};
+    }
+    state.areas ||= {};
+    let area = Number(state.area) || 0;
+    let detailText = '';
+    const fields = [...root.querySelectorAll('[data-loc-field]')];
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify(state));
+        } catch (error) {
+            sq('audio-status').textContent = 'Progress could not be saved in this browser.';
+        }
+    }
+    function group() {
+        return state.areas[area] ||= {more: false, core: 0, extra: 3, slots: {}};
+    }
+    function slot() {
+        return group().more ? group().extra : group().core;
+    }
+    function record() {
+        return group().slots[slot()] ||= {variant: 0, used: [0], answers: {}, done: false};
+    }
+    function current() {
+        return bank[area][slot()][record().variant];
+    }
+    function stopAudio() {
+        window.speechSynthesis?.cancel();
+        sq('audio-status').textContent = '';
+    }
+    function speak(text, rate) {
+        stopAudio();
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            sq('audio-status').textContent = 'Russian audio is unavailable in this browser.';
+            return;
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ru-RU';
+        utterance.rate = rate;
+        const voice = speechSynthesis.getVoices().find(v => /^ru/i.test(v.lang));
+        if (voice) utterance.voice = voice;
+        utterance.onerror = event => {
+            if (!['interrupted', 'canceled'].includes(event.error)) {
+                sq('audio-status').textContent = 'Audio could not play. Please retry.';
+            }
+        };
+        speechSynthesis.speak(utterance);
+    }
+    function detail(ru, en, note) {
+        detailText = ru;
+        sq('detail').hidden = false;
+        sq('feedback').hidden = true;
+        support.querySelector('h3').textContent = 'Vocabulary & Discovery';
+        sq('word').textContent = ru;
+        sq('meaning').textContent = en;
+        sq('note').textContent = note;
+    }
+    function feedback(message, reveal = false) {
+        sq('detail').hidden = true;
+        sq('feedback').hidden = false;
+        support.querySelector('h3').textContent = 'Location Verification';
+        sq('message').textContent = message;
+        sq('russian').textContent = reveal ? current().ru : '';
+        sq('english').textContent = reveal ? current().en : '';
+    }
+    function discover(index) {
+        const example = examples[area][index];
+        detail(example[0], example[1], notes[area]);
+    }
+    function counts() {
+        root.querySelectorAll('[data-loc-count]').forEach((label, i) => {
+            const slots = state.areas[i]?.slots || {};
+            label.textContent = `${[0, 1, 2].filter(n => slots[n]?.done).length}/3`;
+        });
+        const indices = group().more ? [3, 4, 5, 6] : [0, 1, 2];
+        const done = indices.filter(n => group().slots[n]?.done).length;
+        q('progress').textContent = `${done}/${indices.length} complete${done === indices.length ? ' — Complete!' : ''}`;
+        root.querySelectorAll('[data-loc-slot]').forEach(button => {
+            const n = Number(button.dataset.locSlot);
+            button.textContent = `Exercise ${n + 1}${group().slots[n]?.done ? ' ✓' : ''}`;
+        });
+    }
+    function render() {
+        const g = group();
+        const r = record();
+        const row = current();
+        root.querySelectorAll('[data-loc-area]').forEach(button => {
+            button.setAttribute('aria-pressed', String(Number(button.dataset.locArea) === area));
+        });
+        support.querySelectorAll('[data-loc-vocab-area]').forEach(panel => {
+            panel.hidden = Number(panel.dataset.locVocabArea) !== area;
+        });
+        q('title').textContent = g.more ? 'Additional Practice — Hear It, Navigate' : 'Core Practice — Hear It, Navigate';
+        q('more').textContent = g.more ? 'Return to Core Practice' : 'I Want More!';
+        root.querySelectorAll('[data-loc-slot]').forEach(button => {
+            const n = Number(button.dataset.locSlot);
+            button.hidden = g.more ? n < 3 : n >= 3;
+            button.setAttribute('aria-pressed', String(n === slot()));
+        });
+        fields.forEach((label, i) => {
+            const field = row.fields[i];
+            label.hidden = !field;
+            const select = label.querySelector('select');
+            delete select.dataset.result;
+            if (!field) return;
+            label.querySelector('span').textContent = field[0];
+            select.setAttribute('aria-label', field[0]);
+            [...select.options].forEach(option => {
+                const unavailable = Number(option.value) > field[2];
+                option.hidden = unavailable;
+                option.disabled = unavailable;
+            });
+            select.value = r.answers[i] || '';
+            if (r.done && Number(select.value) === field[1]) select.dataset.result = 'good';
+        });
+        q('instruction').textContent = area === 3 ? 'Listen and follow the directions in order.' : 'Listen and identify the correct location or route.';
+        counts();
+        discover(0);
+        if (r.done && row.fields.every((f, i) => Number(r.answers[i]) === f[1])) {
+            feedback('Location confirmed!', true);
+        }
+        save();
+    }
+    root.querySelectorAll('[data-loc-area]').forEach(button => button.addEventListener('click', () => {
+        stopAudio();
+        area = Number(button.dataset.locArea);
+        state.area = area;
+        render();
+    }));
+    root.querySelectorAll('[data-loc-slot]').forEach(button => button.addEventListener('click', () => {
+        stopAudio();
+        group()[group().more ? 'extra' : 'core'] = Number(button.dataset.locSlot);
+        render();
+    }));
+    q('more').addEventListener('click', () => {
+        stopAudio();
+        group().more = !group().more;
+        render();
+    });
+    support.querySelectorAll('[data-loc-vocab]').forEach(button => button.addEventListener('click', () => {
+        stopAudio();
+        const [a, n] = button.dataset.locVocab.split('-').map(Number);
+        const [ru, en] = vocabulary[a][n];
+        detail(ru, en, notes[a]);
+    }));
+    support.querySelectorAll('[data-loc-detail-rate]').forEach(button => button.addEventListener('click', () => {
+        speak(detailText, Number(button.dataset.locDetailRate));
+    }));
+    root.querySelectorAll('[data-loc-rate]').forEach(button => button.addEventListener('click', () => {
+        feedback('Listen and select the requested numbers.');
+        speak(current().ru, Number(button.dataset.locRate));
+    }));
+    fields.forEach((label, i) => label.querySelector('select').addEventListener('change', event => {
+        record().answers[i] = event.target.value;
+        delete event.target.dataset.result;
+        feedback('Verify your selections when ready.');
+        save();
+    }));
+    q('verify').addEventListener('click', () => {
+        const row = current();
+        const r = record();
+        let correct = true;
+        row.fields.forEach((field, i) => {
+            const select = fields[i].querySelector('select');
+            const match = Number(select.value) === field[1];
+            select.dataset.result = match ? 'good' : 'retry';
+            correct = correct && match;
+        });
+        if (correct) r.done = true;
+        feedback(correct ? 'Location confirmed!' : 'Listen again and check the amber selections.', correct);
+        counts();
+        save();
+    });
+    q('reset').addEventListener('click', () => {
+        stopAudio();
+        const r = record();
+        let choices = bank[area][slot()].map((_, i) => i).filter(i => !r.used.includes(i));
+        if (!choices.length) {
+            r.used = [r.variant];
+            choices = bank[area][slot()].map((_, i) => i).filter(i => i !== r.variant);
+        }
+        r.variant = choices[Math.floor(Math.random() * choices.length)];
+        r.used.push(r.variant);
+        r.answers = {};
+        r.done = false;
+        render();
+        feedback('New scenario ready. Listen when you are ready.');
+    });
+    document.querySelectorAll('#door3-addresses-locations [data-d3-address-close], #door3-addresses-locations [data-d3-address-mode], #door3-addresses-locations [data-door3-target]').forEach(button => {
+        button.addEventListener('click', stopAudio);
+    });
+    render();
+})();
+
+
+// DOOR 3 — TELEPHONE HISTORY MUSEUM: vocabulary and pronunciation.
+(() => {
+    document.querySelectorAll('.d3-museum').forEach((museum) => {
+        let selected = '';
+        let selectedButton = null;
+        const status = museum.querySelector('[data-museum-status]');
+        const rates = museum.querySelectorAll('[data-museum-rate]');
+        function speak(rate) {
+            if (!selected) {
+                return;
+            }
+            if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+                status.textContent = 'Audio is unavailable in this browser.';
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(selected.replace(/\u0301/g, ''));
+            utterance.lang = 'ru-RU';
+            utterance.rate = rate;
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith('ru'));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            status.textContent = '';
+            utterance.onerror = (event) => {
+                if (event.error !== 'interrupted' && event.error !== 'canceled') {
+                    status.textContent = 'Russian audio could not play. Check your browser voice settings.';
+                }
+            };
+            window.speechSynthesis.speak(utterance);
+        }
+        museum.querySelectorAll('[data-museum-ru]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const meaning = button.nextElementSibling;
+                if (!meaning.hidden) {
+                    meaning.hidden = true;
+                    button.setAttribute('aria-expanded', 'false');
+                    if (selectedButton === button) {
+                        selected = '';
+                        selectedButton = null;
+                        museum.querySelector('[data-museum-selected]').textContent = '—';
+                        museum.querySelector('[data-museum-meaning]').textContent = 'Select a Russian expression.';
+                        rates.forEach((control) => {
+                            control.disabled = true;
+                        });
+                        if (window.speechSynthesis) {
+                            window.speechSynthesis.cancel();
+                        }
+                    }
+                    return;
+                }
+                selectedButton = button;
+                selected = button.dataset.museumRu;
+                museum.querySelector('[data-museum-selected]').textContent = selected;
+                museum.querySelector('[data-museum-meaning]').textContent = button.dataset.museumEn;
+                meaning.textContent = button.dataset.museumEn;
+                meaning.hidden = false;
+                button.setAttribute('aria-expanded', 'true');
+                rates.forEach((control) => {
+                    control.disabled = false;
+                });
+                speak(1);
+            });
+        });
+        rates.forEach((control) => {
+            control.addEventListener('click', () => speak(Number(control.dataset.museumRate)));
+        });
+        museum.addEventListener('close', () => {
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+        });
+    });
+})();
+
+// Russian Telephones Through Time — all controls and slides authored in HTML.
+(() => {
+    const open = document.getElementById('d3-gallery-open');
+    const content = document.getElementById('d3-gallery-content');
+    if (!open || !content) {
+        return;
+    }
+    const slides = [...content.querySelectorAll('.d3-gallery-slide')];
+    const timeline = [...content.querySelectorAll('[data-gallery-index]')];
+    const prev = document.getElementById('d3-gallery-prev');
+    const next = document.getElementById('d3-gallery-next');
+    const count = document.getElementById('d3-gallery-count');
+    let index = 0;
+    function showSlide(value) {
+        index = Math.max(0, Math.min(slides.length - 1, value));
+        slides.forEach((slide, i) => {
+            slide.hidden = i !== index;
+        });
+        timeline.forEach((button, i) => {
+            button.setAttribute('aria-current', String(i === index));
+        });
+        count.textContent = `${index + 1} of ${slides.length}`;
+        prev.disabled = index === 0;
+        next.disabled = index === slides.length - 1;
+        const active = timeline[index];
+        const track = active.parentElement;
+        track.scrollLeft = active.offsetLeft - track.firstElementChild.offsetLeft - track.clientWidth / 2 + active.offsetWidth / 2;
+    }
+    function setOpen(value) {
+        content.hidden = !value;
+        open.setAttribute('aria-expanded', String(value));
+        open.textContent = value ? 'Hide Telephone Gallery' : 'Explore Russian Telephones Through Time';
+        if (value) {
+            showSlide(index);
+        } else {
+            open.focus();
+        }
+    }
+    open.addEventListener('click', () => setOpen(content.hidden));
+    document.getElementById('d3-gallery-close').addEventListener('click', () => setOpen(false));
+    prev.addEventListener('click', () => showSlide(index - 1));
+    next.addEventListener('click', () => showSlide(index + 1));
+    timeline.forEach(button => {
+        button.addEventListener('click', () => showSlide(Number(button.dataset.galleryIndex)));
+    });
+})();
+
+// Russian Payphones Through Time — all controls and slides authored in HTML.
+(() => {
+    const open = document.getElementById('d3-pay-gallery-open');
+    const content = document.getElementById('d3-pay-gallery-content');
+    if (!open || !content) {
+        return;
+    }
+    const slides = [...content.querySelectorAll('.d3-gallery-slide')];
+    const timeline = [...content.querySelectorAll('[data-gallery-index]')];
+    const prev = document.getElementById('d3-pay-gallery-prev');
+    const next = document.getElementById('d3-pay-gallery-next');
+    const count = document.getElementById('d3-pay-gallery-count');
+    let index = 0;
+    function showSlide(value) {
+        index = Math.max(0, Math.min(slides.length - 1, value));
+        slides.forEach((slide, i) => {
+            slide.hidden = i !== index;
+        });
+        timeline.forEach((button, i) => {
+            button.setAttribute('aria-current', String(i === index));
+        });
+        count.textContent = `${index + 1} of ${slides.length}`;
+        prev.disabled = index === 0;
+        next.disabled = index === slides.length - 1;
+        const active = timeline[index];
+        const track = active.parentElement;
+        track.scrollLeft = active.offsetLeft - track.firstElementChild.offsetLeft - track.clientWidth / 2 + active.offsetWidth / 2;
+    }
+    function setOpen(value) {
+        content.hidden = !value;
+        open.setAttribute('aria-expanded', String(value));
+        open.textContent = value ? 'Hide Payphone Gallery' : 'Explore Russian Payphones Through Time';
+        if (value) {
+            showSlide(index);
+        } else {
+            open.focus();
+        }
+    }
+    open.addEventListener('click', () => setOpen(content.hidden));
+    document.getElementById('d3-pay-gallery-close').addEventListener('click', () => setOpen(false));
+    prev.addEventListener('click', () => showSlide(index - 1));
+    next.addEventListener('click', () => showSlide(index + 1));
+    timeline.forEach(button => {
+        button.addEventListener('click', () => showSlide(Number(button.dataset.galleryIndex)));
+    });
+})();
+
+// Inside a Soviet Public Calling Center — all controls and slides authored in HTML.
+(() => {
+    const open = document.getElementById('d3-call-gallery-open');
+    const content = document.getElementById('d3-call-gallery-content');
+    if (!open || !content) {
+        return;
+    }
+    const slides = [...content.querySelectorAll('.d3-gallery-slide')];
+    const timeline = [...content.querySelectorAll('[data-gallery-index]')];
+    const prev = document.getElementById('d3-call-gallery-prev');
+    const next = document.getElementById('d3-call-gallery-next');
+    const count = document.getElementById('d3-call-gallery-count');
+    let index = 0;
+    function showSlide(value) {
+        index = Math.max(0, Math.min(slides.length - 1, value));
+        slides.forEach((slide, i) => {
+            slide.hidden = i !== index;
+        });
+        timeline.forEach((button, i) => {
+            button.setAttribute('aria-current', String(i === index));
+        });
+        count.textContent = `${index + 1} of ${slides.length}`;
+        prev.disabled = index === 0;
+        next.disabled = index === slides.length - 1;
+        const active = timeline[index];
+        const track = active.parentElement;
+        track.scrollLeft = active.offsetLeft - track.firstElementChild.offsetLeft - track.clientWidth / 2 + active.offsetWidth / 2;
+    }
+    function setOpen(value) {
+        content.hidden = !value;
+        open.setAttribute('aria-expanded', String(value));
+        open.textContent = value ? 'Hide Calling Center Gallery' : 'Explore Inside a Soviet Public Calling Center';
+        if (value) {
+            showSlide(index);
+        } else {
+            open.focus();
+        }
+    }
+    open.addEventListener('click', () => setOpen(content.hidden));
+    document.getElementById('d3-call-gallery-close').addEventListener('click', () => setOpen(false));
+    prev.addEventListener('click', () => showSlide(index - 1));
+    next.addEventListener('click', () => showSlide(index + 1));
+    timeline.forEach(button => {
+        button.addEventListener('click', () => showSlide(Number(button.dataset.galleryIndex)));
+    });
+})();
+
+
+// Door 4 — Transporter Room. All controls are authored in HTML.
+(() => {
+    const root = document.getElementById("numbers-door-four-landing");
+    const scene = root.querySelector(".tr-scene");
+    const people = [...root.querySelectorAll(".tr-person")];
+    const status = root.querySelector(".tr-status");
+    const start = root.querySelector(".tr-start");
+    const targets = [...root.querySelectorAll("[data-tr-world]")];
+    const sound = root.querySelector(".tr-sound");
+    let world = "";
+    let timers = [];
+    const audio = root.querySelector(".tr-audio");
+    let busy = false;
+
+    function pose(number) {
+        people.forEach((person) => {
+            person.classList.remove("is-fading");
+            person.classList.toggle("is-current", Number(person.dataset.trPose) === number);
+        });
+    }
+
+    function later(callback, delay) {
+        timers.push(window.setTimeout(callback, delay));
+    }
+
+    function stopSound() {
+        audio.pause();
+        audio.currentTime = 0;
+    }
+
+    function playSound() {
+        if (!sound.checked) {
+            return;
+        }
+        stopSound();
+        audio.play().catch((error) => {
+            console.warn("Transporter audio unavailable:", error);
+        });
+    }
+
+    function reset() {
+        timers.forEach((timer) => window.clearTimeout(timer));
+        timers = [];
+        stopSound();
+        busy = false;
+        world = "";
+        scene.classList.remove("is-powered", "is-dematerialized");
+        scene.classList.add("has-person");
+        pose(2);
+        targets.forEach((target) => {
+            target.disabled = false;
+            target.setAttribute("aria-pressed", "false");
+        });
+        start.disabled = true;
+        status.textContent = "Select a destination.";
+    }
+
+    targets.forEach((target) => {
+        target.addEventListener("click", () => {
+            if (busy) {
+                return;
+            }
+            world = target.dataset.trWorld;
+            targets.forEach((item) => {
+                item.setAttribute("aria-pressed", String(item === target));
+            });
+            pose(2);
+            scene.classList.add("has-person");
+            start.disabled = false;
+            status.textContent = `${world} selected. Initiate transport when ready.`;
+        });
+    });
+
+    start.addEventListener("click", () => {
+        if (!world || busy) {
+            return;
+        }
+        busy = true;
+        start.disabled = true;
+        targets.forEach((target) => {
+            target.disabled = true;
+        });
+        status.textContent = "Energizing transporter…";
+        scene.classList.add("is-powered");
+        scene.querySelector(".tr-person.is-current")?.classList.add("is-fading");
+        playSound();
+        later(stopSound, 3000);
+
+        later(() => {
+            const destination = document.getElementById(`tr-arrival-${world.toLowerCase()}`);
+            stopSound();
+            if (!destination) {
+                status.textContent = "Destination unavailable. Reset to try again.";
+                return;
+            }
+            destination.classList.remove("is-arriving");
+            root.hidden = true;
+            destination.hidden = false;
+            destination.classList.add("is-arriving");
+            destination.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 5000);
+    });
+
+    document.querySelectorAll("[data-tr-return]").forEach((button) => {
+        button.addEventListener("click", () => {
+            button.closest(".tr-arrival").hidden = true;
+            reset();
+            root.hidden = false;
+            root.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    });
+
+    root.querySelector(".tr-reset").addEventListener("click", reset);
+    root.querySelector("[data-door-back]").addEventListener("click", reset);
+    sound.addEventListener("change", () => {
+        if (!sound.checked) {
+            stopSound();
+        }
+    });
+    new MutationObserver(() => {
+        if (root.hidden) {
+            reset();
+        }
+    }).observe(root, { attributes: true, attributeFilter: ["hidden"] });
+    reset();
+})();
+
+// Saturn — Anton correspondence. All controls are authored in HTML.
+function initSaturnLetter(name, letter) {
+    const root = document.getElementById(`sa-${name}`);
+    const arrival = document.getElementById("tr-arrival-saturn");
+    if (!root || !arrival) {
+        return;
+    }
+    const vocab = root.querySelector(".sa-vocab");
+    const questions = [...root.querySelectorAll(".sa-question")];
+    const status = root.querySelector(".sa-status");
+    const key = `numbers-saturn-${name}-v1`;
+    let done = new Set();
+    let selected = "";
+    let activeWord = null;
+    try {
+        done = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+    } catch (error) {
+        done = new Set();
+    }
+    const lower = root.querySelector(".sa-lower");
+    const quiz = root.querySelector(".sa-quiz");
+    let questionIndex = 0;
+    let sentenceIndex = 0;
+    let letterRate = 0.9;
+    let playing = false;
+    let generation = 0;
+    const sentences = letter.match(/[^.!?]+[.!?]?/g).map(text => text.trim());
+    function stop() {
+        playing = false;
+        generation++;
+        window.speechSynthesis?.cancel();
+    }
+    document.addEventListener("saturn-pause-narration", () => {
+        if (!root.hidden) stop();
+    });
+    function playLetter() {
+        stop();
+        playing = true;
+        const token = generation;
+        function nextSentence() {
+            if (!playing || token !== generation) return;
+            if (sentenceIndex >= sentences.length) {
+                playing = false;
+                status.textContent = "";
+                return;
+            }
+            speak(sentences[sentenceIndex], letterRate, () => {
+                if (token !== generation || !playing) return;
+                sentenceIndex++;
+                nextSentence();
+            });
+        }
+        nextSentence();
+    }
+    function showQuestion() {
+        lower.hidden = false;
+        vocab.hidden = true;
+        quiz.hidden = false;
+        questions.forEach((question, index) => {
+            question.hidden = index !== questionIndex;
+        });
+        root.querySelector(".sa-counter").textContent = questionIndex < 12
+            ? `Quick Check — ${questionIndex + 1} of 12`
+            : `Applied Challenge — ${questionIndex - 11} of 4`;
+        root.querySelector('[data-sa-action="previous"]').disabled = questionIndex === 0;
+        root.querySelector('[data-sa-action="next"]').disabled = questionIndex === questions.length - 1;
+    }
+    function speak(text, rate, onEnd) {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            status.textContent = "Audio is unavailable in this browser.";
+            return;
+        }
+        const utterance = new SpeechSynthesisUtterance(text.replace(/\u0301/g, ""));
+        utterance.lang = "ru-RU";
+        utterance.rate = rate;
+        const voice = speechSynthesis.getVoices().find(item => /^ru/i.test(item.lang));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        utterance.onend = onEnd || null;
+        utterance.onerror = () => {
+            status.textContent = "Audio interrupted or unavailable.";
+        };
+        status.textContent = "";
+        speechSynthesis.speak(utterance);
+    }
+    function render() {
+        questions.forEach((question, index) => {
+            const correct = done.has(index);
+            question.querySelectorAll("button").forEach(button => {
+                button.classList.toggle("is-correct", correct && button.dataset.saCorrect === "true");
+            });
+            question.querySelector(".sa-feedback").textContent = correct ? "Correct!" : "";
+        });
+        const quick = questions.slice(0, 12).filter((_, index) => done.has(index)).length;
+        const applied = questions.slice(12).filter((_, index) => done.has(index + 12)).length;
+        root.querySelector(".sa-progress").textContent = `Quick Check: ${quick}/12 · Applied Challenge: ${applied}/4${quick === 12 && applied === 4 ? " · Letter Complete!" : ""}`;
+        try {
+            localStorage.setItem(key, JSON.stringify([...done]));
+        } catch (error) {
+            // Progress remains available during this visit.
+        }
+    }
+    root.addEventListener("click", event => {
+        const button = event.target.closest("button");
+        if (!button) {
+            return;
+        }
+        if (button.dataset.saLetter) {
+            stop();
+            lower.hidden = false;
+            vocab.hidden = true;
+            quiz.hidden = true;
+            document.querySelectorAll("#tr-arrival-saturn .tr-arrival-panel").forEach(panel => {
+                panel.hidden = panel.id !== `sa-${button.dataset.saLetter}`;
+            });
+            return;
+        }
+        if (button.matches(".sa-word")) {
+            activeWord = button;
+            selected = button.dataset.saSay;
+            vocab.querySelector(".sa-vword").textContent = selected;
+            vocab.querySelector(".sa-meaning").textContent = button.dataset.saMeaning;
+            vocab.querySelectorAll(".sa-chain").forEach(chain => {
+                chain.hidden = chain.dataset.saChain !== button.dataset.saKey;
+            });
+            lower.hidden = false;
+            quiz.hidden = true;
+            vocab.hidden = false;
+            const speaking = vocab.querySelector(".nf-speaking");
+            speaking.dataset.nfTarget = selected;
+            speaking.querySelector(".nf-heard").hidden = true;
+            speaking.querySelector(".nf-transcript").textContent = "—";
+            nfFeedback(speaking, "");
+            return;
+        }
+        if (button.dataset.saSegment) {
+            stop();
+            speak(button.dataset.saSegment, 0.7);
+            return;
+        }
+        if (button.hasAttribute("data-sa-correct")) {
+            const question = button.closest(".sa-question");
+            const index = Number(question.dataset.saQuestion);
+            if (button.dataset.saCorrect === "true") {
+                done.add(index);
+                render();
+            } else if (!done.has(index)) {
+                question.querySelector(".sa-feedback").textContent = "Not quite. Check the letter and try again.";
+            }
+            return;
+        }
+        switch (button.dataset.saAction) {
+            case "normal":
+                sentenceIndex = 0;
+                letterRate = 0.9;
+                playLetter();
+                break;
+            case "slow":
+                sentenceIndex = 0;
+                letterRate = 0.65;
+                playLetter();
+                break;
+            case "stop":
+                stop();
+                break;
+            case "wordnormal":
+                stop();
+                speak(selected, 0.9);
+                break;
+            case "wordslow":
+                stop();
+                speak(selected, 0.65);
+                break;
+            case "resume":
+                if (!playing && sentenceIndex < sentences.length) playLetter();
+                break;
+            case "quiz":
+                showQuestion();
+                break;
+            case "previous":
+                questionIndex = Math.max(0, questionIndex - 1);
+                showQuestion();
+                break;
+            case "next":
+                questionIndex = Math.min(questions.length - 1, questionIndex + 1);
+                showQuestion();
+                break;
+            case "vclose":
+                lower.hidden = false;
+            vocab.hidden = true;
+            quiz.hidden = true;
+                break;
+            case "translation": {
+                const translation = root.querySelector(".sa-translation");
+                translation.hidden = !translation.hidden;
+                root.querySelector(".sa-paper").hidden = !translation.hidden;
+                button.textContent = translation.hidden ? "Show English" : "Hide English";
+                button.setAttribute("aria-expanded", String(!translation.hidden));
+                break;
+            }
+            case "reset":
+                done.clear();
+                render();
+                break;
+            case "top":
+                root.scrollIntoView({ behavior: "smooth" });
+                break;
+
+        }
+    });
+    new MutationObserver(() => {
+        if (arrival.hidden) {
+            stop();
+            lower.hidden = false;
+            vocab.hidden = true;
+            quiz.hidden = true;
+            vocab.hidden = true;
+            sentenceIndex = 0;
+        }
+    }).observe(arrival, { attributes: true, attributeFilter: ["hidden"] });
+    render();
+}
+
+initSaturnLetter("anton", "Привет, Антон! Как дела? У меня отличная новость! У меня новая квартира! Я хочу рассказать тебе о ней. Номер моего дома — четырнадцать, а номер квартиры — сорок два. Я живу на пятом этаже. Здесь нет лифта, поэтому я каждый день поднимаюсь по восемьдесят ступенькам! Квартира не очень большая, всего сорок пять квадратных метров. В ней три комнаты: одна гостиная, одна спальня и одна маленькая кухня. Гостиная — восемнадцать квадратных метров, спальня — четырнадцать квадратных метров, а кухня — восемь квадратных метров. Здесь четыре больших окна, поэтому в комнатах много света. У меня также есть новый номер телефона. Пожалуйста, запиши его: пять пять пять, двадцать три, восемьдесят девять. Позвони мне, как будет время! Приходи в гости в субботу в шесть часов. Твой друг, Миша");
+initSaturnLetter("natasha", "Привет, Наташа! Как твои дела? Я хочу рассказать тебе о моей новой работе на северной научной станции. Это огромное место, и работа очень интересная. Здесь работает много специалистов: сто двадцать учёных и восемьдесят пять инженеров. Вместе это двести пять человек! Я работаю в лаборатории номер триста четыре. В нашей лаборатории есть пятнадцать мощных компьютеров и сорок два научных прибора. У меня плотный график. Я работаю восемь часов в день, пять дней в неделю. Получается сорок часов каждую неделю. Зарплата здесь хорошая. Мой месячный оклад — девяносто пять тысяч рублей. Мои ежедневные расходы небольшие: я трачу около четыреста пятьдесят рублей на еду и сто пятьдесят рублей на транспорт. Итого я трачу шестьсот рублей в день, а остальное откладываю! Напиши мне скоро и расскажи свои новости. Всего хорошего, Миша");
+initSaturnLetter("sonya", "Привет, Соня! Угадай, где я? Я пишу тебе с Марса! Моя новая научная станция находится в двухстах двадцати пяти миллионах километров от Земли. Здесь невероятный новый мир. Погода снаружи экстремальная. Днём температура минус двадцать градусов, а ночью она падает до минус восемьдесят пять градусов! Это намного холоднее, чем зима в Москве. Наша научная станция очень большая, чтобы мы могли жить комфортно. Она пятьсот метров в длину, триста метров в ширину и двадцать пять метров в высоту. У нас также есть шесть быстрых исследовательских шаттлов снаружи. Вчера, я летал на шаттле к большому кратеру в ста двадцати километрах отсюда. Путь занял всего сорок пять минут. На следующей неделе мы планируем проехать четыреста пятьдесят километров на север, что займёт около трёх часов. Я скучаю по Земле, но это место потрясающее. Напиши мне, когда сможешь! С теплом, Миша");
+
+// Aureon — shared conversation controller
+function initAureonConversation(sessionNumber, script, storageKey) {
+    const root = document.getElementById('tr-arrival-aureon');
+    const session = root.querySelector(`[data-au-session="${sessionNumber}"]`);
+    const $ = s => session.querySelector(s);
+    const all = s => [...session.querySelectorAll(s)];
+    const questions = all('.au-question');
+    let answers = {};
+    try { answers = JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch (error) {}
+    let question = 0, step = 0, token = 0, word = '';
+    const synth = window.speechSynthesis;
+    let activeLine = -1;
+    let playbackRate = 1;
+    function highlightLine() {
+        all('.au-active').forEach(el => el.classList.remove('au-active'));
+        if (step !== 3 || activeLine < 0) return;
+        const line = all('[data-au-line]')[activeLine];
+        if (!line) return;
+        line.classList.add('au-active');
+        const pane = line.parentElement;
+        pane.scrollTop = line.offsetTop - pane.firstElementChild.offsetTop;
+    }
+    function speakerVoice(index) {
+        const voices = synth.getVoices().filter(v => /^ru/i.test(v.lang));
+        const female = voices.find(v => /female|irina|svetlana|milena|tatyana|katya|anna|ирина|светлана|милена|татьяна|анна/i.test(v.name));
+        const male = voices.find(v => /\bmale\b|pavel|dmitry|dmitri|yuri|maxim|mikhail|павел|дмитрий|юрий|максим|михаил/i.test(v.name));
+        const anna = female || voices.find(v => v !== male) || voices[0];
+        const preferredEric = voices.find(v => /\beric\b|эрик/i.test(v.name));
+        const eric = preferredEric || male || voices.find(v => v !== anna) || anna;
+        return index % 2 === 0 ? anna : eric;
+    }
+    function stop() {
+        token++;
+        activeLine = -1;
+        synth?.cancel();
+        if (synth?.paused) synth.resume();
+        all('.au-active').forEach(el => el.classList.remove('au-active'));
+        $('.au-status').textContent = '';
+    }
+    function speak(text, rate, onstart, onend, index = 0) {
+        if (!synth) { $('.au-status').textContent = 'Audio unavailable.'; return; }
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ru-RU';
+        const isEric = index % 2 !== 0;
+        u.rate = isEric ? rate * 0.94 : rate;
+        const voice = speakerVoice(index);
+        if (voice) {
+            u.voice = voice;
+        }
+        if (isEric) {
+            // A deeper, more measured voice, even with a native male voice.
+            u.pitch = voice && voice !== speakerVoice(0) && /\bmale\b|eric|pavel|dmitry|dmitri|yuri|maxim|mikhail|эрик|павел|дмитрий|юрий|максим|михаил/i.test(voice.name) ? 0.85 : 0.50;
+        } else if (!voice || speakerVoice(0) === speakerVoice(1)) {
+            u.pitch = 1.12;
+        }
+        u.onstart = onstart;
+        u.onend = onend;
+        u.onerror = () => { $('.au-status').textContent = 'Audio interrupted or unavailable.'; };
+        synth.speak(u);
+    }
+    function play(rate, start = 0, single = false) {
+        stop();
+        const current = token;
+        playbackRate = rate;
+        function next(i) {
+            if (current !== token || i >= script.length) return;
+            speak(script[i], rate, () => {
+                if (current !== token) return;
+                activeLine = i;
+                highlightLine();
+            }, () => {
+                if (current !== token) return;
+                if (!single && i + 1 < script.length) next(i + 1);
+                else {
+                    activeLine = -1;
+                    highlightLine();
+                    $('.au-status').textContent = '';
+                }
+            }, i);
+        }
+        next(start);
+    }
+    function render() {
+        questions.forEach((q,i) => {
+            q.hidden = i !== question;
+            q.querySelectorAll('[data-au-choice]').forEach(b => b.setAttribute('aria-pressed', String(answers[i] === Number(b.dataset.auChoice))));
+        });
+        const count = questions.filter((q,i) => answers[i] === Number(q.dataset.answer)).length;
+        $('.au-progress').textContent = `${count} / ${questions.length} correct`;
+        $('.au-feedback').textContent = answers[question] === undefined ? '' : answers[question] === Number(questions[question].dataset.answer) ? 'Correct!' : 'Listen again and try once more.';
+        $('[data-au-prev]').disabled = question === 0;
+        $('[data-au-next]').disabled = question === questions.length - 1;
+    }
+    function showStep(n) {
+        step = n;
+        all('[data-au-pane]').forEach(p => p.hidden = Number(p.dataset.auPane) !== n);
+        all('[data-au-step]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.auStep) === n)));
+        const connectGuide = 'Select <strong>Connect</strong> to read the English translation while listening to the Russian conversation. Follow the highlighted sentences as they are spoken.';
+        const exploreGuide = 'Select <strong>Explore</strong> to read the Russian transcript while listening. Click any interactive word or phrase to discover its meaning, hear its pronunciation, and select <strong>Explore Why?</strong> for a deeper understanding.';
+        const instructions = [
+            connectGuide + '<br>' + exploreGuide,
+            'Answer the questions about what you heard. Replay the transmission whenever needed.',
+            exploreGuide + '<br>' + connectGuide,
+            connectGuide + '<br>' + exploreGuide
+        ];
+        $('.au-instructions').innerHTML = instructions[n];
+        highlightLine();
+        render();
+    }
+    root.addEventListener('click', event => {
+        const b = event.target.closest('button');
+        if (!b) return;
+        const d = b.dataset;
+        if ('auOpen' in d) {
+            if (!session.hidden) stop();
+            session.hidden = Number(d.auOpen) !== sessionNumber;
+            if (!session.hidden) showStep(0);
+            return;
+        }
+        if ('trReturn' in d || 'doorBack' in d) {
+            if (!session.hidden) stop();
+            return;
+        }
+        if (!session.contains(b) || session.hidden) return;
+        if ('auHelp' in d) {
+            const help = b.nextElementSibling;
+            help.hidden = !help.hidden;
+            b.setAttribute('aria-expanded', String(!help.hidden));
+        }
+        if ('auStep' in d) showStep(Number(d.auStep));
+        if ('auPlay' in d) play(Number(d.auPlay));
+        if ('auStop' in d) stop();
+        if ('auPause' in d && synth) { if (synth.paused) synth.resume(); else synth.pause(); }
+        if ('auLine' in d) play(playbackRate, Number(d.auLine), true);
+        if ('auPrev' in d) { question--; render(); }
+        if ('auNext' in d) { question++; render(); }
+        if ('auChoice' in d) { answers[question] = Number(d.auChoice); render(); }
+        if ('auReset' in d) { answers = {}; question = 0; render(); }
+        if ('auChoice' in d || 'auReset' in d) { try { localStorage.setItem(storageKey, JSON.stringify(answers)); } catch (error) {} }
+        if ('auMeaning' in d) { word = b.textContent; $('.au-word-label').textContent = word; $('.au-meaning').textContent = d.auMeaning; }
+        if ('auWordplay' in d && word) { stop(); speak(word, Number(d.auWordplay), null, null); }
+        if ('trReturn' in d || 'doorBack' in d) stop();
+    });
+    new MutationObserver(() => { if (root.hidden && !session.hidden) stop(); }).observe(root, { attributes: true, attributeFilter: ['hidden'] });
+    showStep(0);
+}
+
+initAureonConversation(1, [
+    "Во сколько ты встаёшь?",
+    "Я встаю в семь часов.",
+    "Сколько чашек кофе ты пьёшь утром?",
+    "Две чашки.",
+    "Где ты работаешь?",
+    "На третьем этаже, в комнате номер двадцать четыре.",
+    "Сколько часов ты работаешь?",
+    "Восемь часов в день.",
+    "А когда обед?",
+    "В час дня.",
+    "Увидимся в шесть?",
+    "Да, до встречи!"
+], 'aureon-first-contact-v1');
+
+initAureonConversation(2, [
+    "Эрик, это Центр управления. Какое расстояние до Ауреона?",
+    "Анна, расстояние — четыреста восемьдесят километров.",
+    "Какова ваша скорость? Когда ожидается прибытие?",
+    "Скорость — двенадцать километров в минуту. Прибытие через сорок минут, в четырнадцать тридцать.",
+    "Какая температура внутри и снаружи?",
+    "Внутри плюс двадцать один градус. Снаружи минус сто сорок градусов.",
+    "Сколько у вас топлива?",
+    "Осталось тридцать пять процентов. Это семьсот литров. Для торможения нужно четыреста пятьдесят литров.",
+    "Хорошо. После торможения останется двести пятьдесят литров. Этого хватит.",
+    "Понял вас, Анна. Конец связи."
+], 'aureon-deep-space-v1');
+
+// Shared contextual grammar discovery. All controls and lessons are authored in HTML.
+(function initExploreWhy() {
+    const dialog = document.getElementById('nf-why-dialog');
+    if (!dialog) return;
+    const fallback = dialog.querySelector('#nf-why-fallback');
+    const lessons = new Map([...dialog.querySelectorAll('[data-why-key]')].map(section => [section.dataset.whyKey, section]));
+    const selections = new WeakMap();
+    let opener = null;
+    document.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button.matches('.sa-word, .au-word')) {
+            const saturn = button.matches('.sa-word');
+            const panel = button.closest(saturn ? '.tr-arrival-panel' : '.au-session');
+            const control = panel?.querySelector('.nf-why-open');
+            if (!control) return;
+            const word = saturn ? button.dataset.saSay : button.textContent.trim();
+            const key = (saturn ? button.dataset.saKey || word : word).trim().toLowerCase().replace(/[.,!?;:]+$/u, "");
+            const lesson = lessons.get(key);
+            control.hidden = false;
+            selections.set(control, { lesson, word, meaning: saturn ? button.dataset.saMeaning : button.dataset.auMeaning, saturn });
+        }
+        if (button.matches('.nf-why-open')) {
+            const selection = selections.get(button);
+            if (!selection) return;
+            opener = button;
+            dialog.dataset.theme = selection.saturn ? 'saturn' : 'aureon';
+            dialog.querySelector('#nf-why-selected').textContent = selection.word;
+            dialog.querySelector('#nf-why-meaning').textContent = selection.meaning;
+            lessons.forEach(section => { section.hidden = section !== selection.lesson; });
+            fallback.hidden = Boolean(selection.lesson);
+            dialog.showModal();
+            dialog.scrollTop = 0;
+        }
+        if (button.hasAttribute('data-why-close')) dialog.close();
+        if (button.dataset.whySay && window.speechSynthesis) {
+            document.dispatchEvent(new Event('saturn-pause-narration'));
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(button.dataset.whySay);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 0.85;
+            const voice = window.speechSynthesis.getVoices().find(item => /^ru/i.test(item.lang));
+            if (voice) utterance.voice = voice;
+            window.speechSynthesis.speak(utterance);
+        }
+    });
+    dialog.addEventListener('close', () => { opener?.focus(); });
+})();
+
+// Warp Speed — independent assessment and reset state
+(() => {
+    const missions = [
+    {
+        "title": "Mission Briefing",
+        "lines": [
+            "До станции тысяча двести километров. Скорость — двадцать километров в минуту.",
+            "У нас две тысячи литров топлива. Нам нужна четверть этого топлива.",
+            "Снаружи минус восемьдесят градусов. Внутри плюс двадцать градусов.",
+            "Начинаем работу в пятнадцать часов тридцать минут.",
+            "Потом проверим двигатель номер два.",
+            "Хорошо. До встречи на станции."
+        ],
+        "answers": [
+            "1200",
+            "20",
+            "60",
+            "2000",
+            "500",
+            "1500",
+            "-80",
+            "100",
+            "15:30",
+            "2"
+        ]
+    },
+    {
+        "title": "Emergency Engineering Report",
+        "lines": [
+            "В третьей комнате сейчас сорок градусов. Обычно там двадцать четыре градуса.",
+            "У нас восемьсот литров воды. Нам нужно тридцать процентов этой воды.",
+            "До станции девятьсот километров. Скорость — пятнадцать километров в минуту.",
+            "Начинаем ремонт в восемнадцать часов десять минут.",
+            "Нам нужно два часа на ремонт.",
+            "Хорошо. Потом проверим температуру."
+        ],
+        "answers": [
+            "3",
+            "40",
+            "24",
+            "16",
+            "240",
+            "560",
+            "900",
+            "15",
+            "60",
+            "20:10"
+        ]
+    },
+    {
+        "title": "Planetary Expedition",
+        "lines": [
+            "До планеты тысяча пятьсот километров. Скорость — двадцать пять километров в минуту.",
+            "У нас шестьсот килограммов вещей. Одна треть останется на станции.",
+            "На планете минус тридцать градусов. Внутри корабля плюс двадцать два градуса.",
+            "Начинаем работу в девять часов пятнадцать минут. Работа — три часа.",
+            "Нам нужны четыре коробки.",
+            "Хорошо. Потом вернёмся на станцию."
+        ],
+        "answers": [
+            "1500",
+            "25",
+            "60",
+            "600",
+            "200",
+            "400",
+            "-30",
+            "52",
+            "12:15",
+            "4"
+        ]
+    },
+    {
+        "title": "Space Station Resupply",
+        "lines": [
+            "До станции тысяча восемьсот километров. Скорость — тридцать километров в минуту.",
+            "У нас две тысячи четыреста литров воды. Сорок процентов воды — для станции.",
+            "У нас ещё двенадцать коробок. Вес каждой коробки — двадцать пять килограммов.",
+            "Начинаем работу в одиннадцать часов двадцать минут. Нам нужно сорок минут.",
+            "В комнате с коробками плюс восемь градусов.",
+            "Хорошо. Сначала вода, потом коробки."
+        ],
+        "answers": [
+            "1800",
+            "30",
+            "60",
+            "960",
+            "1440",
+            "12",
+            "25",
+            "300",
+            "12:00",
+            "8"
+        ]
+    }
+];
+    const root = document.getElementById('tr-arrival-aureon');
+    const panel = root.querySelector('.ws-console');
+    const home = root.querySelector('.au-home');
+    const $ = selector => panel.querySelector(selector);
+    const all = selector => [...panel.querySelectorAll(selector)];
+    const synth = window.speechSynthesis;
+    const key = 'aureon-warp-speed-v1';
+    let state = { mission: 0, accepted: false, answers: {}, score: '' };
+    try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved && Number.isInteger(saved.mission) && saved.mission >= 0 && saved.mission < 4) state = saved;
+    } catch (error) { /* Storage unavailable. */ }
+    let screen = 'intro';
+    let previous = 'mission';
+    let line = 0;
+    let token = 0;
+    let playing = false;
+    let slow = false;
+    let instructionReturn = 'mission';
+    function save() {
+        try { localStorage.setItem(key, JSON.stringify(state)); } catch (error) { /* Storage unavailable. */ }
+    }
+    function stop() {
+        token++;
+        playing = false;
+        synth?.cancel();
+        if (synth?.paused) synth.resume();
+        $('[data-ws-status]').textContent = 'Stopped. Resume to hear the current segment again.';
+    }
+    function play() {
+        if (!synth || !window.SpeechSynthesisUtterance) {
+            $('[data-ws-status]').textContent = 'Russian audio is unavailable in this browser.';
+            return;
+        }
+        if (playing) {
+            if (synth.paused) synth.resume();
+            $('[data-ws-status]').textContent = 'Receiving transmission…';
+            return;
+        }
+        const lines = missions[state.mission].lines;
+        if (line >= lines.length) line = 0;
+        const current = ++token;
+        playing = true;
+        function next() {
+            if (current !== token) return;
+            if (line >= lines.length) {
+                playing = false;
+                $('[data-ws-status]').textContent = 'Transmission complete.';
+                return;
+            }
+            const u = new SpeechSynthesisUtterance(lines[line]);
+            u.lang = 'ru-RU';
+            const voices = synth.getVoices().filter(v => /^ru/i.test(v.lang));
+            const speaker = line % 3;
+            if (voices.length) u.voice = voices[speaker % voices.length];
+            u.pitch = [1.12, .72, .95][speaker];
+            u.rate = [1, .96, 1.04][speaker] * (slow ? .72 : 1);
+            u.onend = () => {
+                if (current !== token) return;
+                line++;
+                next();
+            };
+            u.onerror = () => {
+                if (current !== token) return;
+                playing = false;
+                $('[data-ws-status]').textContent = 'Audio interrupted. Select Play / Resume to retry.';
+            };
+            $('[data-ws-status]').textContent = 'Receiving transmission…';
+            synth.speak(u);
+        }
+        next();
+    }
+    function show(name) {
+        screen = name;
+        all('[data-ws-screen]').forEach(el => el.hidden = el.dataset.wsScreen !== name);
+        $('[data-ws-footer]').hidden = !['mission', 'questions'].includes(name);
+        $('[data-ws-title]').textContent = `Transmission ${state.mission + 1} of 4 — ${missions[state.mission].title}`;
+        const remaining = `Resets remaining: ${3 - state.mission} of 3`;
+        $('[data-ws-count]').textContent = remaining;
+        $('[data-ws-warning]').textContent = remaining;
+        const cycle = state.mission === 3;
+        $('[data-ws="reset"]').textContent = cycle ? 'Start a New Warp Speed Cycle' : 'Reset Warp Speed';
+        $('[data-ws-reset-title]').textContent = cycle ? 'Start a New Warp Speed Cycle?' : 'Reset Warp Speed?';
+        $('[data-ws-reset-description]').textContent = cycle
+            ? 'All four conversations will become available again, beginning with Mission Briefing. Your current answers and assessment progress will be cleared, and all three resets will be restored.'
+            : 'Your current conversation will be replaced by a new Russian conversation. Your answers and assessment progress will be cleared. You will receive new questions and cannot return to your previous conversation during this cycle. One of your three resets will be used.';
+        $('[data-ws="confirm"]').textContent = cycle ? 'Yes, Start a New Cycle!' : 'Yes, Reset and Begin a New Mission!';
+        all('[data-ws-set]').forEach(el => el.hidden = Number(el.dataset.wsSet) !== state.mission);
+        all(`[data-ws-set="${state.mission}"] input`).forEach(el => el.value = state.answers[el.dataset.wsAnswer] || '');
+        $('[data-ws-score]').textContent = state.score || '';
+        panel.scrollTop = 0;
+    }
+    root.addEventListener('click', event => {
+        const b = event.target.closest('button');
+        if (!b) return;
+        if (b.dataset.auOpen === '3') {
+            home.hidden = true;
+            panel.hidden = false;
+            instructionReturn = 'mission';
+            show('intro');
+            return;
+        }
+        if ('auOpen' in b.dataset || 'trReturn' in b.dataset || 'doorBack' in b.dataset) {
+            if (!panel.hidden) stop();
+            panel.hidden = true;
+            home.hidden = false;
+            return;
+        }
+        if (!panel.contains(b) || panel.hidden) return;
+        switch (b.dataset.ws) {
+            case 'yes':
+                state.accepted = true;
+                save();
+                show(instructionReturn);
+                break;
+            case 'instructions':
+                instructionReturn = screen;
+                stop();
+                show('intro');
+                break;
+            case 'slow': {
+                const wasPlaying = playing && !synth?.paused;
+                slow = !slow;
+                b.setAttribute('aria-pressed', String(slow));
+                b.textContent = slow ? 'Normal Speed' : 'Slow It Down';
+                if (playing) stop();
+                if (wasPlaying) play();
+                break;
+            }
+            case 'play': play(); break;
+            case 'pause':
+                if (playing) {
+                    synth.pause();
+                    $('[data-ws-status]').textContent = 'Paused.';
+                }
+                break;
+            case 'stop': stop(); break;
+            case 'rewind': stop(); line = 0; play(); break;
+            case 'questions': stop(); show('questions'); break;
+            case 'return': show('mission'); break;
+            case 'reset':
+                previous = screen;
+                stop();
+                show('reset');
+                break;
+            case 'cancel': show(previous); break;
+            case 'confirm':
+                if (screen !== 'reset') break;
+                stop();
+                state.mission = (state.mission + 1) % missions.length;
+                state.answers = {};
+                state.score = '';
+                line = 0;
+                save();
+                show('mission');
+                break;
+            case 'grade': {
+                const expected = missions[state.mission].answers;
+                const count = expected.filter((answer, i) => String(state.answers[i] || '').trim().replace(/,/g, '') === answer).length;
+                state.score = `${count} / ${expected.length} correct`;
+                save();
+                $('[data-ws-score]').textContent = state.score;
+                break;
+            }
+        }
+    });
+    panel.addEventListener('input', event => {
+        if (!event.target.matches('[data-ws-answer]')) return;
+        state.answers[event.target.dataset.wsAnswer] = event.target.value;
+        state.score = '';
+        $('[data-ws-score]').textContent = '';
+        save();
+    });
+    new MutationObserver(() => {
+        if (root.hidden && !panel.hidden) stop();
+    }).observe(root, { attributes: true, attributeFilter: ['hidden'] });
+})();
+
+// Valoria — all cards and interactive controls are authored in HTML.
+(() => {
+    const root = document.getElementById('tr-arrival-valoria');
+    if (!root) return;
+    const key = 'numbers-valoria-v1';
+    const fresh = () => ({set: 0, index: 0, passed: false, complete: false, heard: '', feedback: ''});
+    let saved = {level: 0, sentence: Array.from({length: 3}, fresh), vocab: Array.from({length: 3}, fresh)};
+    try {
+        const previous = JSON.parse(localStorage.getItem(key));
+        if (previous && previous.sentence?.length === 3 && previous.vocab?.length === 3) {
+            saved = previous;
+        }
+    } catch (error) {
+        // Continue with fresh progress if storage is unavailable.
+    }
+    // Preserve achievements independently of the rotating exercise state.
+    for (const type of ['sentence', 'vocab']) {
+        for (const entry of saved[type]) {
+            entry.earned = Array.isArray(entry.earned) ? [...new Set(entry.earned.filter(n => Number.isInteger(n) && n >= 0 && n < 6))] : [];
+            if (entry.complete && !entry.earned.includes(entry.set)) {
+                entry.earned.push(entry.set);
+            }
+        }
+    }
+    let mode = 'sentence';
+    let russian = false;
+    let english = false;
+    let hint = false;
+    let word = '';
+    let recognition = null;
+    const room = () => root.querySelector(`[data-v-room="${mode}"]`);
+    const state = () => saved[mode][saved.level];
+    const card = () => room().querySelector(`[data-v-card="${saved.level}-${state().set}-${state().index}"]`);
+    const control = action => room().querySelector(`[data-v-action="${action}"]`);
+    function persist() {
+        try {
+            localStorage.setItem(key, JSON.stringify(saved));
+        } catch (error) {
+            // Session progress remains available.
+        }
+    }
+    function stop() {
+        if (recognition) {
+            const old = recognition;
+            recognition = null;
+            old.abort();
+        }
+        window.speechSynthesis?.cancel();
+    }
+    function clearReveals() {
+        russian = false;
+        english = false;
+        hint = false;
+        word = '';
+    }
+    function render() {
+        const s = state();
+        root.querySelectorAll('[data-v-room]').forEach(el => {
+            el.hidden = el.dataset.vRoom !== mode;
+        });
+        root.querySelectorAll('[data-v-level]').forEach(el => {
+            el.setAttribute('aria-pressed', String(Number(el.dataset.vLevel) === saved.level));
+        });
+        const panel = room();
+        panel.querySelectorAll('[data-v-card]').forEach(el => {
+            el.hidden = el !== card() || (mode === 'sentence' && !russian);
+        });
+        panel.querySelector('[data-v-meta]').textContent = `Set ${s.set + 1} of 6 · ${s.complete ? 'Set complete!' : `${mode === 'sentence' ? 'Sentence' : 'Word or phrase'} ${s.index + 1} of 10`}`;
+        panel.querySelector('[data-v-earned-count]').textContent = `${s.earned.length} / 6 Complete`;
+        panel.querySelectorAll('[data-v-emerald]').forEach(gem => {
+            const earned = s.earned.includes(Number(gem.dataset.vEmerald));
+            gem.classList.toggle('is-earned', earned);
+            gem.querySelector('[data-v-gem-status]').textContent = earned ? '✓ Complete' : 'Pending';
+        });
+        const mastery = panel.querySelector('[data-v-mastery]');
+        const allEarned = ['sentence', 'vocab'].every(type => saved[type].every(entry => entry.earned.length === 6));
+        mastery.hidden = !allEarned && s.earned.length !== 6;
+        mastery.textContent = allEarned ? '★ VALORIA — COMPLETE MASTERY ACHIEVED! ★' : `★ ${['EASY', 'MEDIUM', 'HARD'][saved.level]} MASTERY ACHIEVED ★`;
+
+        panel.querySelector('[data-v-heard]').textContent = s.heard || '—';
+        panel.querySelector('[data-v-feedback]').textContent = s.feedback || '';
+        control('say').disabled = s.complete;
+        control('say').textContent = mode === 'sentence' ? '🎙 Say It!' : '🎙 Say It in Russian!';
+        control('next').disabled = !s.passed && !s.complete;
+        control('next').textContent = s.complete ? 'Begin a New Set →' : s.index === 9 ? 'Complete Set ✓' : mode === 'sentence' ? 'Next Sentence →' : 'Next Word →';
+        if (mode === 'sentence') {
+            panel.querySelector('[data-v-placeholder]').hidden = russian;
+            const translation = panel.querySelector('[data-v-translation]');
+            translation.hidden = !english;
+            translation.textContent = card().dataset.english;
+            control('russian').textContent = russian ? 'Hide Russian' : 'Reveal Russian';
+            control('english').textContent = english ? 'Hide English' : 'Reveal English';
+            panel.querySelector('.v-discovery').hidden = !word || !russian;
+        } else {
+            card().querySelector('[data-v-hint]').hidden = !hint;
+            control('hint').textContent = hint ? 'Hide Hint' : 'Need a Hint?';
+            control('normal').hidden = !hint;
+            control('slow').hidden = !hint;
+        }
+        persist();
+    }
+    function speak(text, rate) {
+        stop();
+        render();
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+            room().querySelector('[data-v-feedback]').textContent = 'Audio is unavailable in this browser.';
+            return;
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ru-RU';
+        utterance.rate = rate;
+        const voice = speechSynthesis.getVoices().find(v => /^ru/i.test(v.lang));
+        if (voice) utterance.voice = voice;
+        speechSynthesis.speak(utterance);
+    }
+    function say() {
+        if (recognition) {
+            recognition.stop();
+            return;
+        }
+        stop();
+        nfStop();
+        const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const feedback = room().querySelector('[data-v-feedback]');
+        if (!R) {
+            feedback.textContent = 'Speech recognition unavailable. Try Chrome or Edge with microphone permission.';
+            return;
+        }
+        const r = new R();
+        recognition = r;
+        r.lang = 'ru-RU';
+        r.continuous = true;
+        r.interimResults = true;
+        const expected = card().dataset.target;
+        let finalText = '';
+        let failed = false;
+        r.onstart = () => {
+            if (recognition !== r) return;
+            control('say').textContent = '■ Finish Speaking';
+            feedback.textContent = 'Listening…';
+        };
+        r.onresult = event => {
+            if (recognition !== r) return;
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const result = event.results[i];
+                if (result.isFinal) {
+                    finalText += result[0].transcript + ' ';
+                } else {
+                    interim += result[0].transcript;
+                }
+            }
+            room().querySelector('[data-v-heard]').textContent = (finalText + interim).trim();
+        };
+        r.onerror = event => {
+            if (recognition !== r) return;
+            failed = true;
+            state().feedback = `Recognition unavailable (${event.error}). Please try again.`;
+        };
+        r.onend = () => {
+            if (recognition !== r) return;
+            recognition = null;
+            const s = state();
+            if (!failed && finalText.trim()) {
+                s.heard = finalText.trim();
+                s.passed = nfMatches(expected, s.heard);
+                s.feedback = s.passed ? 'Recognized correctly! You may continue.' : 'The recognized words differ. Listen or use a hint, then try again.';
+            } else if (!failed) {
+                s.feedback = 'No final speech result. Please try again.';
+            }
+            render();
+        };
+        try {
+            r.start();
+        } catch (error) {
+            recognition = null;
+            feedback.textContent = 'Microphone could not start.';
+        }
+    }
+    function newSet() {
+        const s = state();
+        saved[mode][saved.level] = {...fresh(), set: (s.set + 1) % 6, earned: s.earned};
+        clearReveals();
+    }
+    root.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button.hasAttribute('data-v-level')) {
+            stop();
+            saved.level = Number(button.dataset.vLevel);
+            clearReveals();
+            render();
+            return;
+        }
+        if (button.hasAttribute('data-v-word')) {
+            word = button.dataset.vWord;
+            room().querySelector('[data-v-meaning]').textContent = `${word} — ${button.dataset.meaning}`;
+            room().querySelector('.v-discovery').hidden = false;
+            return;
+        }
+        const action = button.dataset.vAction;
+        if (!action) return;
+        if (action === 'say') {
+            say();
+            return;
+        }
+        if (action === 'normal' || action === 'slow') {
+            speak(card().dataset.target, action === 'slow' ? .72 : 1);
+            return;
+        }
+        if (action === 'word-normal' || action === 'word-slow') {
+            speak(word, action === 'word-slow' ? .72 : 1);
+            return;
+        }
+        stop();
+        if (action === 'open') {
+            mode = 'vocab';
+            clearReveals();
+        } else if (action === 'close') {
+            mode = 'sentence';
+            clearReveals();
+        } else if (action === 'russian') {
+            russian = !russian;
+        } else if (action === 'english') {
+            english = !english;
+        } else if (action === 'hint') {
+            hint = !hint;
+        } else if (action === 'word-close') {
+            word = '';
+        } else if (action === 'reset') {
+            if (window.confirm('Replace this set with the next set? Current set progress will be cleared.')) newSet();
+        } else if (action === 'next') {
+            const s = state();
+            if (s.complete) {
+                newSet();
+            } else if (s.passed && s.index === 9) {
+                s.complete = true;
+                if (!s.earned.includes(s.set)) {
+                    s.earned.push(s.set);
+                }
+                s.feedback = 'Excellent! You completed this set.';
+            } else if (s.passed) {
+                saved[mode][saved.level] = {...fresh(), set: s.set, index: s.index + 1, earned: s.earned};
+                clearReveals();
+            }
+        }
+        render();
+    });
+    new MutationObserver(() => {
+        if (root.hidden) {
+            stop();
+            render();
+        }
+    }).observe(root, {attributes: true, attributeFilter: ['hidden']});
+    window.addEventListener('pagehide', stop);
+    render();
+})();
+
+
+// GRANDPA MISHA — SELF-PACED SLIDE VIEWER
+(() => {
+    const viewer = document.getElementById("grandpa-slides");
+    const image = document.getElementById("grandpa-slide-image");
+    const previous = document.getElementById("grandpa-slide-prev");
+    const next = document.getElementById("grandpa-slide-next");
+    const counter = document.getElementById("grandpa-slide-counter");
+    const fullscreen = document.getElementById("grandpa-slide-fullscreen");
+    const status = document.getElementById("grandpa-slide-status");
+
+    if (!viewer || !image || !previous || !next || !counter || !fullscreen || !status) {
+        return;
+    }
+
+    const total = 9;
+    const folder = "../../Images/grandpa-misha/grandpa-misha-numbers-cycle/";
+    let current = 1;
+
+    function showSlide(number) {
+        current = Math.max(1, Math.min(total, number));
+        status.textContent = "";
+        image.src = `${folder}Slide${current}.PNG`;
+        image.alt = `Number cycle presentation — slide ${current} of ${total}`;
+        counter.textContent = `Slide ${current} of ${total}`;
+        previous.disabled = current === 1;
+        next.disabled = current === total;
+    }
+
+    previous.addEventListener("click", () => {
+        showSlide(current - 1);
+    });
+
+    next.addEventListener("click", () => {
+        showSlide(current + 1);
+    });
+
+    image.addEventListener("error", () => {
+        status.textContent = `Slide ${current} could not be loaded. Check the image folder and filename.`;
+    });
+
+    viewer.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            showSlide(current + (event.key === "ArrowRight" ? 1 : -1));
+        }
+    });
+
+    if (!document.fullscreenEnabled || !viewer.requestFullscreen) {
+        fullscreen.hidden = true;
+    }
+
+    fullscreen.addEventListener("click", async () => {
+        try {
+            if (document.fullscreenElement === viewer) {
+                await document.exitFullscreen();
+            } else {
+                await viewer.requestFullscreen();
+            }
+        } catch (error) {
+            status.textContent = "Full screen is unavailable in this browser.";
+        }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+        fullscreen.textContent = document.fullscreenElement === viewer
+            ? "Exit Full Screen"
+            : "Full Screen";
     });
 })();
