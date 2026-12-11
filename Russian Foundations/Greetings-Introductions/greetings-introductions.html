@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Greetings & Introductions | Russian Foundations</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Cormorant+Garamond:ital,wght@0,500;1,500&amp;display=swap">
   <link rel="stylesheet" href="greetings-introductions.css">
 </head>
 
@@ -156,6 +157,9 @@
     ================================================== -->
 
     <header class="journey-hero">
+      <div class="journey-hero__book">BOOK 03</div>
+      <img class="journey-hero__cathedral" src="../../Images/saint-basil-for-foundation-banner.png"
+        alt="Saint Basil's Cathedral">
       <p class="journey-hero__eyebrow">Russian Foundations</p>
       <h1>Greetings &amp; Introductions</h1>
       <p class="journey-hero__russian-title" lang="ru">Приветствия и знакомство</p>
@@ -8249,15 +8253,758 @@
         <div class="spy-landing__scene">
           <img class="spy-landing__background" src="../../Images/greetings-introductions/door-3-the-secret-lair-landing.png" alt="The Secret Lair">
           <div class="lair-welcome">
-            <h2>WELCOME TO THE SECRET LAIR!</h2>
-            <p>You will find all sorts of treasures here, click certain items to discover what the Lair has to offer!</p>
+            <p class="lair-welcome__classification">CLASSIFIED BRIEFING</p>
+            <h2>WELCOME TO<br>THE SECRET LAIR!</h2>
+            <p class="lair-welcome__message">Agent, treasures await those who dare to explore.</p>
+            <p class="lair-welcome__message">Hidden clues may lead you to secret discoveries.</p>
+            <p class="lair-welcome__message lair-welcome__hint">Sometimes you hover, sometimes you click!</p>
+            <p class="lair-welcome__motto">Remember…<br>Not everything is as it seems!</p>
           </div>
-          <button type="button" class="lair-hotspot lair-hotspot--emblem" data-lair-discovery="emblem" aria-label="Explore the spy emblem"></button>
-          <button type="button" class="lair-hotspot lair-hotspot--monitors" data-lair-discovery="monitors" aria-label="Explore the computer monitors"></button>
-          <button type="button" class="lair-hotspot lair-hotspot--chest" data-lair-discovery="chest" aria-label="Explore the treasure chest"></button>
+          <button type="button" class="lair-hotspot lair-hotspot--emblem" data-lair-discovery="emblem" data-readiness-lock aria-disabled="true" disabled aria-label="Explore the spy emblem"></button>
+          <button type="button" class="lair-hotspot lair-hotspot--monitors" data-lair-discovery="monitors" data-readiness-lock aria-disabled="true" disabled aria-label="Explore the computer monitors"></button>
+          <button type="button" class="lair-hotspot lair-hotspot--chest" data-lair-discovery="chest" data-readiness-lock aria-disabled="true" disabled aria-label="Explore the treasure chest"></button>
           <button type="button" class="lair-hotspot lair-hotspot--compass" data-lair-discovery="compass" aria-label="Explore the compass emblem"></button>
-          <button type="button" class="lair-hotspot lair-hotspot--microscope" data-lair-discovery="microscope" aria-label="Explore the microscope"></button>
-          <button type="button" class="lair-hotspot lair-hotspot--vault" data-lair-discovery="vault" aria-label="Explore the vault"></button>
+          <button type="button" class="lair-hotspot lair-hotspot--microscope" data-lair-discovery="microscope" data-readiness-lock aria-disabled="true" disabled aria-label="Explore the microscope"></button>
+          <button type="button" class="lair-hotspot lair-hotspot--vault" data-lair-discovery="vault" data-readiness-lock aria-disabled="true" disabled aria-label="Explore the vault"></button>
+          <button type="button" class="lair-hotspot lair-secret-hotspot lair-secret-hotspot--light" data-lair-discovery="secret-light" data-readiness-lock aria-disabled="true" disabled aria-label="The wall light"></button>
+          <button type="button" class="lair-hotspot lair-secret-hotspot lair-secret-hotspot--silver" data-lair-discovery="secret-silver" data-readiness-lock aria-disabled="true" disabled aria-label="The silver chest"></button>
+          <button type="button" class="lair-hotspot lair-secret-hotspot lair-secret-hotspot--map" data-lair-discovery="secret-map" data-readiness-lock aria-disabled="true" disabled aria-label="The blue world map"></button>
+          <div class="lair-clue lair-clue--folder" data-lair-clue tabindex="-1" hidden aria-label="Top Secret Folder intelligence clue">
+            <div class="lair-clue-parchment">
+              <strong>TOP SECRET</strong>
+              <p>Upon the wall, I softly glow,<br>
+                A hidden truth is mine to show.<br>
+                Where shadows fade beneath my light,<br>
+                A golden secret hides in sight.</p>
+            </div>
+          </div>
+          <div class="lair-clue lair-clue--tubes" data-lair-clue tabindex="-1" hidden aria-label="Test Tubes intelligence clue">
+            <div class="lair-clue-parchment">
+              <strong>TOP SECRET</strong>
+              <p>Beneath the place where science thrives,<br>
+                A secret waits for prying eyes.<br>
+                Neither gold nor precious stone,<br>
+                A silver treasure sits alone.</p>
+            </div>
+          </div>
+          <div class="lair-clue lair-clue--box" data-lair-clue tabindex="-1" hidden aria-label="Blue Wall Box intelligence clue">
+            <div class="lair-clue-parchment">
+              <strong>TOP SECRET</strong>
+              <p>Across the oceans, far and wide,<br>
+                Where lands and distant nations lie,<br>
+                The world before you holds a key,<br>
+                Look to the wall and you shall see.</p>
+            </div>
+          </div>
+          <section class="lair-discovery lair-secret-panel" data-lair-panel="secret-light" aria-label="The Golden Insight" hidden>
+            <div class="lair-secret-scroll">
+              <header class="lair-secret-header">
+                <img src="../../Images/greetings-introductions/character-the-mechanic.png" alt="The Mechanic">
+                <div>
+                  <span>CLASSIFIED • THE MECHANIC</span>
+                  <h2>The Golden Insight</h2>
+                  <p data-secret-message>Congratulations, Agent! You found a magnificent clue to be a better agent! Here are three expressions that will help you sound more Russian.</p>
+                  <button type="button" data-secret-replay>Hear the Mechanic</button>
+                </div>
+              </header>
+              <div class="lair-secret-grid">
+                <article class="lair-secret-expression">
+                  <span class="lair-secret-verb" lang="ru">делать</span>
+                  <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Ну, что делать?" data-secret-rate="0.86">Ну, что делать?</button>
+                  <button type="button" data-secret-speech="Ну, что делать?" data-secret-rate="0.55">Slow audio</button>
+                  <p><strong>Well, what can you do?</strong></p>
+                  <p>Literal: Well, what to do?</p>
+                  <p>Accept a situation you cannot change.</p>
+                  <div class="lair-secret-dialogue">
+                    <button type="button" lang="ru" data-secret-speech="Мы опоздали." data-secret-rate="0.86">Мы опоздали.</button>
+                    <button type="button" lang="ru" data-secret-speech="Ну, что делать?" data-secret-rate="0.86">Ну, что делать?</button>
+                    <p>We are late. / Well, what can you do?</p>
+                  </div>
+                  <section class="lair-secret-build">
+                    <h3>Let’s Build on That!</h3>
+                    <p>Try saying each sentence in Russian before revealing the answer.</p>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 1:</strong> Well, what can we do now?</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">нам</summary>
+                          <p>for us</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="нам" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">теперь</summary>
+                          <p>now</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="теперь" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Ну, что нам теперь делать?" data-secret-rate="0.86">Ну, что нам теперь делать?</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Ну, что нам теперь делать?" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 2:</strong> Well, what can we do here now?</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">здесь</summary>
+                          <p>here</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="здесь" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Ну, что нам теперь здесь делать?" data-secret-rate="0.86">Ну, что нам теперь здесь делать?</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Ну, что нам теперь здесь делать?" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 3:</strong> Well, what can we do here now? We want to help.</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">помочь</summary>
+                          <p>to help</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="помочь" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">хотим</summary>
+                          <p>we want</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="хотим" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Ну, что нам теперь здесь делать? Мы хотим помочь." data-secret-rate="0.86">Ну, что нам теперь здесь делать? Мы хотим помочь.</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Ну, что нам теперь здесь делать? Мы хотим помочь." data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                  </section>
+                </article>
+                <article class="lair-secret-expression">
+                  <span class="lair-secret-verb" lang="ru">понимать</span>
+                  <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Да я всё понимаю!" data-secret-rate="0.86">Да я всё понимаю!</button>
+                  <button type="button" data-secret-speech="Да я всё понимаю!" data-secret-rate="0.55">Slow audio</button>
+                  <p><strong>Yeah, I get it!</strong></p>
+                  <p>Literal: Why, I understand everything!</p>
+                  <p>Reassure someone, or show mild impatience when they keep explaining.</p>
+                  <div class="lair-secret-dialogue">
+                    <button type="button" lang="ru" data-secret-speech="Ты понимаешь?" data-secret-rate="0.86">Ты понимаешь?</button>
+                    <button type="button" lang="ru" data-secret-speech="Да я всё понимаю!" data-secret-rate="0.86">Да я всё понимаю!</button>
+                    <p>Do you understand? / Yeah, I get it!</p>
+                  </div>
+                  <section class="lair-secret-build">
+                    <h3>Let’s Build on That!</h3>
+                    <p>Try saying each sentence in Russian before revealing the answer.</p>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 1:</strong> Yeah, I understand everything now!</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">теперь</summary>
+                          <p>now</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="теперь" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">всё</summary>
+                          <p>everything</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="всё" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Да я теперь всё понимаю!" data-secret-rate="0.86">Да я теперь всё понимаю!</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Да я теперь всё понимаю!" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 2:</strong> Yeah, I understand everything now, thanks!</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">спасибо</summary>
+                          <p>thanks</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="спасибо" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Да я теперь всё понимаю, спасибо!" data-secret-rate="0.86">Да я теперь всё понимаю, спасибо!</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Да я теперь всё понимаю, спасибо!" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 3:</strong> Yeah, I understand everything now, thanks! I want to speak Russian.</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">по-русски</summary>
+                          <p>in Russian</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="по-русски" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">хочу</summary>
+                          <p>I want</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="хочу" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Да я теперь всё понимаю, спасибо! Я хочу говорить по-русски." data-secret-rate="0.86">Да я теперь всё понимаю, спасибо! Я хочу говорить по-русски.</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Да я теперь всё понимаю, спасибо! Я хочу говорить по-русски." data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                  </section>
+                </article>
+                <article class="lair-secret-expression">
+                  <span class="lair-secret-verb" lang="ru">говорить</span>
+                  <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Да что ты говоришь!" data-secret-rate="0.86">Да что ты говоришь!</button>
+                  <button type="button" data-secret-speech="Да что ты говоришь!" data-secret-rate="0.55">Slow audio</button>
+                  <p><strong>You don’t say!</strong></p>
+                  <p>Literal: Why, what are you saying!</p>
+                  <p>Express surprise; tone can also make it sarcastic.</p>
+                  <div class="lair-secret-dialogue">
+                    <button type="button" lang="ru" data-secret-speech="Я теперь агент!" data-secret-rate="0.86">Я теперь агент!</button>
+                    <button type="button" lang="ru" data-secret-speech="Да что ты говоришь!" data-secret-rate="0.86">Да что ты говоришь!</button>
+                    <p>I’m an agent now! / You don’t say!</p>
+                  </div>
+                  <section class="lair-secret-build">
+                    <h3>Let’s Build on That!</h3>
+                    <p>Try saying each sentence in Russian before revealing the answer.</p>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 1:</strong> You don’t say! Really?</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">правда</summary>
+                          <p>really</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="правда" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Да что ты говоришь! Правда?" data-secret-rate="0.86">Да что ты говоришь! Правда?</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Да что ты говоришь! Правда?" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 2:</strong> You don’t say! Really? I didn’t know.</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">не знал</summary>
+                          <p>did not know (male speaker)</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="не знал" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">не знала</summary>
+                          <p>did not know (female speaker)</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="не знала" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Да что ты говоришь! Правда? Я не знал." data-secret-rate="0.86">Да что ты говоришь! Правда? Я не знал.</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Да что ты говоришь! Правда? Я не знал." data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 3:</strong> You don’t say! Really? I didn’t know you speak Russian.</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">что</summary>
+                          <p>that</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="что" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">по-русски</summary>
+                          <p>in Russian</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="по-русски" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Да что ты говоришь! Правда? Я не знал, что ты говоришь по-русски." data-secret-rate="0.86">Да что ты говоришь! Правда? Я не знал, что ты говоришь по-русски.</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Да что ты говоришь! Правда? Я не знал, что ты говоришь по-русски." data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                  </section>
+                </article>
+              </div>
+              <p data-secret-status role="status"></p>
+            </div>
+            <button type="button" class="lair-return">Back to Lair!</button>
+          </section>
+          <section class="lair-discovery lair-secret-panel" data-lair-panel="secret-silver" aria-label="The Golden Treasure" hidden>
+            <div class="lair-secret-scroll">
+              <header class="lair-secret-header">
+                <img src="../../Images/greetings-introductions/character-the-mechanic.png" alt="The Mechanic">
+                <div>
+                  <span>CLASSIFIED • THE MECHANIC</span>
+                  <h2>The Golden Treasure</h2>
+                  <p data-secret-message>Congratulations, Agent! You found a magnificent clue to be a better agent! Here are three expressions that will help you sound more Russian.</p>
+                  <button type="button" data-secret-replay>Hear the Mechanic</button>
+                </div>
+              </header>
+              <div class="lair-secret-grid">
+                <article class="lair-secret-expression">
+                  <span class="lair-secret-verb" lang="ru">хотеть</span>
+                  <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Как хочешь!" data-secret-rate="0.86">Как хочешь!</button>
+                  <button type="button" data-secret-speech="Как хочешь!" data-secret-rate="0.55">Slow audio</button>
+                  <p><strong>Suit yourself!</strong></p>
+                  <p>Literal: As you want!</p>
+                  <p>Accept another person’s choice; tone may sound dismissive.</p>
+                  <div class="lair-secret-dialogue">
+                    <button type="button" lang="ru" data-secret-speech="Я не хочу идти." data-secret-rate="0.86">Я не хочу идти.</button>
+                    <button type="button" lang="ru" data-secret-speech="Как хочешь!" data-secret-rate="0.86">Как хочешь!</button>
+                    <p>I don’t want to go. / Suit yourself!</p>
+                  </div>
+                  <section class="lair-secret-build">
+                    <h3>Let’s Build on That!</h3>
+                    <p>Try saying each sentence in Russian before revealing the answer.</p>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 1:</strong> Suit yourself, of course!</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">конечно</summary>
+                          <p>of course</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="конечно" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Как хочешь, конечно!" data-secret-rate="0.86">Как хочешь, конечно!</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Как хочешь, конечно!" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 2:</strong> Suit yourself, of course! I want to stay.</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">остаться</summary>
+                          <p>to stay</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="остаться" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Как хочешь, конечно! Я хочу остаться." data-secret-rate="0.86">Как хочешь, конечно! Я хочу остаться.</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Как хочешь, конечно! Я хочу остаться." data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 3:</strong> Suit yourself, of course! I want to stay here today.</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">сегодня</summary>
+                          <p>today</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="сегодня" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">здесь</summary>
+                          <p>here</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="здесь" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Как хочешь, конечно! Я хочу сегодня остаться здесь." data-secret-rate="0.86">Как хочешь, конечно! Я хочу сегодня остаться здесь.</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Как хочешь, конечно! Я хочу сегодня остаться здесь." data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                  </section>
+                </article>
+                <article class="lair-secret-expression">
+                  <span class="lair-secret-verb" lang="ru">любить</span>
+                  <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Люблю я это дело!" data-secret-rate="0.86">Люблю я это дело!</button>
+                  <button type="button" data-secret-speech="Люблю я это дело!" data-secret-rate="0.55">Slow audio</button>
+                  <p><strong>I really love doing this!</strong></p>
+                  <p>Literal: I love this activity!</p>
+                  <p>Express enthusiasm; the verb-first order adds emphasis.</p>
+                  <div class="lair-secret-dialogue">
+                    <button type="button" lang="ru" data-secret-speech="Ты любишь готовить?" data-secret-rate="0.86">Ты любишь готовить?</button>
+                    <button type="button" lang="ru" data-secret-speech="Люблю я это дело!" data-secret-rate="0.86">Люблю я это дело!</button>
+                    <p>Do you like cooking? / I really love doing this!</p>
+                  </div>
+                  <section class="lair-secret-build">
+                    <h3>Let’s Build on That!</h3>
+                    <p>Try saying each sentence in Russian before revealing the answer.</p>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 1:</strong> I really do love doing this!</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">очень</summary>
+                          <p>very much</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="очень" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">это дело</summary>
+                          <p>this activity</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="это дело" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Очень люблю я это дело!" data-secret-rate="0.86">Очень люблю я это дело!</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Очень люблю я это дело!" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 2:</strong> I really do love doing this! I love cooking.</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">готовить</summary>
+                          <p>to cook</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="готовить" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Очень люблю я это дело! Люблю готовить." data-secret-rate="0.86">Очень люблю я это дело! Люблю готовить.</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Очень люблю я это дело! Люблю готовить." data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 3:</strong> I really do love doing this! I love cooking at home.</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">дома</summary>
+                          <p>at home</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="дома" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Очень люблю я это дело! Люблю готовить дома." data-secret-rate="0.86">Очень люблю я это дело! Люблю готовить дома.</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Очень люблю я это дело! Люблю готовить дома." data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                  </section>
+                </article>
+                <article class="lair-secret-expression">
+                  <span class="lair-secret-verb" lang="ru">жить</span>
+                  <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Живём как можем!" data-secret-rate="0.86">Живём как можем!</button>
+                  <button type="button" data-secret-speech="Живём как можем!" data-secret-rate="0.55">Slow audio</button>
+                  <p><strong>We’re getting by as best we can!</strong></p>
+                  <p>Literal: We live as we can!</p>
+                  <p>An informal response about coping with life.</p>
+                  <div class="lair-secret-dialogue">
+                    <button type="button" lang="ru" data-secret-speech="Как дела?" data-secret-rate="0.86">Как дела?</button>
+                    <button type="button" lang="ru" data-secret-speech="Живём как можем!" data-secret-rate="0.86">Живём как можем!</button>
+                    <p>How are things? / We’re getting by as best we can!</p>
+                  </div>
+                  <section class="lair-secret-build">
+                    <h3>Let’s Build on That!</h3>
+                    <p>Try saying each sentence in Russian before revealing the answer.</p>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 1:</strong> We’re getting by as best we can here!</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">здесь</summary>
+                          <p>here</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="здесь" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">можем</summary>
+                          <p>we can</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="можем" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Живём здесь как можем!" data-secret-rate="0.86">Живём здесь как можем!</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Живём здесь как можем!" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 2:</strong> We’re getting by as best we can here, but everything is fine.</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">но</summary>
+                          <p>but</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="но" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">всё</summary>
+                          <p>everything</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="всё" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Живём здесь как можем, но всё хорошо." data-secret-rate="0.86">Живём здесь как можем, но всё хорошо.</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Живём здесь как можем, но всё хорошо." data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 3:</strong> We’re getting by as best we can here, but everything is fine. We like living here.</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">любим</summary>
+                          <p>we love</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="любим" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">жить</summary>
+                          <p>to live</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="жить" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Живём здесь как можем, но всё хорошо. Мы любим здесь жить." data-secret-rate="0.86">Живём здесь как можем, но всё хорошо. Мы любим здесь жить.</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Живём здесь как можем, но всё хорошо. Мы любим здесь жить." data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                  </section>
+                </article>
+              </div>
+              <p data-secret-status role="status"></p>
+            </div>
+            <button type="button" class="lair-return">Back to Lair!</button>
+          </section>
+          <section class="lair-discovery lair-secret-panel" data-lair-panel="secret-map" aria-label="The Golden Passport" hidden>
+            <div class="lair-secret-scroll">
+              <header class="lair-secret-header">
+                <img src="../../Images/greetings-introductions/character-the-mechanic.png" alt="The Mechanic">
+                <div>
+                  <span>CLASSIFIED • THE MECHANIC</span>
+                  <h2>The Golden Passport</h2>
+                  <p data-secret-message>Congratulations, Agent! You found a magnificent clue to be a better agent! Here are three expressions that will help you sound more Russian.</p>
+                  <button type="button" data-secret-replay>Hear the Mechanic</button>
+                </div>
+              </header>
+              <div class="lair-secret-grid">
+                <article class="lair-secret-expression">
+                  <span class="lair-secret-verb" lang="ru">есть</span>
+                  <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Есть охота!" data-secret-rate="0.86">Есть охота!</button>
+                  <button type="button" data-secret-speech="Есть охота!" data-secret-rate="0.55">Slow audio</button>
+                  <p><strong>I’m hungry!</strong></p>
+                  <p>Literal: There is a desire to eat!</p>
+                  <p>Informal, conversational way to express hunger; охота means a desire here.</p>
+                  <div class="lair-secret-dialogue">
+                    <button type="button" lang="ru" data-secret-speech="Что случилось?" data-secret-rate="0.86">Что случилось?</button>
+                    <button type="button" lang="ru" data-secret-speech="Есть охота!" data-secret-rate="0.86">Есть охота!</button>
+                    <p>What happened? / I’m hungry!</p>
+                  </div>
+                  <section class="lair-secret-build">
+                    <h3>Let’s Build on That!</h3>
+                    <p>Try saying each sentence in Russian before revealing the answer.</p>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 1:</strong> I’m very hungry!</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">очень</summary>
+                          <p>very</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="очень" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">охота</summary>
+                          <p>a desire (informal)</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="охота" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Очень есть охота!" data-secret-rate="0.86">Очень есть охота!</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Очень есть охота!" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 2:</strong> I’m very hungry today!</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">сегодня</summary>
+                          <p>today</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="сегодня" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Сегодня очень есть охота!" data-secret-rate="0.86">Сегодня очень есть охота!</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Сегодня очень есть охота!" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 3:</strong> I’m very hungry today, and I want to eat pizza!</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">и</summary>
+                          <p>and</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="и" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">пиццу</summary>
+                          <p>pizza (object form)</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="пиццу" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">хочу</summary>
+                          <p>I want</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="хочу" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Сегодня очень есть охота, и я хочу есть пиццу!" data-secret-rate="0.86">Сегодня очень есть охота, и я хочу есть пиццу!</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Сегодня очень есть охота, и я хочу есть пиццу!" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                  </section>
+                </article>
+                <article class="lair-secret-expression">
+                  <span class="lair-secret-verb" lang="ru">пить</span>
+                  <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Пить хочется!" data-secret-rate="0.86">Пить хочется!</button>
+                  <button type="button" data-secret-speech="Пить хочется!" data-secret-rate="0.55">Slow audio</button>
+                  <p><strong>I’m thirsty!</strong></p>
+                  <p>Literal: One feels like drinking!</p>
+                  <p>Express a desire to drink without naming the subject.</p>
+                  <div class="lair-secret-dialogue">
+                    <button type="button" lang="ru" data-secret-speech="Всё хорошо?" data-secret-rate="0.86">Всё хорошо?</button>
+                    <button type="button" lang="ru" data-secret-speech="Пить хочется!" data-secret-rate="0.86">Пить хочется!</button>
+                    <p>Everything okay? / I’m thirsty!</p>
+                  </div>
+                  <section class="lair-secret-build">
+                    <h3>Let’s Build on That!</h3>
+                    <p>Try saying each sentence in Russian before revealing the answer.</p>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 1:</strong> I’m very thirsty!</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">очень</summary>
+                          <p>very</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="очень" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">хочется</summary>
+                          <p>feel like</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="хочется" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Очень пить хочется!" data-secret-rate="0.86">Очень пить хочется!</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Очень пить хочется!" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 2:</strong> I’m very thirsty right now!</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">сейчас</summary>
+                          <p>right now</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="сейчас" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Сейчас очень пить хочется!" data-secret-rate="0.86">Сейчас очень пить хочется!</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Сейчас очень пить хочется!" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 3:</strong> I’m very thirsty right now, and I want to drink juice!</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">сок</summary>
+                          <p>juice</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="сок" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">хочу</summary>
+                          <p>I want</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="хочу" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">и</summary>
+                          <p>and</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="и" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Сейчас очень пить хочется, и я хочу пить сок!" data-secret-rate="0.86">Сейчас очень пить хочется, и я хочу пить сок!</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Сейчас очень пить хочется, и я хочу пить сок!" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                  </section>
+                </article>
+                <article class="lair-secret-expression">
+                  <span class="lair-secret-verb" lang="ru">быть</span>
+                  <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Будь что будет!" data-secret-rate="0.86">Будь что будет!</button>
+                  <button type="button" data-secret-speech="Будь что будет!" data-secret-rate="0.55">Slow audio</button>
+                  <p><strong>Whatever happens, happens!</strong></p>
+                  <p>Literal: Let be what will be!</p>
+                  <p>Accept an uncertain outcome. Будь is an imperative; будет is a future form.</p>
+                  <div class="lair-secret-dialogue">
+                    <button type="button" lang="ru" data-secret-speech="Ты готов?" data-secret-rate="0.86">Ты готов?</button>
+                    <button type="button" lang="ru" data-secret-speech="Будь что будет!" data-secret-rate="0.86">Будь что будет!</button>
+                    <p>Are you ready? / Whatever happens, happens!</p>
+                  </div>
+                  <section class="lair-secret-build">
+                    <h3>Let’s Build on That!</h3>
+                    <p>Try saying each sentence in Russian before revealing the answer.</p>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 1:</strong> Well, whatever happens, happens!</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">ну</summary>
+                          <p>well</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="ну" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">будет</summary>
+                          <p>will be</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="будет" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Ну, будь что будет!" data-secret-rate="0.86">Ну, будь что будет!</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Ну, будь что будет!" data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 2:</strong> Well, whatever happens, happens! I’m ready.</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">готов</summary>
+                          <p>ready (male)</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="готов" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">готова</summary>
+                          <p>ready (female)</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="готова" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Ну, будь что будет! Я готов." data-secret-rate="0.86">Ну, будь что будет! Я готов.</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Ну, будь что будет! Я готов." data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                    <div class="lair-secret-step">
+                      <p><strong>Step 3:</strong> Well, whatever happens, happens! I’m ready, and I want to help.</p>
+                      <div class="lair-secret-vocab">
+                        <details>
+                          <summary lang="ru">помочь</summary>
+                          <p>to help</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="помочь" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                        <details>
+                          <summary lang="ru">и</summary>
+                          <p>and</p>
+                          <button type="button" class="" lang="ru" data-secret-speech="и" data-secret-rate="0.86">Hear word</button>
+                        </details>
+                      </div>
+                      <details class="lair-secret-answer">
+                        <summary>Reveal Russian</summary>
+                        <button type="button" class="lair-secret-russian" lang="ru" data-secret-speech="Ну, будь что будет! Я готов, и я хочу помочь." data-secret-rate="0.86">Ну, будь что будет! Я готов, и я хочу помочь.</button>
+                        <button type="button" class="" lang="ru" data-secret-speech="Ну, будь что будет! Я готов, и я хочу помочь." data-secret-rate="0.55">Slow audio</button>
+                      </details>
+                    </div>
+                  </section>
+                </article>
+              </div>
+              <p data-secret-status role="status"></p>
+            </div>
+            <button type="button" class="lair-return">Back to Lair!</button>
+          </section>
           <section class="lair-discovery" data-lair-panel="emblem" aria-label="Spy Emblem" hidden>
             <h2>Spy Emblem</h2>
             <p>This discovery is under development.</p>
@@ -8272,11 +9019,42 @@
               <img src="../../Images/greetings-introductions/navigation-back-to-door-3.png" alt="Back to the Secret Lair">
             </button>
           </section>
-          <section class="lair-discovery" data-lair-panel="chest" aria-label="Mysterious Treasure" hidden>
-            <h2>Mysterious Treasure</h2>
-            <p>This discovery is under development.</p>
+          <section class="lair-discovery dice-room" data-lair-panel="chest" aria-label="Verb Dice Challenge" hidden>
+            <div class="dice-board">
+              <h2>Verb Dice Challenge</h2>
+              <p>Roll the dice, then select the correct Russian verb form for the pronoun you receive.</p>
+              <div class="dice-pair">
+                <div class="dice-station">
+                  <h3>Verb</h3>
+                  <img data-dice-verb-image src="../../Images/greetings-introductions/dice-to-live.png" alt="Ruby verb die">
+                  <strong data-dice-verb>—</strong>
+                </div>
+                <div class="dice-station">
+                  <h3>Pronoun</h3>
+                  <img data-dice-pronoun-image src="../../Images/greetings-introductions/dice-pronoun-we.png" alt="Sapphire pronoun die">
+                  <strong data-dice-pronoun>—</strong>
+                </div>
+              </div>
+              <button type="button" data-dice-roll>Roll the Dice!</button>
+              <div data-dice-question hidden>
+                <p data-dice-prompt></p>
+                <div class="dice-answers">
+                  <button type="button" data-dice-answer></button>
+                  <button type="button" data-dice-answer></button>
+                  <button type="button" data-dice-answer></button>
+                </div>
+                <p data-dice-feedback role="status"></p>
+                <div data-dice-audio hidden>
+                  <button type="button" data-dice-speak="normal">Listen</button>
+                  <button type="button" data-dice-speak="slow">Slow</button>
+                </div>
+              </div>
+              <p data-dice-score>Correct rolls: 0</p>
+              <p class="dice-help">Need additional help? Refer back to the Compass Rose!</p>
+              <button type="button" data-dice-reset>Reset Activity</button>
+            </div>
             <button type="button" class="lair-return" aria-label="Back to the Secret Lair">
-              <img src="../../Images/greetings-introductions/navigation-back-to-door-3.png" alt="Back to the Secret Lair">
+              <img src="../../Images/greetings-introductions/navigation-back-to-door-3.png" alt="Back to Lair!">
             </button>
           </section>
           <section class="lair-discovery compass-room" data-lair-panel="compass" aria-label="Verb Intelligence Center" hidden>
@@ -8458,6 +9236,31 @@
                 <p>Click any Russian sentence to hear it. Change the person and notice that only the first verb changes.</p>
               </section>
               <p data-golden-status role="status"></p>
+            </dialog>
+            <div class="readiness-progress" aria-live="polite">
+              <span data-readiness-count></span>
+              <button type="button" data-readiness-open hidden>Agent Readiness Challenge</button>
+            </div>
+            <dialog class="readiness-dialog">
+              <button type="button" data-readiness-close aria-label="Close challenge">×</button>
+              <h2>Agent Readiness Challenge</h2>
+              <p data-readiness-position></p>
+              <p data-readiness-prompt></p>
+              <div class="readiness-options">
+                <button type="button" data-readiness-answer="0"></button>
+                <button type="button" data-readiness-answer="1"></button>
+                <button type="button" data-readiness-answer="2"></button>
+              </div>
+              <button type="button" data-readiness-help>Conjugation Guide</button>
+              <div data-readiness-guide hidden></div>
+              <p data-readiness-feedback role="status"></p>
+              <button type="button" data-readiness-next disabled>Next Challenge</button>
+              <section data-readiness-success hidden>
+                <img src="../../Images/greetings-introductions/character-the-director.png" alt="The Director">
+                <h3>Authorization Granted!</h3>
+                <p>Congratulations, Agent! You have acquired the foundational knowledge necessary to advance your training. The remaining Learning Centers are now accessible. Your next mission awaits!</p>
+                <button type="button" data-readiness-finish>Return to Verb Intelligence Center</button>
+              </section>
             </dialog>
             <div class="compass-actions">
               <button type="button" class="lair-return">Back to Lair</button>

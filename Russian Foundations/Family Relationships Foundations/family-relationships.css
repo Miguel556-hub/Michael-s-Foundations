@@ -296,7 +296,7 @@ main {
 
 .journey-hero {
     padding: 54px clamp(24px, 5vw, 80px);
-    background: linear-gradient(135deg, #0f5fa8, #2683cf);
+    background: linear-gradient(90deg, #0f5fa8 0%, #2179bf 72%, #1d70ae 80%, #123c5e 100%);
     color: white
 }
 
@@ -34830,4 +34830,91 @@ body.laboratory-pattern-open {
 .grandpa-slides:fullscreen .grandpa-slides__frame {
     width: min(100%, calc((100dvh - 150px) * 16 / 9));
     flex-shrink: 0;
+}
+
+
+/* ==========================================
+   RUSSIAN FOUNDATIONS — BOOK SERIES BANNER
+========================================== */
+
+.journey-hero {
+    position: relative;
+    container-type: inline-size;
+    isolation: isolate;
+}
+
+.journey-hero > p,
+.journey-hero > h1 {
+    position: relative;
+    z-index: 1;
+    max-width: 76%;
+}
+
+.journey-hero__book {
+    position: absolute;
+    top: 12%;
+    right: 11%;
+    z-index: 2;
+    background: #03143b;
+    color: #ffffff;
+    padding: 0.48em 0.95em;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: clamp(1rem, 1.85cqw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.45;
+    white-space: nowrap;
+}
+
+.journey-hero__cathedral {
+    position: absolute;
+    right: 3.4%;
+    bottom: 0;
+    width: 15.2%;
+    height: 88%;
+    object-fit: contain;
+    object-position: right bottom;
+    pointer-events: none;
+}
+
+@container (max-width: 850px) {
+    .journey-hero > p,
+    .journey-hero > h1 {
+        max-width: 70%;
+    }
+
+    .journey-hero__book {
+        right: 4%;
+        top: 8%;
+    }
+
+    .journey-hero__cathedral {
+        width: 24%;
+        height: 72%;
+    }
+}
+
+@container (max-width: 480px) {
+    .journey-hero > p,
+    .journey-hero > h1 {
+        max-width: 100%;
+    }
+
+    .journey-hero__book {
+        position: relative;
+        display: table;
+        top: auto;
+        right: auto;
+        margin-bottom: 1rem;
+    }
+
+    .journey-hero__cathedral {
+        position: relative;
+        display: block;
+        float: right;
+        width: 25%;
+        height: auto;
+        right: auto;
+        bottom: auto;
+        margin: 0 0 0.5rem 1rem;
+    }
 }

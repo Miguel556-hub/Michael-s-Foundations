@@ -296,7 +296,7 @@ main {
 
 .journey-hero {
     padding: 54px clamp(24px, 5vw, 80px);
-    background: linear-gradient(135deg, #0f5fa8, #2683cf);
+    background: linear-gradient(90deg, #0f5fa8 0%, #2179bf 72%, #1d70ae 80%, #123c5e 100%);
     color: white
 }
 
@@ -6133,9 +6133,9 @@ button:hover {
 }
 .lair-welcome {
     position: absolute;
-    left: 27.4%;
+    left: 35.5%;
     top: 27.4%;
-    width: 27.5%;
+    width: 24.5%;
     height: 32.8%;
     display: flex;
     flex-direction: column;
@@ -6194,11 +6194,11 @@ button:hover {
     clip-path: polygon(50% 0, 100% 24%, 100% 100%, 0 100%, 0 24%);
 }
 .lair-hotspot--compass {
-    left: 39.3%;
-    top: 74.5%;
-    width: 23%;
-    height: 10%;
-    clip-path: ellipse(50% 48% at 50% 50%);
+    left: 40.2%;
+    top: 73.7%;
+    width: 21.6%;
+    height: 12.1%;
+    clip-path: ellipse(50% 50% at 50% 50%);
 }
 .lair-discovery {
     position: absolute;
@@ -6853,5 +6853,554 @@ button:hover {
 @media (max-width: 600px) {
     #explore-conversation .golden-key-builder-result {
         grid-template-columns: 1fr;
+    }
+}
+
+/* Secret Lair — three undisclosed discoveries. */
+.lair-secret-hotspot,
+.lair-secret-hotspot:hover,
+.lair-secret-hotspot:active {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    cursor: default;
+}
+.lair-secret-hotspot:focus-visible {
+    outline: 2px solid #f5d477;
+    background: transparent;
+}
+.lair-secret-hotspot--light {
+    left: 1.5%;
+    top: 7%;
+    width: 2.1%;
+    height: 6%;
+}
+.lair-secret-hotspot--silver {
+    left: 86.5%;
+    top: 79%;
+    width: 9.5%;
+    height: 14%;
+}
+.lair-secret-hotspot--map {
+    left: 41.5%;
+    top: 14.5%;
+    width: 10.5%;
+    height: 9%;
+}
+#explore-conversation .lair-secret-panel {
+    display: block;
+    background: rgba(8, 16, 25, .97);
+    text-align: left;
+    padding: 2% 3% 8%;
+}
+#explore-conversation .lair-secret-panel[hidden] {
+    display: none;
+}
+.lair-secret-scroll {
+    height: 100%;
+    overflow: auto;
+    padding: 0 1%;
+}
+.lair-secret-header {
+    display: grid;
+    grid-template-columns: 17% 1fr;
+    align-items: center;
+    gap: 2%;
+    border-bottom: 1px solid #a78743;
+    padding-bottom: 1%;
+}
+.lair-secret-header img {
+    width: 100%;
+    max-height: 13cqw;
+    object-fit: contain;
+}
+.lair-secret-header span,
+.lair-secret-verb {
+    color: #f5d477;
+    font-size: 1.2cqw;
+    letter-spacing: .08em;
+}
+.lair-secret-panel h2 {
+    font-family: Georgia, serif;
+    font-size: 2.5cqw;
+}
+.lair-secret-panel p {
+    font-size: 1.25cqw;
+    margin: .4em 0;
+    line-height: 1.4;
+}
+.lair-secret-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2%;
+    margin-top: 1.5%;
+}
+.lair-secret-expression {
+    border: 1px solid #a78743;
+    border-radius: 8px;
+    background: #14202d;
+    padding: 5%;
+}
+.lair-secret-panel button:not(.lair-return) {
+    color: #f5d477;
+    background: transparent;
+    border: 1px solid #a78743;
+    font-size: 1.1cqw;
+    padding: .3em .6em;
+}
+.lair-secret-panel button.lair-secret-russian,
+.lair-secret-dialogue button {
+    display: block;
+    font-family: "Times New Roman", serif;
+    border: 0;
+    padding: .2em 0;
+    text-align: left;
+}
+.lair-secret-panel button.lair-secret-russian {
+    font-size: 2.1cqw;
+    color: #ffda75;
+}
+.lair-secret-panel .lair-secret-dialogue button {
+    font-size: 1.55cqw;
+    color: white;
+    border: 0;
+}
+.lair-secret-dialogue {
+    border-top: 1px solid #806c45;
+    margin-top: .6em;
+    padding-top: .4em;
+}
+.lair-secret-panel button:not(.lair-return):hover {
+    color: #fff0b5;
+}
+
+/* Optional sentence expansions inside the Mechanic’s discoveries. */
+.lair-secret-build {
+    margin-top: 1em;
+    border-top: 1px solid #a78743;
+    padding-top: .6em;
+}
+.lair-secret-build h3 {
+    color: #ffda75;
+    font-size: 1.6cqw;
+    margin: .2em 0;
+}
+.lair-secret-step {
+    padding: .6em 0;
+    border-bottom: 1px solid #806c45;
+}
+.lair-secret-vocab {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5em;
+    margin: .5em 0;
+}
+.lair-secret-vocab details {
+    color: #f5d477;
+    font-size: 1.15cqw;
+}
+.lair-secret-build summary {
+    cursor: pointer;
+    color: #f5d477;
+}
+.lair-secret-answer summary {
+    border: 1px solid #a78743;
+    border-radius: 4px;
+    padding: .35em .6em;
+    font-size: 1.15cqw;
+}
+.lair-secret-answer .lair-secret-russian {
+    width: 100%;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+}
+
+
+/* Text return buttons for the three hidden discoveries. */
+#explore-conversation .lair-secret-panel .lair-return {
+    width: auto;
+    min-width: 14.5%;
+    padding: .35em .85em;
+    border: 1px solid #c6a45a;
+    border-radius: 6px;
+    background: linear-gradient(#39424a, #17212b);
+    color: #ffda75;
+    font-size: 1.35cqw;
+    box-shadow: 0 2px 4px #0008;
+}
+#explore-conversation .lair-secret-panel .lair-return:hover,
+#explore-conversation .lair-secret-panel .lair-return:focus-visible {
+    background: #39424a;
+    color: #fff0b5;
+}
+
+/* Secret Lair — hidden intelligence clues. */
+.lair-clue {
+    position: absolute;
+    z-index: 3;
+    cursor: default;
+    background: transparent;
+}
+.lair-clue[hidden] {
+    display: none;
+}
+.lair-clue:hover,
+.lair-clue:focus-visible {
+    background: rgba(255, 205, 90, 0.09);
+    box-shadow: 0 0 1cqw rgba(255, 205, 90, 0.35);
+    outline: none;
+}
+.lair-clue--folder {
+    left: 3.5%;
+    top: 81.5%;
+    width: 16%;
+    height: 9%;
+    transform: rotate(-10deg);
+}
+.lair-clue--tubes {
+    left: 93.5%;
+    top: 55%;
+    width: 6%;
+    height: 15%;
+}
+.lair-clue--box {
+    left: 32.3%;
+    top: 46%;
+    width: 2.6%;
+    height: 11.5%;
+}
+.lair-clue-parchment {
+    position: absolute;
+    width: 31cqw;
+    min-height: 15cqw;
+    padding: 2.6cqw 2cqw;
+    box-sizing: border-box;
+    background: #e9d2a2 url('../../Images/greetings-introductions/clue-parchment.png') center / 100% 100% no-repeat;
+    color: #382314;
+    font-family: Georgia, serif;
+    text-align: center;
+    box-shadow: 0 0.5cqw 1.5cqw #0008;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.lair-clue:hover .lair-clue-parchment,
+.lair-clue:focus-visible .lair-clue-parchment {
+    opacity: 1;
+    visibility: visible;
+}
+.lair-clue-parchment strong {
+    color: #862a20;
+    font-size: 1.65cqw;
+    letter-spacing: 0.15cqw;
+}
+.lair-clue-parchment p {
+    margin: 0.8cqw 0 0;
+    font-size: 1.55cqw;
+    font-style: italic;
+    line-height: 1.5;
+}
+.lair-clue--folder .lair-clue-parchment {
+    left: 0;
+    bottom: 125%;
+    transform: rotate(10deg);
+}
+.lair-clue--tubes .lair-clue-parchment {
+    right: 110%;
+    top: -50%;
+}
+.lair-clue--box .lair-clue-parchment {
+    left: 150%;
+    top: -80%;
+}
+
+
+/* Secret Lair — Gothic classified briefing */
+.lair-welcome {
+    box-sizing: border-box;
+    padding: 0.85cqw 1.05cqw;
+    justify-content: space-between;
+    gap: 0.25cqw;
+    border: 1px solid #b99a51;
+    background: rgba(15, 11, 8, 0.79);
+    box-shadow: inset 0 0 0 0.22cqw rgba(185, 154, 81, 0.14);
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    pointer-events: none;
+}
+.lair-welcome .lair-welcome__classification {
+    color: #c6a45e;
+    font-size: 0.73cqw;
+    letter-spacing: 0.19em;
+    line-height: 1.1;
+}
+.lair-welcome h2 {
+    font-family: "Cinzel Decorative", Georgia, "Times New Roman", serif;
+    font-size: 1.43cqw;
+    line-height: 1.13;
+    color: #e7c16d;
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    padding-bottom: 0.4cqw;
+    border-bottom: 1px solid rgba(185, 154, 81, 0.65);
+}
+.lair-welcome .lair-welcome__message {
+    color: #eee2cb;
+    font-size: 1.32cqw;
+    line-height: 1.12;
+}
+.lair-welcome .lair-welcome__motto {
+    color: #e7c16d;
+    font-size: 1.05cqw;
+    line-height: 1.15;
+    font-style: italic;
+    border-top: 1px solid rgba(185, 154, 81, 0.65);
+    padding-top: 0.35cqw;
+}
+
+.lair-welcome .lair-welcome__hint {
+    color: #e7c16d;
+    font-weight: 600;
+    font-style: italic;
+}
+
+/* Compass Rose authorization and readiness challenge */
+
+#explore-conversation [data-readiness-lock][aria-disabled="true"] {
+    cursor: not-allowed;
+    background: transparent;
+}
+#explore-conversation .readiness-progress {
+    position: absolute;
+    right: 2%;
+    bottom: 1%;
+    width: 25%;
+    color: #f5d477;
+    font-size: 1.1cqw;
+    z-index: 2;
+}
+#explore-conversation .readiness-dialog {
+    width: min(720px, 90vw);
+    max-height: 85vh;
+    overflow: auto;
+    background: #111a25;
+    color: #f6edda;
+    border: 2px solid #d4af62;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+}
+#explore-conversation .readiness-dialog::backdrop {
+    background: rgba(0,0,0,.8);
+}
+#explore-conversation .readiness-dialog button,
+#explore-conversation [data-readiness-open] {
+    background: linear-gradient(#594725, #21190e);
+    color: #ffe0a0;
+    border: 1px solid #d4af62;
+    border-radius: 5px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+#explore-conversation .readiness-dialog button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+#explore-conversation .readiness-options {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 18px 0;
+    font-size: 22px;
+}
+#explore-conversation [data-readiness-guide] {
+    white-space: pre-line;
+    padding: 12px;
+    line-height: 1.5;
+}
+#explore-conversation [data-readiness-close] {
+    float: right;
+}
+#explore-conversation [data-readiness-success] img {
+    max-height: 220px;
+    max-width: 90%;
+}
+#explore-conversation .readiness-dialog.is-complete > :not([data-readiness-success]):not([data-readiness-close]) {
+    display: none;
+}
+#explore-conversation [data-readiness-open][hidden],
+#explore-conversation [data-readiness-guide][hidden],
+#explore-conversation [data-readiness-success][hidden] {
+    display: none;
+}
+
+
+/* Keep all unauthorized landing hotspots inert and invisible. */
+#explore-conversation [data-readiness-lock]:disabled {
+    pointer-events: none;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+#explore-conversation:not(.is-authorized) [data-lair-clue] {
+    display: none;
+}
+
+/* Treasure Chest — Verb Dice Challenge */
+#explore-conversation .dice-room {
+    background: rgba(5, 10, 17, 0.28);
+    align-content: start;
+    padding: 2% 3% 8%;
+    overflow: auto;
+}
+.dice-board {
+    width: 76%;
+    padding: 1.2cqw 2cqw;
+    border: 1px solid #b99448;
+    border-radius: 12px;
+    background: rgba(8, 15, 23, 0.94);
+    color: #fff4d9;
+}
+.dice-board p {
+    margin: 0.35cqw 0;
+    font-size: 1.35cqw;
+}
+.dice-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2cqw;
+}
+.dice-station h3 {
+    color: #f5d477;
+    font-size: 1.5cqw;
+    margin: 0;
+}
+.dice-station img {
+    display: block;
+    width: 100%;
+    height: 12cqw;
+    object-fit: contain;
+}
+.dice-station strong {
+    display: block;
+    font-size: 1.9cqw;
+    color: #f5d477;
+    min-height: 2.5cqw;
+}
+.dice-board button {
+    background: linear-gradient(#594327, #241a0d);
+    border: 1px solid #d7b56b;
+    color: #fff0c7;
+    font-size: 1.35cqw;
+    padding: 0.45cqw 1cqw;
+    margin: 0.2cqw;
+}
+.dice-board button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+.dice-answers {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.dice-station img.is-rolling {
+    animation: dice-tumble 0.42s infinite alternate ease-in-out;
+}
+@keyframes dice-tumble {
+    from { transform: translate(-8%, 0) rotate(-25deg) scale(0.85); }
+    to { transform: translate(8%, -12%) rotate(25deg) scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dice-station img.is-rolling { animation: none; }
+}
+.dice-help {
+    color: #f5d477;
+    font-style: italic;
+}
+
+
+/* ==========================================
+   RUSSIAN FOUNDATIONS — BOOK SERIES BANNER
+========================================== */
+
+.journey-hero {
+    position: relative;
+    container-type: inline-size;
+    isolation: isolate;
+}
+
+.journey-hero > p,
+.journey-hero > h1 {
+    position: relative;
+    z-index: 1;
+    max-width: 76%;
+}
+
+.journey-hero__book {
+    position: absolute;
+    top: 12%;
+    right: 11%;
+    z-index: 2;
+    background: #03143b;
+    color: #ffffff;
+    padding: 0.48em 0.95em;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: clamp(1rem, 1.85cqw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.45;
+    white-space: nowrap;
+}
+
+.journey-hero__cathedral {
+    position: absolute;
+    right: 3.4%;
+    bottom: 0;
+    width: 15.2%;
+    height: 88%;
+    object-fit: contain;
+    object-position: right bottom;
+    pointer-events: none;
+}
+
+@container (max-width: 850px) {
+    .journey-hero > p,
+    .journey-hero > h1 {
+        max-width: 70%;
+    }
+
+    .journey-hero__book {
+        right: 4%;
+        top: 8%;
+    }
+
+    .journey-hero__cathedral {
+        width: 24%;
+        height: 72%;
+    }
+}
+
+@container (max-width: 480px) {
+    .journey-hero > p,
+    .journey-hero > h1 {
+        max-width: 100%;
+    }
+
+    .journey-hero__book {
+        position: relative;
+        display: table;
+        top: auto;
+        right: auto;
+        margin-bottom: 1rem;
+    }
+
+    .journey-hero__cathedral {
+        position: relative;
+        display: block;
+        float: right;
+        width: 25%;
+        height: auto;
+        right: auto;
+        bottom: auto;
+        margin: 0 0 0.5rem 1rem;
     }
 }

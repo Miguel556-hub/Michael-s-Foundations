@@ -6828,6 +6828,7 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         return;
     }
     const hotspots = [...room.querySelectorAll("[data-lair-discovery]")];
+    const clues = [...room.querySelectorAll("[data-lair-clue]")];
     const panels = [...room.querySelectorAll("[data-lair-panel]")];
     const welcome = room.querySelector(".lair-welcome");
     const navigation = room.querySelector(".spy-landing__navigation");
@@ -6840,6 +6841,9 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         hotspots.forEach((hotspot) => {
             hotspot.hidden = false;
         });
+        clues.forEach((clue) => {
+            clue.hidden = !room.classList.contains("is-authorized");
+        });
         welcome.hidden = false;
         navigation.hidden = false;
         activeHotspot?.focus();
@@ -6848,6 +6852,9 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
 
     hotspots.forEach((hotspot) => {
         hotspot.addEventListener("click", () => {
+            if (hotspot.getAttribute("aria-disabled") === "true") {
+                return;
+            }
             const panel = panels.find((item) => item.dataset.lairPanel === hotspot.dataset.lairDiscovery);
             if (!panel) {
                 return;
@@ -6855,6 +6862,9 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
             activeHotspot = hotspot;
             hotspots.forEach((item) => {
                 item.hidden = true;
+            });
+            clues.forEach((clue) => {
+                clue.hidden = true;
             });
             welcome.hidden = true;
             navigation.hidden = true;
@@ -7281,7 +7291,96 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         q('[data-compass-progress]').textContent = `Sound ${step + 1} of ${parts.length}`;
         return target;
     }
+    const lair = room.closest('#explore-conversation');
+    const dialog = q('.readiness-dialog');
+    const authorizationKey = 'gi-lair-authorized-v1';
+    const challengeKey = 'gi-lair-readiness-v1';
+    let authorized = false;
+    let challengeIndex = 0;
+    try {
+        authorized = localStorage.getItem(authorizationKey) === 'true';
+        challengeIndex = Math.max(0, Math.min(17, Number(localStorage.getItem(challengeKey)) || 0));
+    } catch (error) {
+        // Session-only progress if storage is unavailable.
+    }
+    const pronouns = ['Я', 'Ты', 'Он / Она', 'Мы', 'Вы', 'Они'];
+    const questions = verbs.flatMap((verb, i) => [0, 1].map((n) => ({verb, person: (i + n * 3) % 6, variant: n})));
+    const answerButtons = [...dialog.querySelectorAll('[data-readiness-answer]')];
+    let correctAnswer = '';
+    function updateAuthorization() {
+        lair.classList.toggle('is-authorized', authorized);
+        lair.querySelectorAll('[data-readiness-lock]').forEach((button) => {
+            button.setAttribute('aria-disabled', String(!authorized));
+            button.disabled = !authorized;
+            button.title = authorized ? '' : 'Complete the Compass Rose first';
+        });
+        lair.querySelectorAll('[data-lair-clue]').forEach((clue) => {
+            clue.tabIndex = authorized ? 0 : -1;
+            clue.hidden = !authorized || !room.hidden;
+        });
+        q('[data-readiness-count]').textContent = authorized ? 'Authorized — all Learning Centers unlocked' : `Verb Intelligence Acquired: ${state.seen.length} of 9`;
+        q('[data-readiness-open]').hidden = authorized || state.seen.length !== 9;
+    }
+    function showQuestion() {
+        const {verb, person, variant} = questions[challengeIndex];
+        const special = verb[0] === 'быть';
+        const forms = verb[3].map(form => form.replace('|', ''));
+        const options = special ? (variant === 0 ? ['Я агент.', 'Я быть агент.', 'Я есть агент.'] : ['Мы здесь.', 'Мы быть здесь.', 'Мы есть здесь.']) : [forms[person], forms[(person + 1) % 6], forms[(person + 3) % 6]];
+        correctAnswer = options[0];
+        const offset = challengeIndex % 3;
+        answerButtons.forEach((button, i) => {
+            button.textContent = options[(i + offset) % 3];
+            button.disabled = false;
+        });
+        q('[data-readiness-position]').textContent = `Challenge ${challengeIndex + 1} of 18`;
+        q('[data-readiness-prompt]').textContent = special ? (variant === 0 ? 'Choose the ordinary Russian sentence: I am an agent.' : 'Choose the ordinary Russian sentence: We are here.') : `${pronouns[person]} + ${verb[0]} (${verb[1]}) — select the correct form.`;
+        q('[data-readiness-guide]').textContent = special ? verb[4] : pronouns.map((pronoun, i) => `${pronoun} — ${forms[i]}`).join('\n');
+        q('[data-readiness-guide]').hidden = true;
+        q('[data-readiness-feedback]').textContent = '';
+        q('[data-readiness-next]').disabled = true;
+        q('[data-readiness-next]').textContent = challengeIndex === 17 ? 'Unlock Learning Centers' : 'Next Challenge';
+    }
+    q('[data-readiness-open]').addEventListener('click', () => {
+        showQuestion();
+        dialog.showModal();
+    });
+    q('[data-readiness-close]').addEventListener('click', () => dialog.close());
+    q('[data-readiness-help]').addEventListener('click', () => {
+        q('[data-readiness-guide]').hidden = !q('[data-readiness-guide]').hidden;
+    });
+    answerButtons.forEach(button => button.addEventListener('click', () => {
+        if (button.textContent !== correctAnswer) {
+            q('[data-readiness-feedback]').textContent = 'Not quite, Agent. Review the guide or try again.';
+            return;
+        }
+        q('[data-readiness-feedback]').textContent = 'Correct!';
+        audio(correctAnswer);
+        answerButtons.forEach(option => option.disabled = true);
+        q('[data-readiness-next]').disabled = false;
+    }));
+    q('[data-readiness-next]').addEventListener('click', () => {
+        if (challengeIndex < 17) {
+            challengeIndex++;
+            try { localStorage.setItem(challengeKey, String(challengeIndex)); } catch (error) { /* Session progress retained. */ }
+            showQuestion();
+            return;
+        }
+        authorized = true;
+        try { localStorage.setItem(authorizationKey, 'true'); } catch (error) { /* Session authorization retained. */ }
+        updateAuthorization();
+        dialog.classList.add('is-complete');
+        q('[data-readiness-success]').hidden = false;
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const announcement = new SpeechSynthesisUtterance(q('[data-readiness-success] p').textContent);
+            announcement.lang = 'en-US';
+            window.speechSynthesis.speak(announcement);
+        }
+    });
+    q('[data-readiness-finish]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', event => event.stopPropagation());
     function render() {
+        updateAuthorization();
         const v = current();
         cards.forEach((card, i) => {
             face(card.querySelector('.compass-face'), verbs[state.order[i]]);
@@ -7449,4 +7548,207 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
     });
     q('[data-golden-result]').addEventListener('click', () => speak(q('[data-golden-result]').textContent, 'ru-RU'));
     update();
+})();
+
+// Secret Lair — the Mechanic's three hidden colloquial discoveries.
+(() => {
+    const room = document.getElementById('explore-conversation');
+    if (!room) {
+        return;
+    }
+    let utterance = null;
+    function play(panel, text, lang, rate) {
+        const status = panel.querySelector('[data-secret-status]');
+        const engine = window.speechSynthesis;
+        if (!engine) {
+            status.textContent = 'Audio is unavailable in this browser.';
+            return;
+        }
+        if (engine.speaking || engine.pending) {
+            engine.cancel();
+        }
+        if (engine.paused) {
+            engine.resume();
+        }
+        const next = new SpeechSynthesisUtterance(text);
+        utterance = next;
+        next.lang = lang;
+        next.rate = rate;
+        const voice = engine.getVoices().find((item) => item.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+        if (voice) {
+            next.voice = voice;
+        }
+        status.textContent = 'Starting audio…';
+        next.onstart = () => {
+            if (utterance === next) {
+                status.textContent = '';
+            }
+        };
+        next.onend = next.onstart;
+        next.onerror = (event) => {
+            if (utterance === next) {
+                status.textContent = 'Audio error: ' + event.error;
+            }
+        };
+        engine.speak(next);
+    }
+    room.querySelectorAll('.lair-secret-hotspot').forEach((trigger) => {
+        const panel = room.querySelector('[data-lair-panel="' + trigger.dataset.lairDiscovery + '"]');
+        const replay = () => play(panel, panel.querySelector('[data-secret-message]').textContent, 'en-US', 0.86);
+        trigger.addEventListener('click', replay);
+        panel.querySelector('[data-secret-replay]').addEventListener('click', replay);
+        panel.querySelectorAll('[data-secret-speech]').forEach((button) => {
+            button.addEventListener('click', () => {
+                play(panel, button.dataset.secretSpeech, 'ru-RU', Number(button.dataset.secretRate));
+            });
+        });
+        new MutationObserver(() => {
+            if (panel.hidden && utterance) {
+                utterance = null;
+                window.speechSynthesis?.cancel();
+                panel.querySelector('[data-secret-status]').textContent = '';
+            }
+        }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+    });
+})();
+
+// Treasure Chest — independent verb and pronoun dice.
+(() => {
+    const room = document.querySelector('[data-lair-panel="chest"]');
+    if (!room) {
+        return;
+    }
+    const q = (selector) => room.querySelector(selector);
+    const images = '../../Images/greetings-introductions/';
+    const verbs = [
+        ['жить', 'to live', 'to-live', ['живу', 'живёшь', 'живёт', 'живём', 'живёте', 'живут']],
+        ['делать', 'to do', 'to-live', ['делаю', 'делаешь', 'делает', 'делаем', 'делаете', 'делают']],
+        ['пить', 'to drink', 'to-live', ['пью', 'пьёшь', 'пьёт', 'пьём', 'пьёте', 'пьют']],
+        ['говорить', 'to speak', 'to-speak', ['говорю', 'говоришь', 'говорит', 'говорим', 'говорите', 'говорят']],
+        ['понимать', 'to understand', 'to-speak', ['понимаю', 'понимаешь', 'понимает', 'понимаем', 'понимаете', 'понимают']],
+        ['любить', 'to love', 'to-speak', ['люблю', 'любишь', 'любит', 'любим', 'любите', 'любят']],
+        ['хотеть', 'to want', 'to-want', ['хочу', 'хочешь', 'хочет', 'хотим', 'хотите', 'хотят']],
+        ['есть', 'to eat', 'to-want', ['ем', 'ешь', 'ест', 'едим', 'едите', 'едят']],
+        ['быть', 'to be', 'to-want', []]
+    ];
+    const people = ['Я', 'Ты', 'Он', 'Мы', 'Вы', 'Они'];
+    const meanings = ['I', 'you (informal)', 'he', 'we', 'you (formal/plural)', 'they'];
+    const dice = ['we', 'you', 'you', 'we', 'we', 'you'];
+    const buttons = [...room.querySelectorAll('[data-dice-answer]')];
+    const roll = q('[data-dice-roll]');
+    const red = q('[data-dice-verb-image]');
+    const blue = q('[data-dice-pronoun-image]');
+    let score = 0;
+    let correct = '';
+    let spoken = '';
+    let person = '';
+    let timers = [];
+    let utterance;
+    function random(n) {
+        return Math.floor(Math.random() * n);
+    }
+    function stopRolling() {
+        timers.forEach(clearTimeout);
+        timers = [];
+        red.classList.remove('is-rolling');
+        blue.classList.remove('is-rolling');
+        roll.disabled = false;
+    }
+    function showQuestion(verb, index) {
+        person = index === 2 && random(2) ? 'Она' : people[index];
+        q('[data-dice-verb]').textContent = `${verb[0]} — ${verb[1]}`;
+        q('[data-dice-pronoun]').textContent = `${person} — ${person === 'Она' ? 'she' : meanings[index]}`;
+        const special = verb[0] === 'быть';
+        correct = special ? `${person} здесь.` : verb[3][index];
+        spoken = special ? correct : `${person} ${correct}`;
+        const choices = special
+            ? [correct, `${person} быть здесь.`, `${person} есть здесь.`]
+            : [correct, verb[3][(index + 1) % 6], verb[3][(index + 3) % 6]];
+        const offset = random(3);
+        buttons.forEach((button, i) => {
+            button.textContent = choices[(i + offset) % 3];
+            button.disabled = false;
+        });
+        q('[data-dice-prompt]').textContent = special
+            ? 'Choose the natural present-tense sentence meaning that this person is here.'
+            : `${person} + ${verb[0]} — choose the correct form.`;
+        q('[data-dice-question]').hidden = false;
+    }
+    roll.addEventListener('click', () => {
+        stopRolling();
+        roll.disabled = true;
+        q('[data-dice-question]').hidden = true;
+        q('[data-dice-audio]').hidden = true;
+        q('[data-dice-feedback]').textContent = '';
+        q('[data-dice-verb]').textContent = 'Rolling…';
+        q('[data-dice-pronoun]').textContent = 'Rolling…';
+        const verb = verbs[random(verbs.length)];
+        const index = random(6);
+        red.classList.add('is-rolling');
+        blue.classList.add('is-rolling');
+        for (let i = 0; i < 12; i++) {
+            timers.push(setTimeout(() => {
+                red.src = `${images}dice-${verbs[random(9)][2]}.png`;
+                if (i < 9) {
+                    blue.src = `${images}dice-pronoun-${dice[random(6)]}.png`;
+                }
+            }, i * 230));
+        }
+        timers.push(setTimeout(() => {
+            blue.src = `${images}dice-pronoun-${dice[index]}.png`;
+            blue.classList.remove('is-rolling');
+        }, 2200));
+        timers.push(setTimeout(() => {
+            red.src = `${images}dice-${verb[2]}.png`;
+            stopRolling();
+            showQuestion(verb, index);
+        }, 3000));
+    });
+    buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+            if (button.textContent !== correct) {
+                q('[data-dice-feedback]').textContent = 'Not quite, Agent. Try again!';
+                return;
+            }
+            score++;
+            buttons.forEach((item) => { item.disabled = true; });
+            q('[data-dice-feedback]').textContent = `Correct! ${spoken}`;
+            q('[data-dice-score]').textContent = `Correct rolls: ${score}`;
+            q('[data-dice-audio]').hidden = false;
+        });
+    });
+    room.querySelectorAll('[data-dice-speak]').forEach((button) => {
+        button.addEventListener('click', () => {
+            if (!window.speechSynthesis) {
+                return;
+            }
+            speechSynthesis.cancel();
+            utterance = new SpeechSynthesisUtterance(spoken);
+            utterance.lang = 'ru-RU';
+            utterance.rate = button.dataset.diceSpeak === 'slow' ? 0.55 : 0.86;
+            const voice = speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith('ru'));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            speechSynthesis.speak(utterance);
+        });
+    });
+    q('[data-dice-reset]').addEventListener('click', () => {
+        if (!confirm('Reset the Verb Dice Challenge?')) {
+            return;
+        }
+        stopRolling();
+        score = 0;
+        q('[data-dice-score]').textContent = 'Correct rolls: 0';
+        q('[data-dice-question]').hidden = true;
+        q('[data-dice-verb]').textContent = '—';
+        q('[data-dice-pronoun]').textContent = '—';
+    });
+    new MutationObserver(() => {
+        if (room.hidden && roll.disabled) {
+            stopRolling();
+            q('[data-dice-verb]').textContent = '—';
+            q('[data-dice-pronoun]').textContent = '—';
+        }
+    }).observe(room, { attributes: true, attributeFilter: ['hidden'] });
 })();
