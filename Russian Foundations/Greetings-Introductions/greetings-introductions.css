@@ -6363,3 +6363,495 @@ button:hover {
     background: transparent;
     transform: translateY(-3px);
 }
+
+/* Directorate update: enlarge the Mechanic within the existing left-hand space. */
+#explore-people #mw-caller {
+    left: 4%;
+    top: 56%;
+    width: 18%;
+    height: 33%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+/* Door III — Vault discovery hotspot */
+.lair-hotspot--vault {
+    left: 10.5%;
+    top: 38.5%;
+    width: 16%;
+    height: 28%;
+    clip-path: polygon(0 44%, 8% 22%, 24% 7%, 47% 0, 70% 5%, 89% 23%, 100% 48%, 97% 75%, 82% 96%, 48% 100%, 43% 80%, 0 76%);
+}
+
+/* Compass Rose — Verb Intelligence Center */
+#explore-conversation .compass-room {
+    display: block;
+    background: rgba(0, 0, 0, .12);
+    text-align: left;
+    font-size: 1.45cqw;
+}
+.compass-deck {
+    position: absolute;
+    left: 3.7%;
+    top: 4.5%;
+    width: 69%;
+    height: 66%;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 1cqw;
+}
+.compass-intro, .compass-card, .compass-flip, .compass-face, .compass-agent {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+.compass-intro, .compass-agent, .compass-face img {
+    object-fit: contain;
+}
+.compass-card, .compass-card:hover {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    perspective: 900px;
+    transition: opacity .3s;
+}
+.compass-flip {
+    display: block;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform .55s;
+}
+.compass-card.is-revealed .compass-flip {
+    transform: rotateY(180deg);
+}
+.compass-card.is-dimmed {
+    opacity: .35;
+}
+.compass-agent, .compass-card .compass-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+}
+.compass-card .compass-face {
+    transform: rotateY(180deg);
+}
+.compass-face {
+    display: block;
+    position: relative;
+    color: white;
+    text-align: center;
+}
+.compass-face img {
+    width: 100%;
+    height: 100%;
+}
+.compass-face strong, .compass-face small {
+    position: absolute;
+    left: 8%;
+    width: 84%;
+    top: 40%;
+    font: bold 1.65cqw 'Times New Roman', serif;
+}
+.compass-face small {
+    top: 53%;
+    color: #ffdc70;
+    font: 1.1cqw Arial, sans-serif;
+}
+.compass-right {
+    position: absolute;
+    left: 74.5%;
+    top: 5%;
+    width: 24%;
+    height: 90%;
+    display: flex;
+    flex-direction: column;
+    gap: 1cqw;
+}
+.compass-preview {
+    height: 48%;
+    flex-shrink: 0;
+}
+.compass-preview strong {
+    font-size: 2.3cqw;
+}
+.compass-preview small {
+    font-size: 1.5cqw;
+}
+.compass-grid, .compass-teaching {
+    background: rgba(12, 27, 44, .88);
+    border: 1px solid #e6c46e;
+    border-radius: 1cqw;
+    padding: 1cqw;
+    overflow: auto;
+}
+.compass-grid {
+    flex: 1;
+}
+.compass-grid strong, .compass-ending {
+    color: #ffd477;
+}
+.compass-form {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.compass-room button:not(.compass-card):not(.lair-return) {
+    color: #fff;
+    background: #805027;
+    border: 1px solid #e6c46e;
+    padding: .25cqw .5cqw;
+    font-size: 1.15cqw;
+}
+.compass-room .compass-form button {
+    background: transparent;
+    border: 0;
+    font-size: 1.6cqw;
+}
+.compass-teaching {
+    position: absolute;
+    left: 3.7%;
+    top: 72%;
+    width: 69%;
+    height: 23%;
+    padding-bottom: 2.5cqw;
+}
+.compass-tabs {
+    display: flex;
+    gap: .4cqw;
+    margin-bottom: .5cqw;
+}
+.compass-tabs button[aria-pressed="true"] {
+    outline: 2px solid #ffda70;
+}
+.compass-copy {
+    white-space: pre-line;
+    line-height: 1.35;
+}
+.compass-examples span {
+    margin-left: .6cqw;
+}
+.compass-reset {
+    position: absolute;
+    bottom: 1%;
+    right: 28%;
+}
+#explore-conversation .compass-room .lair-return {
+    bottom: 1%;
+}
+
+#explore-conversation .compass-room [hidden],
+#explore-conversation .compass-room[hidden] {
+    display: none !important;
+}
+
+
+/* Compass Rose — review refinements. */
+#explore-conversation .spy-landing__scene:has(.compass-room:not([hidden])) > .spy-landing__navigation {
+    display: none !important;
+}
+#explore-conversation .compass-teaching {
+    font-size: 1.25cqw;
+    padding-bottom: 1cqw;
+    height: 22%;
+}
+#explore-conversation .compass-teaching .compass-copy {
+    line-height: 1.3;
+}
+#explore-conversation .compass-tabs button,
+#explore-conversation .compass-actions button {
+    background: linear-gradient(180deg, #f0c77d 0%, #b47b36 15%, #805027 52%, #573016 100%);
+    color: #fff;
+    border: 1px solid #eac77b;
+    border-radius: .45cqw;
+    box-shadow: inset 0 1px 1px #fff5c8, inset 0 -2px 2px #3e210e, 0 2px 3px #000b;
+    text-shadow: 0 1px 2px #291708;
+    font-size: 1.12cqw;
+    padding: .35cqw .65cqw;
+}
+#explore-conversation .compass-tabs button[aria-pressed="true"] {
+    background: linear-gradient(#ffe5a0, #c48b35 48%, #98601f);
+    color: #241507;
+    text-shadow: none;
+    outline: none;
+    box-shadow: inset 0 2px 3px #65400c, 0 0 0 1px #ffe4a0;
+}
+#explore-conversation .compass-tabs button:hover,
+#explore-conversation .compass-actions button:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
+#explore-conversation .compass-actions {
+    position: absolute;
+    left: 3.7%;
+    bottom: .8%;
+    width: 69%;
+    display: flex;
+    align-items: center;
+    gap: .8cqw;
+}
+#explore-conversation .compass-actions .lair-return,
+#explore-conversation .compass-actions .compass-reset {
+    position: static;
+    width: auto;
+    transform: none;
+}
+#explore-conversation .compass-actions .compass-reset-card {
+    margin-left: auto;
+}
+#explore-conversation .compass-actions button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+#explore-conversation .compass-room .compass-form button {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: white;
+    font-size: 1.6cqw;
+    padding: .1cqw 0;
+    font-weight: 400;
+}
+#explore-conversation .compass-room .compass-form button:hover {
+    text-decoration: underline;
+}
+#explore-conversation .compass-form .compass-ending {
+    color: #ffd477;
+    font-weight: 700;
+}
+
+/* Compass Rose — centered card labels and clean spoken examples. */
+#explore-conversation .compass-face {
+    container-type: size;
+}
+#explore-conversation .compass-card-label {
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    width: min(72cqw, 51cqh);
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2cqh;
+    text-align: center;
+}
+#explore-conversation .compass-card-label strong,
+#explore-conversation .compass-card-label small {
+    position: static;
+    width: 100%;
+    line-height: 1.15;
+    text-align: center;
+}
+#explore-conversation .compass-card-label strong {
+    font-size: min(15cqw, 10.5cqh);
+}
+#explore-conversation .compass-card-label small {
+    font-size: min(10cqw, 7cqh);
+}
+#explore-conversation .compass-room .compass-examples button {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    color: #fff;
+    font-size: inherit;
+    font-weight: 600;
+    text-align: left;
+}
+#explore-conversation .compass-room .compass-examples button:hover,
+#explore-conversation .compass-room .compass-examples button:focus-visible {
+    color: #ffd477;
+    text-decoration: underline;
+}
+#explore-conversation .compass-examples > div {
+    margin: .18cqw 0;
+}
+
+/* Compass Rose — keep teaching controls above decorative card layers. */
+#explore-conversation .compass-teaching {
+    z-index: 3;
+    pointer-events: auto;
+}
+#explore-conversation .compass-teaching button {
+    position: relative;
+    pointer-events: auto;
+    cursor: pointer;
+}
+#explore-conversation .compass-pron button[aria-pressed="true"] {
+    background: #e8bb68;
+    color: #211507;
+}
+#explore-conversation .compass-pron button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+#explore-conversation [data-compass-progress] {
+    color: #ffd477;
+    margin-right: .6cqw;
+}
+
+/* Compass Rose audio feedback. */
+#explore-conversation [data-compass-audio-status] {
+    color: #ffd477;
+    font-size: 1.05cqw;
+}
+#explore-conversation [data-compass-audio-status]:empty {
+    display: none;
+}
+
+/* Hidden Compass Rose discovery — The Golden Key */
+#explore-conversation .compass-room .compass-secret-trigger,
+#explore-conversation .compass-room .compass-secret-trigger:hover {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    cursor: default;
+    min-height: 0;
+}
+#explore-conversation .golden-key {
+    width: min(900px, 88vw);
+    max-height: 88vh;
+    overflow: auto;
+    padding: 24px;
+    border: 2px solid #d9af54;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #17283a, #090f19);
+    color: #fff;
+    font-size: 16px;
+    box-shadow: 0 0 35px #b58b4355;
+}
+#explore-conversation .golden-key::backdrop {
+    background: rgba(0, 0, 0, .78);
+}
+#explore-conversation .golden-key-header {
+    display: grid;
+    grid-template-columns: 25% 1fr;
+    align-items: center;
+    gap: 20px;
+}
+#explore-conversation .golden-key-header img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+}
+#explore-conversation .golden-key h2,
+#explore-conversation .golden-key h3,
+#explore-conversation .golden-key h4,
+#explore-conversation .golden-key small,
+#explore-conversation .golden-key b {
+    color: #ffd477;
+}
+#explore-conversation .golden-key .golden-key-close {
+    position: absolute;
+    right: 10px;
+    top: 8px;
+}
+#explore-conversation .golden-key-content {
+    border-top: 1px solid #b58b43;
+    margin-top: 16px;
+    padding-top: 12px;
+}
+#explore-conversation .golden-key-examples {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 6px 16px;
+}
+#explore-conversation .golden-key [data-golden-ru],
+#explore-conversation .golden-key [data-golden-result] {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: white;
+    text-align: left;
+    font-size: 19px;
+    padding: 3px 0;
+}
+#explore-conversation .golden-key [data-golden-ru]:hover,
+#explore-conversation .golden-key [data-golden-result]:hover {
+    color: #ffd477;
+    text-decoration: underline;
+}
+#explore-conversation .golden-key-selects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+#explore-conversation .golden-key-selects label {
+    display: grid;
+    gap: 4px;
+}
+#explore-conversation .golden-key select {
+    padding: 6px;
+    border: 1px solid #d9af54;
+    border-radius: 5px;
+    background: #152337;
+    color: white;
+    font: inherit;
+}
+#explore-conversation .golden-key button {
+    font-size: 15px;
+}
+
+
+/* Golden Key — live conjugation reference and sentence display */
+#explore-conversation .golden-key-builder-result {
+    display: grid;
+    grid-template-columns: minmax(190px, 1fr) minmax(0, 2fr);
+    gap: 24px;
+    align-items: center;
+    margin-top: 18px;
+}
+#explore-conversation .golden-key-chart {
+    border: 1px solid #a9833f;
+    border-radius: 8px;
+    padding: 10px 14px;
+}
+#explore-conversation .golden-key-chart h4 {
+    margin: 0 0 8px;
+}
+#explore-conversation .golden-key-chart table {
+    width: 100%;
+    border-collapse: collapse;
+}
+#explore-conversation .golden-key-chart th,
+#explore-conversation .golden-key-chart td {
+    padding: 4px 6px;
+    text-align: left;
+    font-weight: normal;
+}
+#explore-conversation .golden-key-chart [data-golden-form] {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: white;
+    padding: 0;
+    font-size: 18px;
+}
+#explore-conversation .golden-key-chart .golden-key-current {
+    background: #d9af5422;
+    color: #ffd477;
+}
+#explore-conversation .golden-key-chart .golden-key-current button,
+#explore-conversation .golden-key-chart button:hover {
+    color: #ffd477;
+    font-weight: bold;
+}
+#explore-conversation .golden-key-sentence {
+    text-align: center;
+}
+#explore-conversation .golden-key [data-golden-result] {
+    display: block;
+    width: 100%;
+    font-size: clamp(25px, 3vw, 38px);
+    font-weight: 700;
+    color: #ffd477;
+    text-align: center;
+    line-height: 1.3;
+}
+@media (max-width: 600px) {
+    #explore-conversation .golden-key-builder-result {
+        grid-template-columns: 1fr;
+    }
+}

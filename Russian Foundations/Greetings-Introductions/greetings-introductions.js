@@ -3346,7 +3346,11 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
     let phase = "build";
     try {
         name.value = localStorage.getItem("gi-hq-name") || "";
-        agent.value = localStorage.getItem("gi-hq-agent") || "";
+        const savedAgent = localStorage.getItem("gi-hq-agent") || "";
+        agent.value = savedAgent === "x" ? "falcon" : savedAgent;
+        if (agent.selectedIndex < 0) {
+            agent.value = "";
+        }
     } catch (error) {
         // Registration remains usable when storage is unavailable.
     }
@@ -4197,7 +4201,7 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         ]
     },
     {
-        "caller": "x",
+        "caller": "falcon",
         "title": "A mysterious message",
         "rows": [
             [
@@ -4231,7 +4235,7 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         ]
     },
     {
-        "caller": "x",
+        "caller": "falcon",
         "title": "An unexpected discovery",
         "rows": [
             [
@@ -4469,11 +4473,21 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         ]
     }
 ];
+    // Additional Directorate callers use the established conversation exercises.
+    for (const [caller, source] of [["orion", "falcon"], ["hawk", "wolf"], ["ivy", "raven"]]) {
+        const templates = cases.filter(scenario => scenario.caller === source);
+        for (const template of templates) {
+            cases.push({
+                ...template,
+                caller
+            });
+        }
+    }
     const room = document.getElementById("explore-people");
     const el = id => document.getElementById("sh-" + id);
     const portraits = Object.fromEntries([...document.querySelectorAll("[data-hq-portrait]")].map(img => [img.dataset.hqPortrait, img.getAttribute("src")]));
-    const names = {director:"Director",wolf:"Agent Wolf",raven:"Agent Raven",x:"Agent X",mechanic:"Mechanic",scorpion:"Agent Scorpion",nightshade:"Agent Nightshade"};
-    const russianNames = {director:"директор",wolf:"агент Волк",raven:"агент Ворон",x:"агент Икс",mechanic:"механик",scorpion:"агент Скорпион",nightshade:"агент Белладонна"};
+    const names = {director:"Director",wolf:"Agent Wolf",raven:"Agent Raven",falcon:"Agent Falcon",ivy:"Agent Ivy",hawk:"Agent Hawk",orion:"Agent Orion",mechanic:"Mechanic",scorpion:"Agent Scorpion",nightshade:"Agent Nightshade"};
+    const russianNames = {director:"директор",wolf:"агент Волк",raven:"агент Ворон",falcon:"агент Сокол",ivy:"агент Плющ",hawk:"агент Ястреб",orion:"агент Орион",mechanic:"механик",scorpion:"агент Скорпион",nightshade:"агент Белладонна"};
     let current = 0, step = 0, answers = [], active = false, visited = new Set([0]);
     let audio, tones = [], timer, generation = 0, units = [], unit = 0;
     const opening = ["Алло! Вы меня слышите?", "Hello! Can you hear me?", "Да, слышу.", "Да, хорошо слышу.", "Повторите, пожалуйста."];
@@ -4495,7 +4509,7 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
             return;
         }
         const character = agent ? document.getElementById("hq-agent").value : cases[current].caller;
-        const female = ["raven", "nightshade"].includes(character);
+        const female = ["raven", "nightshade", "ivy"].includes(character);
         const director = character === "director";
         const voices = speechSynthesis.getVoices().filter(voice => /^ru(?:-|_|$)/i.test(voice.lang));
         const femalePattern = /irina|svetlana|tatiana|tatyana|anna|maria|milena|alena|alyona|dariya|daria|female|женск|ирина|светлана|татьяна|анна|мария|милена|алёна|дарья/i;
@@ -4513,7 +4527,7 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "ru-RU";
         utterance.rate = director ? rate * 0.91 : rate;
-        utterance.pitch = ({ director: 0.72, wolf: 0.96, x: 0.88, mechanic: 1.02, scorpion: 0.91, raven: 1.06, nightshade: 0.98 })[character] || 1;
+        utterance.pitch = ({ director: 0.72, wolf: 0.96, falcon: 0.88, orion: 0.94, hawk: 0.79, ivy: 1.10, mechanic: 1.02, scorpion: 0.91, raven: 1.06, nightshade: 0.98 })[character] || 1;
         if (voice) {
             utterance.voice = voice;
         }
@@ -5431,7 +5445,7 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         ],
         "Она → у неё. After у, the pronoun takes the genitive form неё. Literally, everything is well with her."
     ],
-    "Это агент Икс.": [
+    "Это агент Сокол.": [
         [
             "а",
             "ге́нт"
@@ -5503,7 +5517,7 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         ],
         "Вечер → вечером. The instrumental form functions as a time expression: in the evening. Будет means will be."
     ],
-    "Агент Икс получил письмо.": [
+    "Агент Сокол получил письмо.": [
         [
             "по",
             "лу",
@@ -5720,7 +5734,7 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         ],
         "Библиотек**а** → в библиотек**е**. Feminine -а becomes -е in the prepositional of location."
     ],
-    "Икс говорит по-русски, а Скорпион по-английски.": [
+    "Сокол говорит по-русски, а Скорпион по-английски.": [
         [
             "ан",
             "гли́й",
@@ -6194,8 +6208,8 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
     const room = document.getElementById("explore-people");
     const el = id => document.getElementById("mw-" + id);
     const portraits = Object.fromEntries([...document.querySelectorAll("[data-hq-portrait]")].map(img => [img.dataset.hqPortrait, img.getAttribute("src")]));
-    const names = {director:"Director",wolf:"Agent Wolf",raven:"Agent Raven",x:"Agent X",mechanic:"Mechanic",scorpion:"Agent Scorpion",nightshade:"Agent Nightshade"};
-    const russianNames = {director:"директор",wolf:"агент Волк",raven:"агент Ворон",x:"агент Икс",mechanic:"механик",scorpion:"агент Скорпион",nightshade:"агент Белладонна"};
+    const names = {director:"Director",wolf:"Agent Wolf",raven:"Agent Raven",falcon:"Agent Falcon",ivy:"Agent Ivy",hawk:"Agent Hawk",orion:"Agent Orion",mechanic:"Mechanic",scorpion:"Agent Scorpion",nightshade:"Agent Nightshade"};
+    const russianNames = {director:"директор",wolf:"агент Волк",raven:"агент Ворон",falcon:"агент Сокол",ivy:"агент Плющ",hawk:"агент Ястреб",orion:"агент Орион",mechanic:"механик",scorpion:"агент Скорпион",nightshade:"агент Белладонна"};
     let current = 0, step = 0, answers = [], active = false, visited = new Set([0]);
     let audio, tones = [], timer, generation = 0, units = [], unit = 0;
     const opening = ["Здравствуйте, {name}! Это механик. Вы меня слышите?", "Hello, {name}! This is the Mechanic. Can you hear me?", "Да, слышу.", "Здравствуйте!", "Повторите, пожалуйста."];
@@ -6217,7 +6231,7 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
             return;
         }
         const character = agent ? document.getElementById("hq-agent").value : cases[current].caller;
-        const female = ["raven", "nightshade"].includes(character);
+        const female = ["raven", "nightshade", "ivy"].includes(character);
         const director = character === "director";
         const voices = speechSynthesis.getVoices().filter(voice => /^ru(?:-|_|$)/i.test(voice.lang));
         const femalePattern = /irina|svetlana|tatiana|tatyana|anna|maria|milena|alena|alyona|dariya|daria|female|женск|ирина|светлана|татьяна|анна|мария|милена|алёна|дарья/i;
@@ -6235,7 +6249,7 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "ru-RU";
         utterance.rate = director ? rate * 0.91 : rate;
-        utterance.pitch = ({ director: 0.72, wolf: 0.96, x: 0.88, mechanic: 1.02, scorpion: 0.91, raven: 1.06, nightshade: 0.98 })[character] || 1;
+        utterance.pitch = ({ director: 0.72, wolf: 0.96, falcon: 0.88, orion: 0.94, hawk: 0.79, ivy: 1.10, mechanic: 1.02, scorpion: 0.91, raven: 1.06, nightshade: 0.98 })[character] || 1;
         if (voice) {
             utterance.voice = voice;
         }
@@ -6903,4 +6917,536 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
             returnToShadowNetwork();
         }
     });
+})();
+
+// Compass Rose — verb discovery data and behavior.
+(()=> {
+    const verbs = [
+    [
+        "де́лать",
+        "To do / make",
+        "First",
+        [
+            "де́ла|ю",
+            "де́ла|ешь",
+            "де́ла|ет",
+            "де́ла|ем",
+            "де́ла|ете",
+            "де́ла|ют"
+        ],
+        "The present stem дела- stays stable. The endings -ешь, -ет, -ем, -ете, -ют identify the first pattern.",
+        "де́|лать",
+        [
+            [
+                "Что ты де́лаешь?",
+                "What are you doing?"
+            ],
+            [
+                "Я де́лаю чай.",
+                "I am making tea."
+            ],
+            [
+                "Мы де́лаем э́то.",
+                "We are doing this."
+            ]
+        ]
+    ],
+    [
+        "понима́ть",
+        "To understand",
+        "First",
+        [
+            "понима́|ю",
+            "понима́|ешь",
+            "понима́|ет",
+            "понима́|ем",
+            "понима́|ете",
+            "понима́|ют"
+        ],
+        "Like делать, the stem понима- stays stable. Compare ты понимаешь and ты делаешь: both use -ешь.",
+        "по|ни|ма́ть",
+        [
+            [
+                "Я понима́ю.",
+                "I understand."
+            ],
+            [
+                "Вы понима́ете меня́?",
+                "Do you understand me?"
+            ],
+            [
+                "Они́ понима́ют.",
+                "They understand."
+            ]
+        ]
+    ],
+    [
+        "жить",
+        "To live",
+        "First",
+        [
+            "жив|у́",
+            "жив|ёшь",
+            "жив|ёт",
+            "жив|ём",
+            "жив|ёте",
+            "жив|у́т"
+        ],
+        "The present stem is жив-, not жи-. Stressed ё appears in the middle four forms. These are first-conjugation endings.",
+        "жить",
+        [
+            [
+                "Я живу́ здесь.",
+                "I live here."
+            ],
+            [
+                "Мы живём там.",
+                "We live there."
+            ],
+            [
+                "Где вы живёте?",
+                "Where do you live?"
+            ]
+        ]
+    ],
+    [
+        "пить",
+        "To drink",
+        "First",
+        [
+            "пь|ю",
+            "пь|ёшь",
+            "пь|ёт",
+            "пь|ём",
+            "пь|ёте",
+            "пь|ют"
+        ],
+        "The present stem пь- differs from the infinitive пи-. The soft sign remains before the endings. Compare пьёшь with живёшь.",
+        "пить",
+        [
+            [
+                "Я пью сок.",
+                "I am drinking juice."
+            ],
+            [
+                "Что вы пьёте?",
+                "What are you drinking?"
+            ],
+            [
+                "Мы пьём чай.",
+                "We are drinking tea."
+            ]
+        ]
+    ],
+    [
+        "говори́ть",
+        "To speak",
+        "Second",
+        [
+            "говор|ю́",
+            "говор|и́шь",
+            "говор|и́т",
+            "говор|и́м",
+            "говор|и́те",
+            "говор|я́т"
+        ],
+        "The endings -ишь, -ит, -им, -ите, -ят distinguish the second pattern. Compare говоришь with делаешь.",
+        "го|во|ри́ть",
+        [
+            [
+                "Я говорю́ по-ру́сски.",
+                "I speak Russian."
+            ],
+            [
+                "Вы говори́те по-ру́сски?",
+                "Do you speak Russian?"
+            ],
+            [
+                "Мы говори́м по-англи́йски.",
+                "We speak English."
+            ]
+        ]
+    ],
+    [
+        "люби́ть",
+        "To love",
+        "Second",
+        [
+            "любл|ю́",
+            "лю́б|ишь",
+            "лю́б|ит",
+            "лю́б|им",
+            "лю́б|ите",
+            "лю́б|ят"
+        ],
+        "The first-person stem adds л: люблю. Other forms use люб-. Stress moves to the first syllable outside я. The endings follow the second pattern.",
+        "лю|би́ть",
+        [
+            [
+                "Я люблю́ есть.",
+                "I love to eat."
+            ],
+            [
+                "Мы лю́бим пить сок.",
+                "We love to drink juice."
+            ],
+            [
+                "Она́ лю́бит ру́сский язы́к.",
+                "She loves the Russian language."
+            ]
+        ]
+    ],
+    [
+        "хоте́ть",
+        "To want",
+        "Mixed",
+        [
+            "хоч|у́",
+            "хо́ч|ешь",
+            "хо́ч|ет",
+            "хот|и́м",
+            "хот|и́те",
+            "хот|я́т"
+        ],
+        "Singular forms use first-conjugation endings; plural forms use second-conjugation endings. Notice хоч- versus хот-. After хотеть, a second verb normally stays in the infinitive.",
+        "хо|те́ть",
+        [
+            [
+                "Я хочу́ есть.",
+                "I want to eat."
+            ],
+            [
+                "Мы хоти́м пить.",
+                "We want to drink."
+            ],
+            [
+                "Вы хоти́те жить здесь?",
+                "Do you want to live here?"
+            ]
+        ]
+    ],
+    [
+        "есть",
+        "To eat",
+        "Irregular",
+        [
+            "|ем",
+            "|ешь",
+            "|ест",
+            "|еди́м",
+            "|еди́те",
+            "|едя́т"
+        ],
+        "These forms do not follow one regular pattern. Learn the singular forms ем, ешь, ест and the plural forms едим, едите, едят. Do not confuse this verb with есть meaning there is.",
+        "есть",
+        [
+            [
+                "Я ем пи́ццу.",
+                "I am eating pizza."
+            ],
+            [
+                "Мы еди́м.",
+                "We are eating."
+            ],
+            [
+                "Что вы еди́те?",
+                "What are you eating?"
+            ]
+        ]
+    ],
+    [
+        "быть",
+        "To be",
+        "Special / irregular",
+        [
+            "—",
+            "—",
+            "—",
+            "—",
+            "—",
+            "—"
+        ],
+        "Russian usually omits the present-tense linking verb: Я агент means I am an agent. Есть is used in existential and possession constructions; it is not a regular six-person present-tense grid.",
+        "быть",
+        [
+            [
+                "Я аге́нт.",
+                "I am an agent."
+            ],
+            [
+                "Мы здесь.",
+                "We are here."
+            ],
+            [
+                "У меня́ есть друг.",
+                "I have a friend."
+            ]
+        ]
+    ]
+];
+    const room = document.querySelector('.compass-room');
+    const cards = [...room.querySelectorAll('[data-compass-card]')];
+    const q = (selector) => room.querySelector(selector);
+    const key = 'gi-compass-verb-discovery-v1';
+    function fresh() {
+        const order = verbs.map((_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) {
+            const n = Math.floor(Math.random() * (i + 1));
+            [order[i], order[n]] = [order[n], order[i]];
+        }
+        return {order, seen: [], active: -1};
+    }
+    let state = fresh();
+    try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved && saved.order.length === 9 && new Set(saved.order).size === 9) {
+            state = saved;
+        }
+    } catch (error) {
+        // Storage may be unavailable.
+    }
+    let tab = 0;
+    let phase = 0;
+    let step = 0;
+    const current = () => verbs[state.order[state.active]];
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify(state));
+        } catch (error) {
+            // Keep session progress even without storage.
+        }
+    }
+    function face(el, verb) {
+        el.querySelector('strong').textContent = verb[0];
+        el.querySelector('small').textContent = verb[1];
+    }
+    let activeUtterance = null;
+    function audio(text, rate = .86) {
+        if (!text || text === '—') {
+            return;
+        }
+        const status = q('[data-compass-audio-status]');
+        if (!window.speechSynthesis) {
+            status.textContent = 'Russian audio is unavailable in this browser.';
+            return;
+        }
+        const engine = window.speechSynthesis;
+        if (engine.speaking || engine.pending) {
+            engine.cancel();
+        }
+        if (engine.paused) {
+            engine.resume();
+        }
+        const utterance = new SpeechSynthesisUtterance(text.replace(/\u0301/g, ''));
+        activeUtterance = utterance;
+        utterance.lang = 'ru-RU';
+        utterance.rate = rate;
+        utterance.volume = 1;
+        const voice = engine.getVoices().find((item) => /^ru(?:-|_|$)/i.test(item.lang));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        status.textContent = 'Starting Russian audio…';
+        utterance.onstart = () => {
+            if (activeUtterance === utterance) status.textContent = 'Playing Russian audio…';
+        };
+        utterance.onend = () => {
+            if (activeUtterance === utterance) status.textContent = '';
+        };
+        utterance.onerror = (event) => {
+            if (activeUtterance === utterance) {
+                status.textContent = 'Audio error: ' + event.error + '. Check your Russian speech voice.';
+            }
+        };
+        try {
+            engine.speak(utterance);
+        } catch (error) {
+            status.textContent = 'Audio could not start: ' + error.message;
+        }
+    }
+    const basics = 'A verb expresses an action or state. An infinitive is the dictionary form (to do, to speak). Conjugation changes a verb to match who performs the action: I speak, she speaks; я говорю, она говорит. Declension changes nouns, pronouns or adjectives according to their role, not verbs.';
+    const patterns = 'First and second conjugation are two families of present-tense endings, not two tenses. First: -у/-ю, -ешь/-ёшь, -ет/-ёт, -ем/-ём, -ете/-ёте, -ут/-ют. Second: -у/-ю, -ишь, -ит, -им, -ите, -ат/-ят. Compare делаешь / понимаешь with говоришь / любишь; делаем / понимаем with говорим / любим. Many -ить verbs are second conjugation, but exceptions exist; check actual endings.';
+    function pronunciation() {
+        const v = current();
+        if (!v) return '';
+        const parts = v[5].split('|');
+        const index = parts.length - 1 - step;
+        const target = phase ? parts.slice(index).join('') : parts[index];
+        q('[data-compass-word]').innerHTML = parts.map((part, i) => (phase ? i >= index : i === index) ? '<span class="compass-ending">' + part + '</span>' : part).join('');
+        room.querySelectorAll('[data-compass-phase]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(Number(button.dataset.compassPhase) === phase));
+        });
+        q('[data-compass-step="-1"]').disabled = step === 0;
+        q('[data-compass-step="1"]').disabled = step === parts.length - 1;
+        q('[data-compass-progress]').textContent = `Sound ${step + 1} of ${parts.length}`;
+        return target;
+    }
+    function render() {
+        const v = current();
+        cards.forEach((card, i) => {
+            face(card.querySelector('.compass-face'), verbs[state.order[i]]);
+            card.classList.toggle('is-revealed', state.seen.includes(i));
+            card.classList.toggle('is-dimmed', state.seen.includes(i) && state.active !== i);
+            card.setAttribute('aria-pressed', String(state.active === i));
+        });
+        q('.compass-preview').hidden = !v;
+        q('.compass-reset-card').disabled = !v;
+        q('[data-compass-type]').textContent = v ? v[2] + (v[2] === 'First' || v[2] === 'Second' ? ' Conjugation' : '') : 'Choose an Agent';
+        q('[data-compass-meaning]').textContent = v ? v[0] + ' — ' + v[1] : '';
+        room.querySelectorAll('.compass-form').forEach((row, i) => {
+            row.hidden = !v;
+            if (v) {
+                const parts = v[3][i].split('|');
+                row.querySelector('button').innerHTML = parts.length === 2 ? parts[0] + '<span class="compass-ending">' + parts[1] + '</span>' : parts[0];
+            }
+        });
+        if (v) face(q('.compass-preview'), v);
+        room.querySelectorAll('[data-compass-tab]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.compassTab) === tab)));
+        q('.compass-pron').hidden = !v || tab !== 3;
+        q('.compass-examples').hidden = !v || tab !== 2;
+        q('.compass-copy').textContent = tab === 0 ? basics + (v ? '\n' + v[0] + ' means ' + v[1].toLowerCase() + '.' : '') : tab === 1 ? patterns + (v ? '\n' + v[6-2] : '') : tab === 2 ? (v ? 'Click a Russian sentence to hear it.' : 'Select an Agent first.') : (v ? 'Listen to the highlighted sound, then connect sounds from right to left.' : 'Select an Agent first.');
+        if (v) {
+            room.querySelectorAll('[data-compass-example]').forEach((b, i) => {
+                b.textContent = v[6][i][0];
+                b.nextElementSibling.textContent = v[6][i][1];
+            });
+            pronunciation();
+        }
+    }
+    cards.forEach((card, i) => card.addEventListener('click', () => {
+        state.active = i;
+        if (!state.seen.includes(i)) state.seen.push(i);
+        step = 0;
+        phase = 0;
+        save();
+        render();
+    }));
+    room.querySelectorAll('[data-compass-tab]').forEach(b => b.addEventListener('click', () => {
+        tab = Number(b.dataset.compassTab);
+        render();
+    }));
+    room.querySelectorAll('[data-compass-form]').forEach(b => b.addEventListener('click', () => audio(b.textContent)));
+    room.querySelectorAll('[data-compass-example]').forEach(b => b.addEventListener('click', () => audio(b.textContent)));
+    room.querySelectorAll('[data-compass-phase]').forEach(b => b.addEventListener('click', () => {
+        phase = Number(b.dataset.compassPhase);
+        step = 0;
+        audio(pronunciation());
+    }));
+    room.querySelectorAll('[data-compass-step]').forEach(b => b.addEventListener('click', () => {
+        if (!current()) return;
+        step = Math.max(0, Math.min(current()[5].split('|').length - 1, step + Number(b.dataset.compassStep)));
+        audio(pronunciation());
+    }));
+    room.querySelectorAll('[data-compass-rate]').forEach(b => b.addEventListener('click', () => audio(pronunciation(), Number(b.dataset.compassRate))));
+    q('.compass-reset-card').addEventListener('click', () => {
+        if (state.active < 0) {
+            return;
+        }
+        state.seen = state.seen.filter((index) => index !== state.active);
+        state.active = -1;
+        tab = 0;
+        step = 0;
+        phase = 0;
+        save();
+        render();
+    });
+    q('.compass-reset').addEventListener('click', () => {
+        if (!confirm('Reset all nine discoveries and reshuffle the verbs?')) return;
+        state = fresh();
+        tab = 0;
+        step = 0;
+        phase = 0;
+        save();
+        render();
+    });
+    render();
+})();
+
+// The Golden Key — optional, undisclosed Compass Rose discovery.
+(() => {
+    const room = document.querySelector('.compass-room');
+    const dialog = room.querySelector('.golden-key');
+    const trigger = room.querySelector('.compass-secret-trigger');
+    const q = (selector) => dialog.querySelector(selector);
+    let utterance = null;
+    function speak(text, lang) {
+        const status = q('[data-golden-status]');
+        const engine = window.speechSynthesis;
+        if (!engine) {
+            status.textContent = 'Audio is unavailable in this browser.';
+            return;
+        }
+        if (engine.speaking || engine.pending) engine.cancel();
+        if (engine.paused) engine.resume();
+        const next = new SpeechSynthesisUtterance(text.replace(/\u0301/g, ''));
+        utterance = next;
+        next.lang = lang;
+        next.rate = .86;
+        const voice = engine.getVoices().find(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+        if (voice) next.voice = voice;
+        status.textContent = 'Starting audio…';
+        next.onstart = () => { if (utterance === next) status.textContent = ''; };
+        next.onend = () => { if (utterance === next) status.textContent = ''; };
+        next.onerror = e => { if (utterance === next) status.textContent = 'Audio error: ' + e.error; };
+        engine.speak(next);
+    }
+    function director() {
+        speak('Congratulations, Agent! ' + q('[data-golden-message]').textContent, 'en-US');
+    }
+    const persons = ['Я', 'Ты', 'Она', 'Мы', 'Вы', 'Они'];
+    const english = ['I', 'You', 'She', 'We', 'You', 'They'];
+    const forms = {
+        want: ['хочу́', 'хо́чешь', 'хо́чет', 'хоти́м', 'хоти́те', 'хотя́т'],
+        love: ['люблю́', 'лю́бишь', 'лю́бит', 'лю́бим', 'лю́бите', 'лю́бят']
+    };
+    const actions = ['есть', 'пить', 'жить', 'говори́ть', 'понима́ть', 'де́лать'];
+    const meanings = ['eat', 'drink', 'live', 'speak', 'understand', 'do things'];
+    function update() {
+        const i = Number(q('[data-golden-person]').value);
+        const first = q('[data-golden-first]').value;
+        const second = Number(q('[data-golden-second]').value);
+        const result = q('[data-golden-result]');
+        result.textContent = persons[i] + ' ' + forms[first][i] + ' ' + actions[second] + '.';
+        q('[data-golden-chart-title]').textContent = first === 'want' ? 'хоте́ть — To want' : 'люби́ть — To love';
+        dialog.querySelectorAll('[data-golden-form]').forEach(button => {
+            const index = Number(button.dataset.goldenForm);
+            button.textContent = forms[first][index];
+            const row = button.closest('tr');
+            row.classList.toggle('golden-key-current', index === i);
+            if (index === i) {
+                row.setAttribute('aria-current', 'true');
+            } else {
+                row.removeAttribute('aria-current');
+            }
+        });
+        q('[data-golden-english]').textContent = english[i] + ' ' + first + (i === 2 ? 's' : '') + ' to ' + meanings[second] + '.';
+    }
+    trigger.addEventListener('click', () => {
+        q('.golden-key-content').hidden = true;
+        q('[data-golden-reveal]').hidden = false;
+        dialog.showModal();
+        director();
+    });
+    q('.golden-key-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+        if (utterance && window.speechSynthesis) window.speechSynthesis.cancel();
+        utterance = null;
+        q('[data-golden-status]').textContent = '';
+        trigger.focus();
+    });
+    q('[data-golden-replay]').addEventListener('click', director);
+    q('[data-golden-reveal]').addEventListener('click', () => {
+        q('.golden-key-content').hidden = false;
+        q('[data-golden-reveal]').hidden = true;
+        update();
+    });
+    dialog.querySelectorAll('[data-golden-ru]').forEach(button => {
+        button.addEventListener('click', () => speak(button.dataset.goldenRu, 'ru-RU'));
+    });
+    dialog.querySelectorAll('select').forEach(select => select.addEventListener('change', update));
+    dialog.querySelectorAll('[data-golden-form]').forEach(button => {
+        button.addEventListener('click', () => speak(button.textContent, 'ru-RU'));
+    });
+    q('[data-golden-result]').addEventListener('click', () => speak(q('[data-golden-result]').textContent, 'ru-RU'));
+    update();
 })();
