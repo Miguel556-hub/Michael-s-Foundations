@@ -7639,6 +7639,29 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
     const red = q('[data-dice-verb-image]');
     const blue = q('[data-dice-pronoun-image]');
     let score = 0;
+    let deck = [];
+    let pending = false;
+    let rolling = false;
+    const progress = q('.dice-progress');
+    const segments = [...progress.querySelectorAll('span')];
+    function refillDeck() {
+        deck = [...verbs, ...verbs];
+        for (let i = deck.length - 1; i > 0; i--) {
+            const k = random(i + 1);
+            [deck[i], deck[k]] = [deck[k], deck[i]];
+        }
+    }
+    function updateMission() {
+        progress.setAttribute('aria-valuenow', String(score));
+        segments.forEach((segment, index) => {
+            segment.classList.toggle('is-complete', index < score);
+        });
+        q('[data-dice-remaining]').textContent = score === 18
+            ? 'Mission Complete!'
+            : `${18 - score} successful ${score === 17 ? 'roll' : 'rolls'} remaining`;
+        roll.disabled = rolling || pending || score === 18;
+    }
+    refillDeck();
     let correct = '';
     let spoken = '';
     let person = '';
@@ -7652,9 +7675,12 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         timers = [];
         red.classList.remove('is-rolling');
         blue.classList.remove('is-rolling');
-        roll.disabled = false;
+        rolling = false;
+        updateMission();
     }
     function showQuestion(verb, index) {
+        pending = true;
+        updateMission();
         person = index === 2 && random(2) ? 'Она' : people[index];
         q('[data-dice-verb]').textContent = `${verb[0]} — ${verb[1]}`;
         q('[data-dice-pronoun]').textContent = `${person} — ${person === 'Она' ? 'she' : meanings[index]}`;
@@ -7675,14 +7701,18 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         q('[data-dice-question]').hidden = false;
     }
     roll.addEventListener('click', () => {
-        stopRolling();
-        roll.disabled = true;
+        if (pending || rolling || score === 18) {
+            return;
+        }
+        rolling = true;
+        updateMission();
         q('[data-dice-question]').hidden = true;
         q('[data-dice-audio]').hidden = true;
         q('[data-dice-feedback]').textContent = '';
+        q('[data-dice-sentence]').textContent = '';
         q('[data-dice-verb]').textContent = 'Rolling…';
         q('[data-dice-pronoun]').textContent = 'Rolling…';
-        const verb = verbs[random(verbs.length)];
+        const verb = deck[deck.length - 1];
         const index = random(6);
         red.classList.add('is-rolling');
         blue.classList.add('is-rolling');
@@ -7706,14 +7736,20 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
     });
     buttons.forEach((button) => {
         button.addEventListener('click', () => {
+            if (!pending || rolling) {
+                return;
+            }
             if (button.textContent !== correct) {
                 q('[data-dice-feedback]').textContent = 'Not quite, Agent. Try again!';
                 return;
             }
+            pending = false;
+            deck.pop();
             score++;
             buttons.forEach((item) => { item.disabled = true; });
-            q('[data-dice-feedback]').textContent = `Correct! ${spoken}`;
-            q('[data-dice-score]').textContent = `Correct rolls: ${score}`;
+            q('[data-dice-sentence]').textContent = spoken;
+            q('[data-dice-feedback]').textContent = 'Correct!';
+            updateMission();
             q('[data-dice-audio]').hidden = false;
         });
     });
@@ -7739,16 +7775,1240 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
         }
         stopRolling();
         score = 0;
-        q('[data-dice-score]').textContent = 'Correct rolls: 0';
+        pending = false;
+        refillDeck();
+        updateMission();
+        q('[data-dice-audio]').hidden = true;
+        q('[data-dice-feedback]').textContent = '';
+        q('[data-dice-sentence]').textContent = '';
+        speechSynthesis?.cancel();
         q('[data-dice-question]').hidden = true;
         q('[data-dice-verb]').textContent = '—';
         q('[data-dice-pronoun]').textContent = '—';
     });
     new MutationObserver(() => {
-        if (room.hidden && roll.disabled) {
+        if (room.hidden && rolling) {
             stopRolling();
             q('[data-dice-verb]').textContent = '—';
             q('[data-dice-pronoun]').textContent = '—';
         }
     }).observe(room, { attributes: true, attributeFilter: ['hidden'] });
+})();
+
+// Microscope — sentence expansion and contextual grammar.
+(() => {
+    const room = document.querySelector('[data-lair-panel="microscope"]');
+    if (!room) {
+        return;
+    }
+    const verbs = [
+    [
+        "делать",
+        "to do",
+        "делаем",
+        "делали",
+        "do this",
+        "did this",
+        "doing this",
+        "это"
+    ],
+    [
+        "понимать",
+        "to understand",
+        "понимаем",
+        "понимали",
+        "understand the lesson",
+        "understood the lesson",
+        "understanding the lesson",
+        "урок"
+    ],
+    [
+        "жить",
+        "to live",
+        "живём",
+        "жили",
+        "live",
+        "lived",
+        "living",
+        ""
+    ],
+    [
+        "пить",
+        "to drink",
+        "пьём",
+        "пили",
+        "drink tea",
+        "drank tea",
+        "drinking tea",
+        "чай"
+    ],
+    [
+        "говорить",
+        "to speak",
+        "говорим",
+        "говорили",
+        "speak",
+        "spoke",
+        "speaking",
+        ""
+    ],
+    [
+        "любить",
+        "to love",
+        "любим",
+        "любили",
+        "love reading",
+        "loved reading",
+        "loving reading",
+        "читать"
+    ],
+    [
+        "хотеть",
+        "to want",
+        "хотим",
+        "хотели",
+        "want to work",
+        "wanted to work",
+        "wanting to work",
+        "работать"
+    ],
+    [
+        "есть",
+        "to eat",
+        "едим",
+        "ели",
+        "eat pizza",
+        "ate pizza",
+        "eating pizza",
+        "пиццу"
+    ],
+    [
+        "быть",
+        "to be",
+        "",
+        "были",
+        "are",
+        "were",
+        "being",
+        ""
+    ]
+];
+    const companions = [
+    [
+        "мама",
+        "с мамой",
+        "with Mom"
+    ],
+    [
+        "папа",
+        "с папой",
+        "with Dad"
+    ],
+    [
+        "брат",
+        "с братом",
+        "with a brother"
+    ],
+    [
+        "сестра",
+        "с сестрой",
+        "with a sister"
+    ],
+    [
+        "друг",
+        "с другом",
+        "with a friend"
+    ],
+    [
+        "семья",
+        "с семьёй",
+        "with family"
+    ],
+    [
+        "ты",
+        "с тобой",
+        "with you"
+    ],
+    [
+        "вы",
+        "с вами",
+        "with you (formal or plural)"
+    ],
+    [
+        "они",
+        "с ними",
+        "with them"
+    ],
+    [
+        "коллега",
+        "с коллегой",
+        "with a colleague"
+    ]
+];
+    const times = [
+    [
+        "сейчас",
+        "now",
+        "present"
+    ],
+    [
+        "прямо сейчас",
+        "right now",
+        "present"
+    ],
+    [
+        "сегодня",
+        "today",
+        "present"
+    ],
+    [
+        "обычно",
+        "usually",
+        "present"
+    ],
+    [
+        "каждый день",
+        "every day",
+        "present"
+    ],
+    [
+        "иногда",
+        "sometimes",
+        "present"
+    ],
+    [
+        "вчера",
+        "yesterday",
+        "past"
+    ],
+    [
+        "завтра",
+        "tomorrow",
+        "future"
+    ],
+    [
+        "позже",
+        "later",
+        "future"
+    ],
+    [
+        "всегда",
+        "always",
+        "present"
+    ]
+];
+    const q = selector => room.querySelector(selector);
+    const verbSelect = q('[data-micro-verb]');
+    const mode = q('[data-micro-mode]');
+    const answer = q('[data-micro-answer]');
+    const sentence = q('[data-micro-sentence]');
+    const discovery = q('.micro-discovery');
+    const states = new Map();
+    let tab = 0;
+    let current;
+    let correctIndex;
+    let utterance;
+    function state() {
+        const key = `${tab}-${verbSelect.value}-${mode.value}`;
+        if (!states.has(key)) {
+            states.set(key, {round: 0, index: 0, solved: []});
+        }
+        return states.get(key);
+    }
+    function render() {
+        const s = state();
+        const v = verbs[Number(verbSelect.value)];
+        const n = (s.round * 5 + s.index + (mode.value === 'practice' ? 5 : 0)) % 100;
+        const person = companions[n % 10];
+        const time = times[(Math.floor(n / 10) + n % 10) % 10];
+        const tense = tab === 0 ? 'present' : time[2];
+        const withPerson = tab !== 1;
+        const withTime = tab !== 0;
+        const form = tense === 'past' ? v[3] : tense === 'future' ? (v[0] === 'быть' ? 'будем' : 'будем ' + v[0]) : v[2];
+        const object = v[7];
+        const tail = withPerson ? person[1] : v[0] === 'быть' ? 'дома' : '';
+        const ru = ['Мы', withPerson && v[0] === 'понимать' ? tail : '', withTime ? time[0] : '', form, object, withPerson && v[0] === 'понимать' ? '' : tail].filter(Boolean).join(' ') + '.';
+        let action = tense === 'past' ? v[5] : tense === 'future' ? 'will ' + (v[0] === 'быть' ? 'be' : v[4]) : v[4];
+        if (tense === 'present' && ['делать','пить','говорить','есть'].includes(v[0]) && withTime && ['сейчас','прямо сейчас','сегодня'].includes(time[0])) {
+            action = 'are ' + v[6];
+        }
+        const en = ['We', action, withPerson ? person[2] : v[0] === 'быть' ? 'at home' : '', withTime ? time[1] : ''].filter(Boolean).join(' ') + '.';
+        const target = tab === 0 || (tab === 2 && s.index % 2 === 0) ? person[1] : time[0];
+        const distractors = target === person[1] ? companions.filter(p => p[1] !== target).map(p => p[1]) : times.filter(t => t[0] !== target).map(t => t[0]);
+        correctIndex = (n + tab) % 3;
+        const choices = [distractors[n % distractors.length], distractors[(n + 1) % distractors.length]];
+        choices.splice(correctIndex, 0, target);
+        choices.forEach((choice, i) => {
+            answer.options[i + 1].textContent = choice;
+        });
+        answer.value = '';
+        current = ru;
+        const practice = mode.value === 'practice';
+        const solved = s.solved.includes(s.index);
+        const masked = practice && !solved;
+        sentence.textContent = masked ? ru.replace(target, '_____') : ru;
+        discovery.classList.toggle('is-question', masked);
+        discovery.classList.remove('is-open');
+        sentence.setAttribute('aria-expanded', 'false');
+        q('[data-micro-tip]').textContent = [withPerson ? `Why ${person[1]}? ${person[0]} → ${person[1]}. The preposition с means “with” here and requires the Instrumental Case. Notice the changed noun or pronoun form.` : '', withTime ? `${time[0]} means ${time[1]}. Here it establishes ${tense} time. ${tense === 'future' ? 'Будем + infinitive expresses future action; быть itself uses будем.' : tense === 'past' ? 'The plural past form ends in -ли.' : 'The present form can describe a current action or a habit, depending on context.'}` : '', v[0] === 'быть' && tense === 'present' ? 'Russian normally omits быть in present-tense statements of location or companionship.' : `${form} is the ${tense} form used with мы (we).`, ['любить','хотеть'].includes(v[0]) ? `The following infinitive ${object} names the activity loved or wanted. With these verbs, the second verb remains in the infinitive.` : ''].filter(Boolean).join('\n\n');
+        q('[data-micro-english]').textContent = en;
+        q('[data-micro-prompt]').textContent = masked ? 'Complete the Russian sentence using its English meaning.' : 'Hover over the sentence or select it to investigate.';
+        q('[data-micro-practice]').hidden = !practice || solved;
+        room.querySelectorAll('[data-micro-audio]').forEach(b => { b.disabled = masked; });
+        q('[data-micro-count]').textContent = `${practice ? 'Practice' : 'Example'} ${s.index + 1} of 5`;
+        q('[data-micro-feedback]').textContent = solved ? 'Correct!' : '';
+        q('[data-micro-prev]').disabled = s.index === 0;
+        q('[data-micro-next]').disabled = s.index === 4 || masked;
+        q('[data-micro-next]').textContent = s.index === 4 ? 'Set Complete' : practice ? 'Next Challenge' : 'Next Example';
+        if (s.index === 4 && !masked) {
+            q('[data-micro-feedback]').textContent = 'Set complete! Reset for five new opportunities.';
+        }
+        room.querySelectorAll('[data-micro-tab]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.microTab) === tab)));
+    }
+    room.querySelectorAll('[data-micro-tab]').forEach(b => b.addEventListener('click', () => {
+        tab = Number(b.dataset.microTab);
+        render();
+    }));
+    verbSelect.addEventListener('change', render);
+    mode.addEventListener('change', render);
+    q('[data-micro-prev]').addEventListener('click', () => {
+        state().index--;
+        render();
+    });
+    q('[data-micro-next]').addEventListener('click', () => {
+        state().index++;
+        render();
+    });
+    q('[data-micro-reset]').addEventListener('click', () => {
+        if (!confirm('Reset this set and receive five new sentences?')) {
+            return;
+        }
+        const s = state();
+        s.round++;
+        s.index = 0;
+        s.solved = [];
+        render();
+    });
+    q('[data-micro-check]').addEventListener('click', () => {
+        if (answer.value !== '' && Number(answer.value) === correctIndex) {
+            state().solved.push(state().index);
+            render();
+        } else {
+            q('[data-micro-feedback]').textContent = 'Not quite. Try another phrase.';
+        }
+    });
+    sentence.addEventListener('click', () => {
+        if (!discovery.classList.contains('is-question')) {
+            sentence.setAttribute('aria-expanded', String(discovery.classList.toggle('is-open')));
+        }
+    });
+    room.querySelectorAll('[data-micro-audio]').forEach(b => b.addEventListener('click', () => {
+        if (!window.speechSynthesis) {
+            return;
+        }
+        speechSynthesis.cancel();
+        utterance = new SpeechSynthesisUtterance(current);
+        utterance.lang = 'ru-RU';
+        utterance.rate = Number(b.dataset.microAudio);
+        const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('ru'));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        speechSynthesis.speak(utterance);
+    }));
+    new MutationObserver(() => {
+        if (room.hidden) {
+            window.speechSynthesis?.cancel();
+            discovery.classList.remove('is-open');
+        }
+    }).observe(room, {attributes: true, attributeFilter: ['hidden']});
+    render();
+})();
+
+
+// Spy Emblem — sentence transformations.
+(() => {
+    const room = document.querySelector('[data-lair-panel="emblem"]');
+    if (!room) {
+        return;
+    }
+    const subjects = [
+        ['Я', 'I', 0], ['Ты', 'you', 1], ['Он', 'he', 2],
+        ['Она', 'she', 2], ['Мы', 'we', 3], ['Вы', 'you', 4], ['Они', 'they', 5]
+    ];
+    const verbs = [
+        ['делать', ['делаю','делаешь','делает','делаем','делаете','делают'], 'do', 'does', [['это','this'],['уроки','homework'],['упражнения','exercises']]],
+        ['понимать', ['понимаю','понимаешь','понимает','понимаем','понимаете','понимают'], 'understand', 'understands', [['это','this'],['русский язык','Russian'],['вопрос','the question']]],
+        ['жить', ['живу','живёшь','живёт','живём','живёте','живут'], 'live', 'lives', [['здесь','here'],['там','there'],['в Москве','in Moscow']]],
+        ['пить', ['пью','пьёшь','пьёт','пьём','пьёте','пьют'], 'drink', 'drinks', [['чай','tea'],['кофе','coffee'],['сок','juice']]],
+        ['говорить', ['говорю','говоришь','говорит','говорим','говорите','говорят'], 'speak', 'speaks', [['по-русски','Russian'],['по-английски','English'],['тихо','quietly']]],
+        ['любить', ['люблю','любишь','любит','любим','любите','любят'], 'love', 'loves', [['пить чай','drinking tea'],['говорить по-русски','speaking Russian'],['есть пиццу','eating pizza']]],
+        ['хотеть', ['хочу','хочешь','хочет','хотим','хотите','хотят'], 'want', 'wants', [['пить чай','to drink tea'],['говорить по-русски','to speak Russian'],['есть пиццу','to eat pizza']]],
+        ['есть', ['ем','ешь','ест','едим','едите','едят'], 'eat', 'eats', [['пиццу','pizza'],['суп','soup'],['яблоки','apples']]],
+        ['быть', ['','','','','',''], 'be', 'be', [['дома','at home'],['здесь','here'],['на работе','at work']]]
+    ];
+    const companions = [
+        ['с мамой','with Mom','мама'], ['с папой','with Dad','папа'],
+        ['с братом','with a brother','брат'], ['с сестрой','with a sister','сестра'],
+        ['с другом','with a friend','друг'], ['с семьёй','with family','семья']
+    ];
+    const future = ['буду','будешь','будет','будем','будете','будут'];
+    const frequencies = [['часто','often'],['редко','rarely'],['иногда','sometimes'],['обычно','usually'],['всегда','always'],['никогда не','never']];
+    const places = [['дома','at home'],['на работе','at work'],['здесь','here']];
+    const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
+    const join = parts => parts.filter(Boolean).join(' ');
+    const q = selector => room.querySelector(selector);
+    const verbSelect = q('[data-spy-verb]');
+    const mode = q('[data-spy-mode]');
+    const answer = q('[data-spy-answer]');
+    const sentence = q('[data-spy-sentence]');
+    const discovery = q('.micro-discovery');
+    const states = new Map();
+    let tab = 0;
+    let current;
+    let correctIndex;
+    let utterance;
+    function state() {
+        const key = `${tab}-${verbSelect.value}-${mode.value}`;
+        if (!states.has(key)) {
+            states.set(key, {round: 0, index: 0, solved: []});
+        }
+        return states.get(key);
+    }
+    function render() {
+        const s = state();
+        const v = verbs[Number(verbSelect.value)];
+        const n = s.round * 5 + s.index + (mode.value === 'practice' ? 37 : 0);
+        const subject = subjects[n % subjects.length];
+        const [pr, enPr, personIndex] = subject;
+        const third = personIndex === 2;
+        const be = v[0] === 'быть';
+        const obj = v[4][(n + Math.floor(n / 7)) % 3];
+        const companion = companions[(n + Math.floor(n / 3)) % companions.length];
+        const place = places[n % 3];
+        const extra = ['жить','быть','понимать'].includes(v[0]) ? '' : companion[0];
+        const extraEn = extra ? companion[1] : '';
+        const location = ['делать','пить','есть','говорить'].includes(v[0]) ? place[0] : '';
+        const locationEn = location ? place[1] : '';
+        const am = personIndex === 0 ? 'am' : third ? 'is' : 'are';
+        const form = v[1][personIndex];
+        const englishForm = third ? v[3] : v[2];
+        let ru, en, target, distractors, why;
+        const grammar = be ? 'In present-tense location statements Russian normally omits быть; English still needs am, is or are.' : `${pr} uses ${form}, the matching present-tense form of ${v[0]}.`;
+        const tail = join([obj[0],extra,location]);
+        const tailEn = join([obj[1],extraEn,locationEn]);
+        if (tab === 0) {
+            const kind = n % 3;
+            if (kind === 0) {
+                target = 'не';
+                ru = join(['Нет,',pr.toLowerCase() === 'я' ? 'я' : pr.toLowerCase(),'не',form,tail]) + '.';
+                en = 'No, ' + join([enPr,be ? am + ' not' : (third ? 'does not ' : 'do not ') + v[2],tailEn]) + '.';
+                distractors = ['очень','тоже'];
+                why = 'Нет answers “no”; не negates the following verb or predicate. They have different jobs.';
+            } else {
+                target = kind === 1 ? 'действительно' : 'правда';
+                ru = kind === 1 ? join([pr,target,form,tail]) + '?' : join(['Правда,',pr.toLowerCase(),form,tail]) + '?';
+                if (kind === 2) {
+                    target = 'Правда';
+                }
+                en = kind === 1 ? capitalize(join([be ? am : third ? 'does' : 'do',enPr,'really',be ? '' : v[2],tailEn])) + '?' : 'Really? ' + capitalize(join([be ? am : third ? 'does' : 'do',enPr,be ? '' : v[2],tailEn])) + '?';
+                distractors = ['никогда не','редко'];
+                why = 'A Russian yes/no question can retain statement word order. Intonation and the question mark signal the question. Действительно means really; правда asks whether something is true.';
+            }
+        } else if (tab === 1) {
+            const frequency = frequencies[n % frequencies.length];
+            const emphasis = ['любить','хотеть','понимать'].includes(v[0]) && n % 3 === 0;
+            target = emphasis ? 'очень' : frequency[0];
+            ru = join([pr,target,form,tail]) + '.';
+            en = capitalize(join([enPr,be ? am : '',emphasis ? 'really' : frequency[1],be ? '' : englishForm,tailEn])) + '.';
+            if (frequency[0] === 'никогда не' && !emphasis) {
+                why = 'Никогда means never and requires не with the predicate. Russian uses negative concord.';
+            } else {
+                why = emphasis ? 'Очень intensifies a feeling or degree; with this verb it means really or very much.' : `${target} tells how often the action happens. Frequency adverbs normally precede the verb or predicate.`;
+            }
+            distractors = frequencies.map(f => f[0]).filter(f => f !== target);
+        } else {
+            const connector = [['и','and'],['но','but'],['или','or'],['потому что','because']][n % 4];
+            target = connector[0];
+            const later = n % 2 === 0 ? ['завтра','tomorrow'] : ['позже','later'];
+            const second = join([later[0],future[personIndex], 'говорить по-русски']);
+            const first = join([pr,'сегодня',form,tail]);
+            const firstEn = join([enPr,be ? am : englishForm,tailEn,'today']);
+            if (target === 'потому что') {
+                ru = first + ', потому что ' + join([pr.toLowerCase(),verbs[6][1][personIndex],'говорить по-русски']) + '.';
+                en = capitalize(firstEn + ' because ' + join([enPr,third ? 'wants' : 'want','to speak Russian'])) + '.';
+            } else {
+                ru = first + (target === 'но' ? ', ' : ' ') + target + ' ' + second + '.';
+                en = capitalize(firstEn + ' ' + connector[1] + ' will speak Russian ' + later[1]) + '.';
+            }
+            distractors = ['и','но','или','потому что'].filter(x => x !== target);
+            why = `${target} connects two thoughts (${connector[1]}). ` + (target === 'потому что' ? 'The second clause gives a reason; хотеть is conjugated and говорить stays infinitive.' : `${future[personIndex]} + говорить expresses a future action. The auxiliary agrees with ${pr}.`);
+        }
+        correctIndex = (n + tab) % 3;
+        const choices = [distractors[n % distractors.length], distractors[(n + 1) % distractors.length]];
+        choices.splice(correctIndex, 0, target);
+        choices.forEach((choice, i) => {
+            answer.options[i + 1].textContent = choice;
+        });
+        answer.value = '';
+        current = ru;
+        const practice = mode.value === 'practice';
+        const solved = s.solved.includes(s.index);
+        const masked = practice && !solved;
+        sentence.textContent = masked ? ru.replace(target, '_____') : ru;
+        discovery.classList.toggle('is-question', masked);
+        discovery.classList.remove('is-open');
+        sentence.setAttribute('aria-expanded', 'false');
+        q('[data-spy-tip]').textContent = [why, grammar, extra ? `${companion[2]} → ${companion[0]}: с meaning with requires the Instrumental Case.` : '', ['любить','хотеть'].includes(v[0]) ? 'The second verb remains in the infinitive after the conjugated verb.' : '', location === 'на работе' ? 'На работе uses the Prepositional Case to express location.' : ''].filter(Boolean).join('\n\n');
+        q('[data-spy-english]').textContent = en;
+        q('[data-spy-prompt]').textContent = masked ? 'Complete the Russian sentence using its English meaning.' : 'Hover over the sentence or select it to investigate.';
+        q('[data-spy-practice]').hidden = !practice || solved;
+        room.querySelectorAll('[data-spy-audio]').forEach(b => { b.disabled = masked; });
+        q('[data-spy-count]').textContent = `${practice ? 'Practice' : 'Example'} ${s.index + 1} of 5`;
+        q('[data-spy-feedback]').textContent = solved ? 'Correct!' : '';
+        q('[data-spy-prev]').disabled = s.index === 0;
+        q('[data-spy-next]').disabled = s.index === 4 || masked;
+        q('[data-spy-next]').textContent = s.index === 4 ? 'Set Complete' : practice ? 'Next Challenge' : 'Next Example';
+        if (s.index === 4 && !masked) {
+            q('[data-spy-feedback]').textContent = 'Set complete! Reset for five new opportunities.';
+        }
+        room.querySelectorAll('[data-spy-tab]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.spyTab) === tab)));
+    }
+    room.querySelectorAll('[data-spy-tab]').forEach(b => b.addEventListener('click', () => {
+        tab = Number(b.dataset.spyTab);
+        render();
+    }));
+    verbSelect.addEventListener('change', render);
+    mode.addEventListener('change', render);
+    q('[data-spy-prev]').addEventListener('click', () => {
+        state().index--;
+        render();
+    });
+    q('[data-spy-next]').addEventListener('click', () => {
+        state().index++;
+        render();
+    });
+    q('[data-spy-reset]').addEventListener('click', () => {
+        if (!confirm('Reset this set and receive five new sentences?')) {
+            return;
+        }
+        const s = state();
+        s.round++;
+        s.index = 0;
+        s.solved = [];
+        render();
+    });
+    q('[data-spy-check]').addEventListener('click', () => {
+        if (answer.value !== '' && Number(answer.value) === correctIndex) {
+            state().solved.push(state().index);
+            render();
+        } else {
+            q('[data-spy-feedback]').textContent = 'Not quite. Try another phrase.';
+        }
+    });
+    sentence.addEventListener('click', () => {
+        if (!discovery.classList.contains('is-question')) {
+            sentence.setAttribute('aria-expanded', String(discovery.classList.toggle('is-open')));
+        }
+    });
+    room.querySelectorAll('[data-spy-audio]').forEach(b => b.addEventListener('click', () => {
+        if (!window.speechSynthesis) {
+            return;
+        }
+        speechSynthesis.cancel();
+        utterance = new SpeechSynthesisUtterance(current);
+        utterance.lang = 'ru-RU';
+        utterance.rate = Number(b.dataset.spyAudio);
+        const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('ru'));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        speechSynthesis.speak(utterance);
+    }));
+    new MutationObserver(() => {
+        if (room.hidden) {
+            window.speechSynthesis?.cancel();
+            discovery.classList.remove('is-open');
+        }
+    }).observe(room, {attributes: true, attributeFilter: ['hidden']});
+    render();
+})();
+
+// Secret Lair — hidden gem placeholders. Opening a gem preserves room progress.
+(() => {
+    const room = document.getElementById("explore-conversation");
+    if (!room) {
+        return;
+    }
+    room.querySelectorAll("[data-gem-open]").forEach((trigger) => {
+        const panel = room.querySelector(`[data-gem-panel="${trigger.dataset.gemOpen}"]`);
+        if (!panel) {
+            return;
+        }
+        const close = panel.querySelector("[data-gem-close]");
+        function dismiss() {
+            panel.hidden = true;
+            trigger.focus();
+        }
+        trigger.addEventListener("click", () => {
+            panel.hidden = false;
+            close.focus();
+        });
+        close.addEventListener("click", dismiss);
+        panel.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                event.stopPropagation();
+                event.preventDefault();
+                dismiss();
+            }
+            if (event.key === "Tab") {
+                event.preventDefault();
+                close.focus();
+            }
+        });
+    });
+})();
+
+// The Vault — introduction to the future of быть.
+(() => {
+    const room = document.querySelector('[data-lair-panel="vault"]');
+    if (!room) {
+        return;
+    }
+    const q = (name) => room.querySelector(`[data-vault-${name}]`);
+    const people = [
+        ['Я', 'I', 'буду'],
+        ['Ты', 'you', 'будешь'],
+        ['Он', 'he', 'будет'],
+        ['Она', 'she', 'будет'],
+        ['Мы', 'we', 'будем'],
+        ['Вы', 'you', 'будете'],
+        ['Они', 'they', 'будут']
+    ];
+    const verbs = [
+        ['делать', 'do', [['уроки', 'homework'], ['это', 'this'], ['работу', 'the work']]],
+        ['понимать', 'understand', [['по-русски', 'Russian'], ['тебя', 'you'], ['вопросы', 'the questions']]],
+        ['жить', 'live', [['здесь', 'here'], ['там', 'there'], ['в Москве', 'in Moscow']]],
+        ['пить', 'drink', [['чай', 'tea'], ['кофе', 'coffee'], ['сок', 'juice']]],
+        ['говорить', 'speak', [['по-русски', 'Russian'], ['с мамой', 'with Mom'], ['с друзьями', 'with friends']]],
+        ['любить', 'love', [['тебя', 'you'], ['музыку', 'music'], ['эту страну', 'this country']]],
+        ['хотеть', 'want', [['есть', 'to eat'], ['пить', 'to drink'], ['спать', 'to sleep']]],
+        ['есть', 'eat', [['пиццу', 'pizza'], ['суп', 'soup'], ['яблоки', 'apples']]],
+        ['быть', 'be', [['дома', 'at home'], ['здесь', 'here'], ['на работе', 'at work']]]
+    ];
+    const times = [['завтра', 'tomorrow'], ['позже', 'later'], ['вечером', 'this evening'], ['утром', 'in the morning'], ['скоро', 'soon']];
+    const states = new Map();
+    const sentence = q('sentence');
+    const discovery = sentence.parentElement;
+    let tab = 0;
+    let current = '';
+    let correct = 0;
+    let utterance;
+    function state() {
+        const key = `${tab}:${tab === 0 ? 8 : q('verb').value}:${q('mode').value}`;
+        if (!states.has(key)) {
+            states.set(key, { index: 0, round: 0, solved: new Set() });
+        }
+        return states.get(key);
+    }
+    function render() {
+        const s = state();
+        const n = s.round * 5 + s.index;
+        const person = people[n % people.length];
+        const verb = verbs[tab === 0 ? 8 : Number(q('verb').value)];
+        const tail = verb[2][n % 3];
+        const time = times[(n + Math.floor(n / 7)) % times.length];
+        const question = tab === 2;
+        const infinitive = verb[0] === 'быть' ? '' : ` ${verb[0]}`;
+        const suffix = `${infinitive} ${tail[0]} ${time[0]}${question ? '?' : '.'}`;
+        current = `${person[0]} ${person[2]}${suffix}`;
+        const subject = person[1];
+        const english = question
+            ? `Will ${subject} ${verb[1]} ${tail[1]} ${time[1]}?`
+            : `${subject.charAt(0).toUpperCase() + subject.slice(1)} will ${verb[1]} ${tail[1]} ${time[1]}.`;
+        const practice = q('mode').value === 'practice';
+        const masked = practice && !s.solved.has(s.index);
+        const alternatives = [...new Set(people.map(p => p[2]))].filter(form => form !== person[2]);
+        const choices = [alternatives[n % alternatives.length], alternatives[(n + 1) % alternatives.length]];
+        correct = n % 3;
+        choices.splice(correct, 0, person[2]);
+        choices.forEach((choice, i) => {
+            q('answer').options[i + 1].textContent = choice;
+        });
+        q('answer').value = '';
+        sentence.textContent = masked ? `${person[0]} _____${suffix}` : current;
+        q('english').textContent = english;
+        q('tip').textContent = `${person[0]} → ${person[2]}: this is the matching future form of быть.\n\n${infinitive ? `The second verb, ${verb[0]}, stays in the infinitive. Together they express a future action.` : 'Here быть is the main verb, meaning will be. No second verb is needed.'}\n\n${time[0]} means ${time[1]}.${question ? ' Russian can form a yes/no question using the same word order and question intonation.' : ''}`;
+        discovery.classList.toggle('is-question', masked);
+        discovery.classList.remove('is-open');
+        sentence.setAttribute('aria-expanded', 'false');
+        q('verb-label').hidden = tab === 0;
+        q('prompt').textContent = masked ? 'Choose the future form that agrees with the subject.' : 'Hover over the Russian sentence or select it to discover why.';
+        q('count').textContent = `${practice ? 'Practice' : 'Example'} ${s.index + 1} of 5`;
+        q('practice').hidden = !masked;
+        q('feedback').textContent = s.index === 4 && !masked ? 'Set complete! Reset for five new opportunities.' : practice && !masked ? 'Correct!' : '';
+        q('prev').disabled = s.index === 0;
+        q('next').disabled = masked || s.index === 4;
+        q('next').textContent = s.index === 4 ? 'Set Complete' : practice ? 'Next Challenge' : 'Next Example';
+        room.querySelectorAll('[data-vault-audio]').forEach(button => {
+            button.disabled = masked;
+        });
+        room.querySelectorAll('[data-vault-tab]').forEach(button => {
+            button.setAttribute('aria-pressed', String(Number(button.dataset.vaultTab) === tab));
+        });
+    }
+    room.querySelectorAll('[data-vault-tab]').forEach(button => {
+        button.addEventListener('click', () => {
+            tab = Number(button.dataset.vaultTab);
+            render();
+        });
+    });
+    q('verb').addEventListener('change', render);
+    q('mode').addEventListener('change', render);
+    q('prev').addEventListener('click', () => {
+        state().index--;
+        render();
+    });
+    q('next').addEventListener('click', () => {
+        state().index++;
+        render();
+    });
+    q('reset').addEventListener('click', () => {
+        if (confirm('Reset this set and receive five new opportunities?')) {
+            const s = state();
+            s.round++;
+            s.index = 0;
+            s.solved.clear();
+            render();
+        }
+    });
+    q('check').addEventListener('click', () => {
+        if (q('answer').value !== '' && Number(q('answer').value) === correct) {
+            state().solved.add(state().index);
+            render();
+        } else {
+            q('feedback').textContent = 'Not quite. Match the future form to the pronoun.';
+        }
+    });
+    sentence.addEventListener('click', () => {
+        if (!discovery.classList.contains('is-question')) {
+            sentence.setAttribute('aria-expanded', String(discovery.classList.toggle('is-open')));
+        }
+    });
+    room.querySelectorAll('[data-vault-audio]').forEach(button => {
+        button.addEventListener('click', () => {
+            if (!window.speechSynthesis) {
+                return;
+            }
+            speechSynthesis.cancel();
+            utterance = new SpeechSynthesisUtterance(current);
+            utterance.lang = 'ru-RU';
+            utterance.rate = Number(button.dataset.vaultAudio);
+            const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('ru'));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            speechSynthesis.speak(utterance);
+        });
+    });
+    new MutationObserver(() => {
+        if (room.hidden) {
+            window.speechSynthesis?.cancel();
+            discovery.classList.remove('is-open');
+        }
+    }).observe(room, { attributes: true, attributeFilter: ['hidden'] });
+    render();
+})();
+
+// The Vault — Spy House vocabulary discovery.
+(() => {
+    const room = document.querySelector('[data-lair-panel="vault"]');
+    const trigger = room.querySelector('[data-house-open]');
+    const dialog = room.querySelector('.vault-house-window');
+    let utterance;
+
+    trigger.addEventListener('click', () => {
+        window.speechSynthesis?.cancel();
+        dialog.showModal();
+    });
+
+    dialog.querySelector('[data-house-close]').addEventListener('click', () => {
+        dialog.close();
+    });
+
+    dialog.addEventListener('cancel', (event) => {
+        event.stopPropagation();
+    });
+
+    dialog.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            event.stopPropagation();
+        }
+    });
+
+    dialog.addEventListener('close', () => {
+        window.speechSynthesis?.cancel();
+        if (!room.hidden) {
+            trigger.focus();
+        }
+    });
+
+    dialog.querySelectorAll('[data-house-speak]').forEach((button) => {
+        button.addEventListener('click', () => {
+            if (!window.speechSynthesis) {
+                return;
+            }
+            speechSynthesis.cancel();
+            utterance = new SpeechSynthesisUtterance(button.dataset.houseSpeak);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 0.86;
+            const voice = speechSynthesis.getVoices().find(
+                (item) => item.lang.toLowerCase().startsWith('ru')
+            );
+            if (voice) {
+                utterance.voice = voice;
+            }
+            speechSynthesis.speak(utterance);
+        });
+    });
+
+    new MutationObserver(() => {
+        if (room.hidden && dialog.open) {
+            dialog.close();
+        }
+    }).observe(room, { attributes: true, attributeFilter: ['hidden'] });
+})();
+
+// Directorate — three intelligence operations.
+(() => {
+    const board = document.querySelector('.dir-board');
+    if (!board) {
+        return;
+    }
+    const tasks = [...board.querySelectorAll('[data-dir-task]')];
+    const tabs = [...board.querySelectorAll('[data-dir-tab]')];
+    const key = 'gi-directorate-progress-v1';
+    let done = [];
+    try {
+        done = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!Array.isArray(done)) {
+            done = [];
+        }
+    } catch {
+        done = [];
+    }
+    let operation = 0;
+    let order = [0, 1, 2].map(group => Array.from({length: 10}, (_, i) => group * 10 + i));
+    let position = 0;
+    let selected = null;
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify(done));
+        } catch {
+            // Continue without persistence when storage is unavailable.
+        }
+    }
+    function current() {
+        return tasks[order[operation][position]];
+    }
+    function progress() {
+        const counts = order.map(group => group.filter(i => done.includes(i)).length);
+        board.querySelector('.dir-progress').textContent = `TASK ${position + 1} OF 10  •  MISSION PROGRESS ${counts[operation]}/10  •  TOTAL ${counts.reduce((a, b) => a + b, 0)}/30`;
+    }
+    function render() {
+        selected = null;
+        tasks.forEach(task => {
+            task.hidden = task !== current();
+        });
+        tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === operation)));
+        current().querySelectorAll('[data-dir-option]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+        current().querySelectorAll('[data-dir-help]').forEach(panel => {
+            panel.hidden = panel.dataset.dirHelp === 'hint';
+        });
+        current().querySelector('.dir-feedback').textContent = done.includes(Number(current().dataset.dirTask)) ? '✓ Previously completed' : '';
+        progress();
+    }
+    tabs.forEach((tab, i) => tab.addEventListener('click', () => {
+        operation = i;
+        position = 0;
+        render();
+    }));
+    tasks.forEach(task => task.querySelectorAll('[data-dir-option]').forEach(button => button.addEventListener('click', () => {
+        selected = button;
+        task.querySelectorAll('[data-dir-option]').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+    })));
+    board.querySelectorAll('[data-dir-action]').forEach(button => button.addEventListener('click', () => {
+        const action = button.dataset.dirAction;
+        const task = current();
+        const feedback = task.querySelector('.dir-feedback');
+        if (action === 'prev' || action === 'next') {
+            position = Math.max(0, Math.min(9, position + (action === 'next' ? 1 : -1)));
+            render();
+        } else if (action === 'reset') {
+            if (!window.confirm('Reset this operation and shuffle its ten tasks?')) {
+                return;
+            }
+            done = done.filter(i => !order[operation].includes(i));
+            for (let i = 9; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [order[operation][i], order[operation][j]] = [order[operation][j], order[operation][i]];
+            }
+            position = 0;
+            save();
+            render();
+        } else if (action === 'check') {
+            if (!selected) {
+                feedback.textContent = 'Select an answer first.';
+            } else if (selected.dataset.dirOption === 'true') {
+                const id = Number(task.dataset.dirTask);
+                if (!done.includes(id)) {
+                    done.push(id);
+                }
+                save();
+                feedback.textContent = '✓ Intelligence verified! ' + task.querySelector('[data-dir-help="grammar"]').textContent;
+                progress();
+            } else {
+                feedback.textContent = 'Not quite. Review the intelligence or use a hint.';
+            }
+        } else if (action === 'audio' || action === 'slow') {
+            if (!('speechSynthesis' in window)) {
+                feedback.textContent = 'Audio is unavailable in this browser.';
+                return;
+            }
+            const text = task.querySelector('.dir-source').textContent;
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ru-RU';
+            utterance.rate = action === 'slow' ? 0.6 : 0.86;
+            const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('ru'));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            speechSynthesis.speak(utterance);
+        } else {
+            const panel = task.querySelector(`[data-dir-help="${action}"]`);
+            if (panel) {
+                panel.hidden = !panel.hidden;
+            }
+        }
+    }));
+    const room = board.closest('.computer-room');
+    const wifi = board.querySelector('.dir-wifi');
+    const audio = board.querySelector('.dir-connection-audio');
+    const alert = board.querySelector('.dir-connection-alert');
+    const controls = [...board.querySelectorAll('[data-dir-action], [data-dir-tab], [data-dir-option]')];
+    let connecting = false;
+    let attempt = 0;
+    let fallback = null;
+
+    function setConnection(connected) {
+        board.dataset.connected = String(connected);
+        wifi.setAttribute('aria-pressed', String(connected));
+        wifi.setAttribute('aria-label', connected ? 'Secure WiFi connected' : 'Connect to secure WiFi');
+        controls.forEach(button => {
+            button.disabled = !connected;
+        });
+        if (connected) {
+            render();
+        }
+    }
+
+    function finishConnection(id) {
+        if (id !== attempt || !connecting || room.hidden) {
+            return;
+        }
+        clearTimeout(fallback);
+        connecting = false;
+        wifi.disabled = false;
+        setConnection(true);
+    }
+
+    function disconnect() {
+        attempt++;
+        connecting = false;
+        clearTimeout(fallback);
+        audio.pause();
+        audio.currentTime = 0;
+        wifi.disabled = false;
+        alert.querySelector('strong').textContent = '⚠ CONNECTION REQUIRED';
+        alert.querySelector('span').textContent = 'Agent, click WiFi to activate your terminals.';
+        setConnection(false);
+        if ('speechSynthesis' in window) {
+            speechSynthesis.cancel();
+        }
+    }
+
+    wifi.addEventListener('click', () => {
+        if (connecting || board.dataset.connected === 'true') {
+            return;
+        }
+        connecting = true;
+        const id = ++attempt;
+        wifi.disabled = true;
+        alert.querySelector('strong').textContent = 'ESTABLISHING SECURE CONNECTION...';
+        alert.querySelector('span').textContent = 'Please stand by, Agent.';
+        audio.currentTime = 0;
+        audio.onended = () => finishConnection(id);
+        audio.onerror = () => {
+            if (id === attempt && connecting) {
+                clearTimeout(fallback);
+                fallback = setTimeout(() => finishConnection(id), 6800);
+            }
+        };
+        audio.play().catch(() => {
+            if (id === attempt && connecting) {
+                clearTimeout(fallback);
+                fallback = setTimeout(() => finishConnection(id), 6800);
+            }
+        });
+    });
+
+    new MutationObserver(() => {
+        if (room.hidden) {
+            disconnect();
+        }
+    }).observe(room, { attributes: true, attributeFilter: ['hidden'] });
+
+    render();
+    disconnect();
+})();
+
+// Secret Lair — optional city practice and emblem dossiers.
+(() => {
+    const map = document.querySelector('.intelligence-map');
+    if (!map) {
+        return;
+    }
+    const cities = [...map.querySelectorAll('[data-map-city]')];
+    const cityPanels = [...map.querySelectorAll('[data-map-city-panel]')];
+    const welcome = map.querySelector('[data-map-welcome]');
+    const overlay = map.querySelector('.map-dossiers');
+    const dossiers = [...map.querySelectorAll('[data-map-dossier]')];
+    let trigger = null;
+    function closeDossier() {
+        overlay.hidden = true;
+        dossiers.forEach((panel) => {
+            panel.hidden = true;
+        });
+        trigger?.focus();
+    }
+    cities.forEach((button) => {
+        button.addEventListener('click', () => {
+            welcome.hidden = true;
+            cities.forEach((city) => {
+                city.setAttribute('aria-pressed', String(city === button));
+            });
+            cityPanels.forEach((panel) => {
+                panel.hidden = panel.dataset.mapCityPanel !== button.dataset.mapCity;
+            });
+        });
+    });
+    map.querySelectorAll('[data-map-badge]').forEach((button) => {
+        button.addEventListener('click', () => {
+            trigger = button;
+            overlay.hidden = false;
+            dossiers.forEach((panel) => {
+                panel.hidden = panel.dataset.mapDossier !== button.dataset.mapBadge;
+                if (!panel.hidden) {
+                    panel.querySelector('[data-map-dossier-close]').focus();
+                }
+            });
+        });
+    });
+    map.querySelectorAll('[data-map-dossier-close]').forEach((button) => {
+        button.addEventListener('click', closeDossier);
+    });
+    map.querySelectorAll('[data-map-answer]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const quiz = button.closest('.map-quiz');
+            quiz.querySelector('.map-feedback').textContent = button.dataset.mapAnswer === 'true' ? 'Correct!' : 'Try again.';
+        });
+    });
+    map.querySelector('[data-map-reset]').addEventListener('click', () => {
+        cityPanels.forEach((panel) => {
+            panel.hidden = true;
+        });
+        cities.forEach((button) => {
+            button.setAttribute('aria-pressed', 'false');
+        });
+        map.querySelectorAll('.map-feedback').forEach((feedback) => {
+            feedback.textContent = '';
+        });
+        welcome.hidden = false;
+    });
+    map.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !overlay.hidden) {
+            event.stopPropagation();
+            closeDossier();
+        }
+    });
+    map.querySelector('.map-close').addEventListener('click', () => {
+        overlay.hidden = true;
+        dossiers.forEach((panel) => {
+            panel.hidden = true;
+        });
+    });
+})();
+
+// Door IV — historical archive. All interactive controls are authored in HTML.
+(() => {
+    const archive = document.getElementById("shadow-content-3");
+    if (!archive) {
+        return;
+    }
+    const files = [...archive.querySelectorAll("[data-sn-file]")];
+    const stories = [...archive.querySelectorAll("[data-sn-story]")];
+    const quizzes = [...archive.querySelectorAll("[data-sn-quiz]")];
+    const gloss = archive.querySelector(".sn-gloss");
+    const prefix = "gi-shadow-history-";
+    function read(key) {
+        try {
+            return localStorage.getItem(prefix + key);
+        } catch {
+            return null;
+        }
+    }
+    function save(key, value) {
+        try {
+            localStorage.setItem(prefix + key, value);
+        } catch {
+            // The current session remains usable without storage.
+        }
+    }
+    function openFile(key) {
+        files.forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.snFile === key));
+        });
+        stories.forEach((story) => {
+            story.hidden = story.dataset.snStory !== key;
+        });
+        quizzes.forEach((quiz) => {
+            quiz.hidden = quiz.dataset.snQuiz !== key;
+        });
+        gloss.textContent = "Click a Russian word to hear it and see its meaning.";
+        save("file", key);
+    }
+    files.forEach((button) => {
+        button.addEventListener("click", () => openFile(button.dataset.snFile));
+    });
+    archive.querySelectorAll(".sn-word").forEach((word) => {
+        word.addEventListener("click", () => {
+            gloss.textContent = word.textContent + " — " + word.dataset.meaning;
+            speakRussian(word.textContent);
+        });
+    });
+    quizzes.forEach((quiz) => {
+        const key = quiz.dataset.snQuiz;
+        const feedback = quiz.querySelector(".sn-feedback");
+        function show(value) {
+            feedback.textContent = value === "yes" ? "Correct! Well done." : value === "no" ? "Not quite. Try again." : "";
+        }
+        show(read(key));
+        quiz.querySelectorAll("[data-sn-answer]").forEach((button) => {
+            button.addEventListener("click", () => {
+                show(button.dataset.snAnswer);
+                save(key, button.dataset.snAnswer);
+            });
+        });
+        quiz.querySelector(".sn-reset").addEventListener("click", () => {
+            show("");
+            save(key, "");
+        });
+    });
+    const previous = read("file");
+    openFile(files.some((button) => button.dataset.snFile === previous) ? previous : "city");
+})();
+
+
+// Door IV — Putin dossier. Controls are authored in HTML.
+(() => {
+    const dossier = document.getElementById("shadow-content-4");
+    if (!dossier) {
+        return;
+    }
+    const files = [...dossier.querySelectorAll("[data-pd-file]")];
+    const stories = [...dossier.querySelectorAll("[data-pd-story]")];
+    const quizzes = [...dossier.querySelectorAll("[data-pd-quiz]")];
+    const gloss = dossier.querySelector(".sn-gloss");
+    const prefix = "gi-shadow-putin-";
+    const memory = {};
+    function read(key) {
+        try {
+            return localStorage.getItem(prefix + key) ?? memory[key];
+        } catch {
+            return memory[key];
+        }
+    }
+    function save(key, value) {
+        memory[key] = value;
+        try {
+            localStorage.setItem(prefix + key, value);
+        } catch {
+            // Preserve progress in the current session if storage is unavailable.
+        }
+    }
+    function openFile(key) {
+        files.forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.pdFile === key));
+        });
+        stories.forEach((story) => {
+            story.hidden = story.dataset.pdStory !== key;
+        });
+        quizzes.forEach((quiz) => {
+            quiz.hidden = quiz.dataset.pdQuiz !== key;
+        });
+        dossier.querySelector(".sn-main").scrollTop = 0;
+        dossier.querySelector(".sn-lower").scrollTop = 0;
+        gloss.textContent = "Click a Russian word for meaning and audio.";
+        save("file", key);
+    }
+    files.forEach((button) => {
+        button.addEventListener("click", () => openFile(button.dataset.pdFile));
+    });
+    dossier.querySelectorAll(".sn-word").forEach((word) => {
+        word.addEventListener("click", () => {
+            gloss.textContent = word.textContent + " — " + word.dataset.meaning;
+            speakRussian(word.textContent);
+        });
+    });
+    quizzes.forEach((quiz) => {
+        const groups = [...quiz.querySelectorAll("[data-pd-group]")];
+        groups.forEach((group) => {
+            const key = quiz.dataset.pdQuiz + "-" + group.dataset.pdGroup;
+            const buttons = [...group.querySelectorAll("[data-pd-answer]")];
+            const feedback = quiz.querySelector(`[data-pd-feedback="${group.dataset.pdGroup}"]`);
+            function show(value) {
+                const selected = value === "" || value == null ? null : buttons[Number(value)];
+                buttons.forEach((button) => {
+                    button.setAttribute("aria-pressed", String(button === selected));
+                });
+                feedback.textContent = !selected ? "" : selected.dataset.pdAnswer === "true"
+                    ? "Correct! " + (group.dataset.explanation || "Well done.")
+                    : "Not quite. Try again.";
+            }
+            show(read(key));
+            buttons.forEach((button, index) => {
+                button.addEventListener("click", () => {
+                    save(key, String(index));
+                    show(String(index));
+                });
+            });
+            quiz.querySelector(".sn-reset").addEventListener("click", () => {
+                save(key, "");
+                show("");
+            });
+        });
+    });
+    const dialog = dossier.querySelector(".pd-card-dialog");
+    const opener = dossier.querySelector(".pd-card-open");
+    opener.addEventListener("click", () => dialog.showModal());
+    dialog.querySelector(".pd-card-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            event.stopPropagation();
+        }
+    });
+    dialog.addEventListener("close", () => opener.focus());
+    const previous = read("file");
+    openFile(files.some((button) => button.dataset.pdFile === previous) ? previous : "1");
 })();

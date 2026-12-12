@@ -6133,7 +6133,7 @@ button:hover {
 }
 .lair-welcome {
     position: absolute;
-    left: 35.5%;
+    left: 32.5%;
     top: 27.4%;
     width: 24.5%;
     height: 32.8%;
@@ -7064,10 +7064,10 @@ button:hover {
     height: 15%;
 }
 .lair-clue--box {
-    left: 32.3%;
-    top: 46%;
-    width: 2.6%;
-    height: 11.5%;
+    left: 81.7%;
+    top: 42.7%;
+    width: 9.5%;
+    height: 10.7%;
 }
 .lair-clue-parchment {
     position: absolute;
@@ -7110,7 +7110,7 @@ button:hover {
     top: -50%;
 }
 .lair-clue--box .lair-clue-parchment {
-    left: 150%;
+    right: 110%;
     top: -80%;
 }
 
@@ -7403,4 +7403,1447 @@ button:hover {
         bottom: auto;
         margin: 0 0 0.5rem 1rem;
     }
+}
+
+/* Treasure Chest — mission layout, matching the approved two-column mockup. */
+#explore-conversation .dice-room {
+    display: block;
+    padding: 1.3% 1%;
+    overflow: auto;
+}
+#explore-conversation .dice-room[hidden] {
+    display: none;
+}
+.dice-board {
+    width: 100%;
+    min-height: 100%;
+    padding: 1.6cqw 1.6cqw 3.8cqw;
+    display: flex;
+    flex-direction: column;
+    background: rgba(8, 15, 23, 0.88);
+}
+.dice-board h2 {
+    font-size: 3.8cqw;
+    line-height: 1.2;
+}
+.dice-board p {
+    font-size: 1.65cqw;
+}
+.dice-pair {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1.5cqw;
+    margin: 0.7cqw 3% 0;
+}
+.dice-station h3 {
+    font-size: 2cqw;
+}
+.dice-station img {
+    height: 15.5cqw;
+}
+.dice-station strong {
+    font-size: 2.4cqw;
+    min-height: 3cqw;
+}
+.dice-board button {
+    font-size: 1.65cqw;
+    padding: 0.7cqw 1.35cqw;
+}
+.dice-pair > button {
+    align-self: center;
+    margin-bottom: 2cqw;
+}
+.dice-response-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: 3cqw;
+    min-height: 11cqw;
+    margin: auto 6% 0;
+    padding-top: 2cqw;
+}
+.dice-answers {
+    flex-wrap: wrap;
+}
+.dice-audio-column {
+    align-self: end;
+}
+.dice-mission {
+    width: 58%;
+    margin: 2.5cqw auto 0;
+}
+.dice-mission > p:first-child {
+    text-align: left;
+    color: #f5d477;
+    font-size: 1.25cqw;
+}
+.dice-progress {
+    display: grid;
+    grid-template-columns: repeat(18, minmax(0, 1fr));
+    gap: 0.25cqw;
+}
+.dice-progress span {
+    height: 0.35cqw;
+    border: 1px solid #d7b56b;
+}
+.dice-progress span.is-complete {
+    background: #f5d477;
+}
+.dice-board [data-dice-remaining] {
+    font-size: 1.25cqw;
+    font-style: italic;
+}
+.dice-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1.5cqw 0 0 9%;
+    gap: 1cqw;
+}
+.dice-room .lair-return {
+    left: 0;
+    bottom: 0;
+    width: 9%;
+}
+
+/* Treasure Chest — three-column response and upper-right closeout. */
+.dice-response-row {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: center;
+    gap: 1.4cqw;
+    margin-left: 1%;
+    margin-right: 1%;
+}
+
+.dice-response-row [data-dice-question] {
+    text-align: left;
+}
+
+.dice-response-row .dice-answers {
+    justify-content: flex-start;
+    gap: 0.5cqw;
+}
+
+.dice-response-row .dice-answers button {
+    padding-inline: 1cqw;
+}
+
+.dice-result {
+    text-align: center;
+    min-width: 0;
+}
+
+.dice-board [data-dice-sentence] {
+    color: #f5d477;
+    font-size: 3.8cqw;
+    line-height: 1.15;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.dice-board [data-dice-feedback] {
+    color: #fff;
+    font-size: 2.2cqw;
+    margin: 0.4cqw 0 0;
+}
+
+.dice-audio-column {
+    align-self: center;
+}
+
+#explore-conversation .dice-room .dice-close {
+    position: absolute;
+    top: 3.5%;
+    right: 3.5%;
+    left: auto;
+    bottom: auto;
+    width: 3.9cqw;
+    height: 3.5cqw;
+    padding: 0;
+    border: 1px solid #f5d477;
+    border-radius: 0.6cqw;
+    background: linear-gradient(#66502e, #302619);
+    color: white;
+    font-size: 2.2cqw;
+    line-height: 1;
+    z-index: 5;
+    cursor: pointer;
+}
+
+#explore-conversation .dice-room .dice-close:hover,
+#explore-conversation .dice-room .dice-close:focus-visible {
+    background: #80643b;
+    outline: 1px solid #f5d477;
+}
+
+/* Microscope — compact sentence expansion laboratory. */
+#explore-conversation .microscope-room {
+    background: transparent;
+    display: grid;
+    align-content: stretch;
+    justify-items: stretch;
+    padding: 1.5%;
+}
+#explore-conversation .microscope-room[hidden] {
+    display: none;
+}
+.microscope-board {
+    position: relative;
+    background: rgba(8, 16, 25, 0.94);
+    border: 1px solid #d7b56b;
+    border-radius: 0.7cqw;
+    padding: 2cqw 4cqw;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1cqw;
+    font-size: 1.5cqw;
+}
+.microscope-board p {
+    margin: 0;
+}
+#explore-conversation .microscope-close {
+    position: absolute;
+    top: 2%;
+    right: 2%;
+    left: auto;
+    bottom: auto;
+    width: 3.9cqw;
+    height: 3.5cqw;
+    padding: 0;
+    border: 1px solid #f5d477;
+    background: linear-gradient(#66502e, #302619);
+    color: white;
+    font-size: 2.2cqw;
+    z-index: 5;
+}
+.micro-tabs, .micro-controls, .micro-footer, .micro-audio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2cqw;
+    flex-wrap: wrap;
+}
+.microscope-board button:not([data-micro-sentence]), .microscope-board select {
+    background: #302619;
+    border: 1px solid #d7b56b;
+    color: #fff;
+    border-radius: 0.4cqw;
+    font-size: 1.45cqw;
+    padding: 0.6cqw 1.2cqw;
+}
+.microscope-board button[aria-pressed="true"] {
+    background: #80643b;
+    color: #fff;
+}
+.microscope-board button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.micro-sentence-area {
+    flex: 1;
+    display: grid;
+    align-content: center;
+    gap: 0.7cqw;
+}
+.micro-discovery {
+    position: relative;
+}
+.microscope-board [data-micro-sentence] {
+    background: transparent;
+    border: 0;
+    color: #f5d477;
+    font: 700 3cqw/1.2 Georgia, serif;
+    padding: 0.5cqw;
+}
+.micro-tooltip {
+    display: none;
+    position: absolute;
+    top: 100%;
+    bottom: auto;
+    left: 15%;
+    width: 70%;
+    padding: 1.2cqw;
+    background: #101d2c;
+    border: 1px solid #f5d477;
+    border-radius: 0.5cqw;
+    color: white;
+    font-size: 1.5cqw;
+    text-align: left;
+    z-index: 8;
+    white-space: pre-line;
+}
+.micro-discovery:not(.is-question):hover .micro-tooltip,
+.micro-discovery:not(.is-question):focus-within .micro-tooltip,
+.micro-discovery.is-open .micro-tooltip {
+    display: block;
+}
+.micro-footer {
+    justify-content: space-between;
+}
+
+.microscope-board button[data-spy-sentence] {
+    background: transparent;
+    border: 0;
+    color: #f5d477;
+    font: 700 3cqw/1.2 Georgia, serif;
+    padding: 0.5cqw;
+}
+
+
+/* Secret Lair — Learning Center emblems */
+#explore-conversation .lair-center-emblem {
+    position: absolute;
+    top: 2%;
+    left: 2%;
+    width: 10.8cqw;
+    height: 10.8cqw;
+    object-fit: contain;
+    z-index: 4;
+}
+
+#explore-conversation .dice-board,
+#explore-conversation .microscope-board {
+    position: relative;
+}
+
+#explore-conversation .dice-board > h2,
+#explore-conversation .microscope-board > h2,
+#explore-conversation .dice-board > h2 + p,
+#explore-conversation .microscope-board > h2 + p {
+    margin-inline: 7cqw;
+}
+
+/* Secret Lair — hidden gem discovery windows */
+#explore-conversation button.gem-trigger,
+#explore-conversation button.gem-trigger:hover,
+#explore-conversation button.gem-trigger:active {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+    cursor: default;
+    transform: none;
+}
+.gem-trigger img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+#explore-conversation .gem-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    align-items: center;
+    padding: 1%;
+    background: rgba(0, 0, 0, 0.15);
+}
+#explore-conversation .gem-overlay[hidden] {
+    display: none;
+}
+.gem-window {
+    position: relative;
+    width: 100%;
+    min-height: 34cqw;
+    border: 1px solid #f5d477;
+    border-radius: 5cqw;
+    background: rgba(0, 0, 0, 0.65);
+    padding: 1.5cqw 1.8cqw 1.8cqw;
+    color: white;
+    text-align: center;
+}
+#explore-conversation .gem-window h2 {
+    margin: 0 18%;
+    font: bold 5cqw/1.15 Georgia, serif;
+    color: #f5d477;
+}
+#explore-conversation .gem-subtitle {
+    margin: 0.5cqw 18% 1cqw;
+    font-size: 2.1cqw;
+    font-style: italic;
+}
+.gem-content {
+    min-height: 20cqw;
+    display: grid;
+    align-items: center;
+    border: 1px solid #f5d477;
+    border-radius: 3.5cqw;
+    background: rgba(0, 0, 0, 0.65);
+    padding: 2cqw 19%;
+}
+#explore-conversation .gem-content p {
+    font-size: 2.4cqw;
+    margin: 0;
+}
+.gem-agent,
+.gem-insignia {
+    position: absolute;
+    object-fit: contain;
+    filter: drop-shadow(0.6cqw 0.8cqw 1cqw rgba(0, 0, 0, 0.9));
+    pointer-events: none;
+    z-index: 2;
+}
+.gem-agent {
+    left: 3%;
+    bottom: 10%;
+    width: 26%;
+    height: 98.8%;
+    object-position: bottom center;
+}
+.gem-insignia {
+    right: 6%;
+    top: 10%;
+    width: 16%;
+    height: 47%;
+}
+#explore-conversation .gem-close {
+    position: absolute;
+    right: 3.5%;
+    top: 4%;
+    z-index: 3;
+    background: #493821;
+    color: white;
+    border: 1px solid #f5d477;
+    border-radius: 0.5cqw;
+    font-size: 2.2cqw;
+    width: 4cqw;
+    height: 3.5cqw;
+    padding: 0;
+}
+
+/* The Vault — reuse the Sentence Expansion Laboratory design. */
+.microscope-board button[data-vault-sentence] {
+    background: transparent;
+    border: 0;
+    color: #f5d477;
+    font: 700 3cqw/1.2 Georgia, serif;
+    padding: 0.5cqw;
+}
+
+/* The Vault — Spy House vocabulary discovery */
+#explore-conversation .microscope-board .vault-house-trigger {
+    position: absolute;
+    right: 4%;
+    bottom: 14%;
+    width: 12%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    z-index: 4;
+}
+
+.vault-house-trigger img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.vault-house-trigger:hover img {
+    filter: drop-shadow(0 0 6px #f5d477);
+}
+
+#explore-conversation .vault-house-window {
+    position: fixed;
+    width: min(696px, 85vw, 105vh);
+    max-width: none;
+    aspect-ratio: 696 / 523;
+    padding: 0;
+    border: 1px solid #d7b56b;
+    border-radius: 8px;
+    background: url("../../Images/greetings-introductions/emblem-spy-house-window.png") center / 100% 100% no-repeat;
+    color: white;
+    container-type: inline-size;
+    overflow: hidden;
+    box-shadow: 0 12px 40px #000a;
+}
+
+.vault-house-window::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+}
+
+#explore-conversation .vault-house-close {
+    position: absolute;
+    top: 2%;
+    right: 2%;
+    width: 6cqw;
+    height: 6cqw;
+    padding: 0;
+    border: 1px solid #f5d477;
+    background: #493821;
+    color: white;
+    font-size: 4cqw;
+    line-height: 1;
+}
+
+.vault-house-text {
+    position: absolute;
+    left: 45%;
+    right: 3%;
+    top: 15%;
+    text-align: left;
+    font-size: 3.4cqw;
+    line-height: 1.3;
+}
+
+#explore-conversation .vault-house-text h3 {
+    color: white;
+    font-size: 4.5cqw;
+    margin: 0 0 2cqw;
+    padding-bottom: 1cqw;
+    border-bottom: 1px solid #f5d477;
+}
+
+.vault-house-text ul {
+    padding-left: 3cqw;
+    margin: 0;
+}
+
+.vault-house-text li::marker {
+    color: #ffd000;
+}
+
+#explore-conversation .vault-house-text button {
+    background: transparent;
+    color: #ffd000;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    font-weight: bold;
+}
+
+.vault-house-text button:hover {
+    text-decoration: underline;
+}
+
+.vault-house-text p {
+    font-size: 2.7cqw;
+    margin: 2cqw 0 0;
+}
+
+
+/* Secret Lair — Signals Intelligence workstation landing. */
+#explore-conversation .computer-room {
+    background: #071421 url("../../Images/greetings-introductions/background-computer-room.png") center / 100% 100% no-repeat;
+}
+
+/* Invisible coffee cup hotspot for Agent Orion's hidden gem. */
+#explore-conversation .computer-room > .computer-cup-hotspot {
+    position: absolute;
+    left: 76%;
+    top: 75.3%;
+    width: 8.4%;
+    height: 13.3%;
+    z-index: 4;
+}
+
+/* Directorate — interactive dual monitor workstation */
+#explore-conversation .computer-room .dir-board {
+    position: absolute;
+    inset: 1% 3% 2%;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    gap: .7cqw;
+    text-align: center;
+    color: #eaf8ff;
+    font-size: 1.15cqw;
+}
+.dir-header {
+    background: #061827;
+    padding: .5cqw 5cqw;
+    color: #f5d477;
+}
+#explore-conversation .dir-header h2 {
+    font-size: 2cqw;
+    color: #fff;
+}
+.dir-tabs, .dir-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .5cqw;
+}
+#explore-conversation .dir-board button {
+    background: linear-gradient(#163d55, #061827);
+    border: 1px solid #55b9df;
+    color: #fff;
+    padding: .55cqw .8cqw;
+    font-size: 1.1cqw;
+    border-radius: .4cqw;
+}
+#explore-conversation .dir-board button[aria-pressed="true"],
+#explore-conversation .dir-board button:hover {
+    border-color: #ffdc73;
+    color: #ffdc73;
+}
+.dir-task {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2cqw;
+    min-height: 0;
+}
+.dir-task[hidden], .dir-support[hidden] {
+    display: none;
+}
+.dir-monitor {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: radial-gradient(ellipse at top, #10374a, #03141f 75%);
+    border: 0;
+    border-radius: 1.8cqw;
+    box-shadow: inset 0 0 0 2px #3bbfe9, 0 .5cqw 1cqw #000;
+    padding: 1.3cqw;
+    text-align: left;
+}
+.dir-monitor h3 {
+    color: #ffd46b;
+    font-size: 1.35cqw;
+    margin: 0 0 .7cqw;
+    border-bottom: 1px solid #55b9df;
+}
+.dir-signal {
+    color: #8ee85b;
+    font-size: 1cqw;
+}
+.dir-source {
+    white-space: pre-line;
+    font-family: 'Times New Roman', serif;
+    font-size: 2.1cqw;
+    line-height: 1.5;
+    margin: 1.4cqw 0;
+}
+.dir-options {
+    display: grid;
+    gap: .5cqw;
+}
+#explore-conversation .dir-options button {
+    font-size: 1.5cqw;
+}
+.dir-support, .dir-feedback {
+    margin-top: .7cqw;
+    color: #f5d477;
+    font-size: 1.2cqw;
+}
+.dir-progress {
+    background: #061827;
+    border: 1px solid #55b9df;
+    padding: .5cqw;
+}
+#explore-conversation .computer-room > .computer-cup-hotspot {
+    z-index: 4;
+    top: 75.3%;
+    height: 13.3%;
+    width: 8.4%;
+    left: 76%;
+}
+
+/* Directorate — controls inside each monitor. */
+.dir-monitor-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+.dir-monitor-controls {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .35cqw;
+    padding-top: .6cqw;
+}
+#explore-conversation .dir-monitor-controls button {
+    font-size: .95cqw;
+    padding: .5cqw .2cqw;
+    white-space: normal;
+}
+
+
+/* Directorate — fit the content panels inside the monitor glass. */
+#explore-conversation .computer-room .dir-board {
+    inset: 0;
+    display: block;
+}
+#explore-conversation .dir-board .dir-header {
+    position: absolute;
+    top: 2%;
+    left: auto;
+    right: calc(2% + 4.6cqw);
+    padding: 0;
+    background: transparent;
+    z-index: 5;
+}
+#explore-conversation .dir-board .dir-reset {
+    position: relative;
+    height: 3.5cqw;
+    white-space: nowrap;
+}
+#explore-conversation .dir-board .dir-tabs {
+    position: absolute;
+    top: 9%;
+    left: 18%;
+    right: 18%;
+}
+#explore-conversation .dir-board .dir-task:not([hidden]) {
+    position: absolute;
+    top: 23.5%;
+    bottom: 31.5%;
+    left: 5.8%;
+    right: 5.8%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6.8%;
+}
+#explore-conversation .dir-board .dir-monitor {
+    min-width: 0;
+    padding: .8cqw;
+    border: 0;
+    border-radius: .5cqw;
+    box-shadow: none;
+}
+#explore-conversation .dir-board .dir-monitor-content {
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+#explore-conversation .dir-board .dir-monitor-content p {
+    font-size: 1.2cqw;
+    margin: .5cqw 0;
+}
+#explore-conversation .dir-board .dir-source {
+    font-size: 1.8cqw;
+    line-height: 1.35;
+    margin: .7cqw 0;
+}
+#explore-conversation .dir-board .dir-progress {
+    position: absolute;
+    top: 83.5%;
+    left: 30%;
+    right: 30%;
+}
+#explore-conversation .dir-board > footer {
+    position: absolute;
+    top: 91%;
+    left: 30%;
+    right: 30%;
+}
+
+/* Allow the hidden coffee cup to receive clicks through the workstation layer. */
+#explore-conversation .computer-room .dir-board {
+    pointer-events: none;
+}
+
+#explore-conversation .computer-room .dir-board button,
+#explore-conversation .computer-room .dir-board .dir-monitor {
+    pointer-events: auto;
+}
+
+
+/* Directorate — approved dual-monitor layout reference. */
+#explore-conversation .computer-room > .microscope-close,
+#explore-conversation .dir-board .dir-header {
+    top: 6%;
+}
+#explore-conversation .dir-board .dir-task:not([hidden]) {
+    top: 23.2%;
+    bottom: 31.1%;
+    left: 5.5%;
+    right: 5.5%;
+    gap: 7%;
+}
+#explore-conversation .dir-board .dir-monitor {
+    padding: .4cqw;
+    background: transparent;
+}
+#explore-conversation .dir-board .dir-monitor:first-child {
+    padding-bottom: 4.5cqw;
+}
+#explore-conversation .dir-board .dir-tabs {
+    top: auto;
+    bottom: 34.7%;
+    left: 6.1%;
+    right: 54.1%;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    gap: 1cqw;
+    z-index: 2;
+}
+#explore-conversation .dir-board .dir-tabs button {
+    padding: .65cqw .15cqw;
+    font-weight: 400;
+    white-space: nowrap;
+    font-size: 1.05cqw;
+}
+#explore-conversation .dir-board .dir-audio {
+    float: right;
+    display: grid;
+    gap: .25cqw;
+    margin: -1.6cqw .2cqw .4cqw .6cqw;
+}
+#explore-conversation .dir-board .dir-audio button {
+    padding: .25cqw .65cqw;
+    font-weight: 400;
+}
+#explore-conversation .dir-board .dir-source {
+    margin: 1.2cqw 0 .8cqw;
+}
+#explore-conversation .dir-board .dir-support {
+    margin-top: .9cqw;
+}
+#explore-conversation .dir-board .dir-monitor:nth-child(2) .dir-signal,
+#explore-conversation .dir-board .dir-monitor:nth-child(2) .dir-signal + p {
+    display: inline;
+}
+#explore-conversation .dir-board .dir-options {
+    margin-top: 1.3cqw;
+}
+#explore-conversation .dir-board .dir-options button {
+    min-height: 3.7cqw;
+}
+#explore-conversation .dir-board .dir-monitor-controls {
+    padding: .3cqw .5cqw 1.2cqw;
+}
+#explore-conversation .dir-board .dir-progress {
+    top: 84.4%;
+}
+
+/* Directorate — secure connection startup. */
+#explore-conversation .dir-board .dir-connection-alert {
+    position: absolute;
+    top: 3%;
+    left: 2.5%;
+    width: 15.5%;
+    padding: .6cqw;
+    border: 1px solid #e3b65c;
+    border-radius: .4cqw;
+    background: #071827;
+    color: #f5d477;
+    font-size: .95cqw;
+    text-align: left;
+}
+#explore-conversation .dir-connection-alert span {
+    display: block;
+    margin-top: .3cqw;
+    color: #fff;
+}
+#explore-conversation .dir-board button.dir-wifi {
+    position: absolute;
+    left: 49.8%;
+    top: 74%;
+    width: 7.7%;
+    height: 7.5%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    z-index: 6;
+    border-radius: .8cqw;
+}
+#explore-conversation .dir-board button.dir-wifi[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px #79ff9a, 0 0 .7cqw #79ff9a;
+}
+#explore-conversation .dir-board .dir-offline-screen {
+    position: absolute;
+    top: 22%;
+    bottom: 31.5%;
+    width: 42.3%;
+    background: #03090e;
+    border-radius: 1cqw;
+}
+#explore-conversation .dir-offline-left {
+    left: 5%;
+}
+#explore-conversation .dir-offline-right {
+    right: 5%;
+}
+#explore-conversation .dir-board[data-connected="false"] .dir-task,
+#explore-conversation .dir-board[data-connected="false"] .dir-tabs,
+#explore-conversation .dir-board[data-connected="false"] .dir-progress,
+#explore-conversation .dir-board[data-connected="false"] .dir-header,
+#explore-conversation .dir-board[data-connected="true"] .dir-offline-screen,
+#explore-conversation .dir-board[data-connected="true"] .dir-connection-alert {
+    display: none;
+}
+
+#explore-conversation .dir-board .dir-wifi:disabled {
+    cursor: wait;
+}
+
+/* Secret Lair — Russia exploration map */
+#explore-conversation .intelligence-map {
+    display: block;
+    background: #071b2b url("../../Images/greetings-introductions/emblem-secret-lair-map.png") center / 100% 100% no-repeat;
+    container-type: inline-size;
+    text-align: left;
+}
+#explore-conversation .intelligence-map [hidden],
+#explore-conversation .intelligence-map[hidden] {
+    display: none !important;
+}
+.intelligence-map button {
+    background: rgba(8, 24, 37, .88);
+    border: 1px solid #d9b65a;
+    color: #fff;
+    padding: .3em .6em;
+    font-size: 1.2cqw;
+}
+.intelligence-map button:hover,
+.intelligence-map button:focus-visible {
+    background: #72501f;
+}
+.intelligence-map .map-close {
+    position: absolute;
+    left: auto;
+    bottom: auto;
+    top: 4%;
+    right: 2%;
+    width: auto;
+    z-index: 2;
+}
+#explore-conversation .intelligence-map .map-city {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+    width: 2.2cqw;
+    height: 2.2cqw;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+}
+#explore-conversation .intelligence-map .map-city:hover,
+#explore-conversation .intelligence-map .map-city[aria-pressed="true"] {
+    background: transparent;
+    outline: none;
+}
+#explore-conversation .intelligence-map .map-city:focus-visible {
+    outline: 2px solid #ffdc77;
+    outline-offset: 2px;
+}
+.map-instruction,
+.map-badge-area {
+    position: absolute;
+    border: 1px solid #e2b947;
+    border-radius: 1.5cqw;
+    background: rgba(8, 25, 40, .72);
+    padding: 1cqw;
+}
+.map-instruction {
+    left: 2.7%;
+    top: 66%;
+    width: 43%;
+    height: 28%;
+    overflow: auto;
+}
+.map-instruction h3 {
+    margin: 0;
+    color: #f5d477;
+    font-size: 1.5cqw;
+}
+.map-badge-area {
+    left: 47%;
+    top: 11%;
+    width: 49%;
+    height: 83%;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: .6cqw;
+}
+.map-badge-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: .5cqw;
+    min-height: 0;
+}
+.map-badge-grid button {
+    border: 0;
+    background: transparent;
+    min-height: 0;
+    padding: .3cqw;
+}
+.map-badge-grid img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.map-overall {
+    border: 1px solid #d9b65a;
+    border-radius: .7cqw;
+    padding: .5cqw;
+    text-align: center;
+}
+.intelligence-map p {
+    font-size: 1.3cqw;
+    margin: .25em 0;
+}
+.map-quiz {
+    margin: .35cqw 0;
+}
+.map-feedback {
+    font-size: 1.15cqw;
+    color: #ffe29b;
+}
+.map-dossiers {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    background: rgba(3, 13, 23, .94);
+    display: grid;
+    place-items: center;
+}
+.map-dossier {
+    position: relative;
+    width: 82%;
+    max-height: 88%;
+    overflow: auto;
+    padding: 3cqw;
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    gap: 2cqw;
+    align-items: center;
+    border: 1px solid #d9b65a;
+    border-radius: 1cqw;
+    background: #10283a;
+}
+.map-dossier > img {
+    width: 100%;
+    max-height: 32cqw;
+    object-fit: contain;
+}
+.map-dossier > button {
+    position: absolute;
+    right: 1cqw;
+    top: 1cqw;
+}
+.map-dossier .map-note {
+    color: #d7c6a0;
+    font-size: 1.1cqw;
+}
+.intelligence-map [data-map-passport] {
+    z-index: 9;
+}
+
+.lair-hotspot--bronze-map {
+    left: 74%;
+    top: 1%;
+    width: 26%;
+    height: 34%;
+    clip-path: polygon(0 18%, 100% 0, 100% 83%, 12% 100%);
+}
+.lair-hotspot--bronze-map:hover {
+    background: transparent;
+}
+
+/* Invisible Network - align hit areas with the original map artwork. */
+#explore-conversation .intelligence-map .map-cities {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+#explore-conversation .intelligence-map .map-city {
+    left: calc(var(--x) + var(--label-offset));
+    transform: translateY(-50%);
+    width: var(--label-width);
+    height: var(--label-height);
+    min-width: 0;
+    min-height: 0;
+    border-radius: 0;
+    pointer-events: auto;
+    background: transparent;
+}
+#explore-conversation .intelligence-map .map-close {
+    z-index: 4;
+}
+#explore-conversation .intelligence-map .map-badge-grid button:hover,
+#explore-conversation .intelligence-map .map-badge-grid button:focus-visible {
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Invisible Network — naming people, cities and agencies */
+.intelligence-map .map-language {
+    margin: .5cqw 0;
+    padding: .5cqw;
+    border-left: 2px solid #d9b65a;
+}
+.intelligence-map .map-language-phrase {
+    text-align: left;
+    max-width: 100%;
+    white-space: normal;
+    font-family: "Times New Roman", serif;
+    font-size: 1.5cqw;
+}
+.intelligence-map .map-language-discovery p {
+    font-size: 1.05cqw;
+    margin: .15em 0;
+}
+.intelligence-map .map-language-discovery button {
+    padding: .1em .25em;
+    font-size: 1.05cqw;
+}
+
+/* Invisible Network - city panel reset control. */
+.intelligence-map .map-instruction > [data-map-reset] {
+    float: right;
+    margin: 0 0 .4cqw .6cqw;
+    padding: .25cqw .55cqw;
+    font-size: 1.05cqw;
+}
+
+
+/* Door IV — four discovery tabs, aligned across the main panel. */
+#explore-russian .shadow-tabs {
+    left: 28.5%;
+    width: 65.8%;
+    gap: 1%;
+}
+#explore-russian .shadow-tabs button {
+    flex: 1;
+    min-width: 0;
+    padding: 0 0.45cqw;
+    font-size: 1.05cqw;
+    white-space: nowrap;
+}
+#explore-russian .shadow-tabs button:nth-child(2) {
+    flex: 0.78;
+}
+#explore-russian .shadow-tabs button:nth-child(3) {
+    flex: 1.12;
+}
+#explore-russian .shadow-tabs button:nth-child(4) {
+    flex: 1.62;
+}
+
+/* Door IV — historical archive, scoped to Tab 3. */
+#shadow-content-3 {
+    background: transparent;
+}
+#shadow-content-3 .shadow-panel {
+    display: block;
+    overflow: auto;
+    text-align: left;
+    background: rgba(20, 13, 9, 0.93);
+    font-size: 1.25cqw;
+    line-height: 1.45;
+}
+#shadow-content-3 h2,
+#shadow-content-3 h3 {
+    color: #f5d477;
+    margin: 0 0 .4em;
+}
+#shadow-content-3 h2 {
+    font: bold 2.25cqw Georgia, serif;
+}
+#shadow-content-3 p {
+    margin: .4em 0;
+}
+#shadow-content-3 .sn-files {
+    display: grid;
+    gap: .35cqw;
+}
+#shadow-content-3 .sn-files button,
+#shadow-content-3 .sn-reset,
+#shadow-content-3 [data-sn-answer] {
+    background: #754322;
+    color: #fff4dc;
+    border: 1px solid #caa66a;
+    padding: .35cqw .6cqw;
+    font-size: 1.05cqw;
+}
+#shadow-content-3 .sn-files button {
+    text-align: left;
+}
+#shadow-content-3 .sn-files small {
+    display: block;
+    font-weight: normal;
+}
+#shadow-content-3 .sn-files button[aria-pressed="true"] {
+    background: #b47b3c;
+    color: #17100a;
+}
+#shadow-content-3 .sn-side {
+    padding: .8cqw;
+}
+#shadow-content-3 .sn-side h3 {
+    font-size: 1.4cqw;
+}
+#shadow-content-3 .sn-side p {
+    font-size: 1cqw;
+}
+#shadow-content-3 .sn-date,
+#shadow-content-3 .sn-subtitle {
+    color: #d9b77e;
+}
+#shadow-content-3 .sn-emblem {
+    display: block;
+    width: 100%;
+    height: 9cqw;
+    object-fit: contain;
+    margin: 0 auto;
+}
+#shadow-content-3 .sn-visual {
+    float: right;
+    width: 11cqw;
+    margin: 0 0 .65cqw 1.2cqw;
+    text-align: center;
+}
+#shadow-content-3 .sn-visual figcaption {
+    color: #e6cda4;
+    font-size: .85cqw;
+    line-height: 1.3;
+    margin-top: .35cqw;
+}
+#shadow-content-3 .sn-word {
+    display: inline;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px dotted #eac875;
+    color: #f5d477;
+    padding: 0;
+    font: inherit;
+}
+#shadow-content-3 .sn-question,
+#shadow-content-3 .sn-russian {
+    font: 1.65cqw Georgia, serif;
+}
+#shadow-content-3 .sn-gloss {
+    color: #e6cda4;
+    font-size: 1.05cqw;
+}
+#shadow-content-3 .sn-reset {
+    position: absolute;
+    right: 1.2cqw;
+    top: 1cqw;
+}
+#shadow-content-3 .sn-answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1cqw;
+}
+#shadow-content-3 .sn-option {
+    display: flex;
+    align-items: center;
+    gap: .5cqw;
+}
+#shadow-content-3 .sn-feedback {
+    color: #f5d477;
+}
+#shadow-content-3 .sn-close {
+    left: auto;
+    bottom: auto;
+    right: 1.4%;
+    top: 1.2%;
+    width: 2.6cqw;
+    height: 2.6cqw;
+    background: #78391f;
+    border: 1px solid #e9c54d;
+    color: white;
+    font-size: 2cqw;
+    line-height: 1;
+    z-index: 5;
+}
+#shadow-content-3 [hidden] {
+    display: none !important;
+}
+
+/* Keep the historical badge inside its own narrative. */
+#shadow-content-3 [data-sn-story] {
+    display: flow-root;
+}
+
+/* Door IV — Putin dossier, independent Tab 4. */
+#shadow-content-4 {
+    background: transparent;
+}
+#shadow-content-4 .shadow-panel {
+    display: block;
+    overflow: auto;
+    text-align: left;
+    background: rgba(20, 13, 9, 0.93);
+    font-size: 1.25cqw;
+    line-height: 1.45;
+}
+#shadow-content-4 h2,
+#shadow-content-4 h3 {
+    color: #f5d477;
+    margin: 0 0 .4em;
+}
+#shadow-content-4 h2 {
+    font: bold 2.25cqw Georgia, serif;
+}
+#shadow-content-4 p {
+    margin: .4em 0;
+}
+#shadow-content-4 .sn-files {
+    display: grid;
+    gap: .35cqw;
+}
+#shadow-content-4 .sn-files button,
+#shadow-content-4 .sn-reset,
+#shadow-content-4 [data-pd-answer] {
+    background: #754322;
+    color: #fff4dc;
+    border: 1px solid #caa66a;
+    padding: .35cqw .6cqw;
+    font-size: 1.05cqw;
+}
+#shadow-content-4 .sn-files button {
+    text-align: left;
+}
+#shadow-content-4 .sn-files small {
+    display: block;
+    font-weight: normal;
+}
+#shadow-content-4 .sn-files button[aria-pressed="true"] {
+    background: #b47b3c;
+    color: #17100a;
+}
+#shadow-content-4 .sn-side {
+    padding: .8cqw;
+}
+#shadow-content-4 .sn-side h3 {
+    font-size: 1.4cqw;
+}
+#shadow-content-4 .sn-side p {
+    font-size: 1cqw;
+}
+#shadow-content-4 .sn-date,
+#shadow-content-4 .sn-subtitle {
+    color: #d9b77e;
+}
+#shadow-content-4 .sn-emblem {
+    display: block;
+    width: 100%;
+    height: 9cqw;
+    object-fit: contain;
+    margin: 0 auto;
+}
+#shadow-content-4 .sn-visual {
+    float: right;
+    width: 11cqw;
+    margin: 0 0 .65cqw 1.2cqw;
+    text-align: center;
+}
+#shadow-content-4 .sn-visual figcaption {
+    color: #e6cda4;
+    font-size: .85cqw;
+    line-height: 1.3;
+    margin-top: .35cqw;
+}
+#shadow-content-4 .sn-word {
+    display: inline;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px dotted #eac875;
+    color: #f5d477;
+    padding: 0;
+    font: inherit;
+}
+#shadow-content-4 .sn-question,
+#shadow-content-4 .sn-russian {
+    font: 1.65cqw Georgia, serif;
+}
+#shadow-content-4 .sn-gloss {
+    color: #e6cda4;
+    font-size: 1.05cqw;
+}
+#shadow-content-4 .sn-reset {
+    position: absolute;
+    right: 1.2cqw;
+    top: 1cqw;
+}
+#shadow-content-4 .sn-answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1cqw;
+}
+#shadow-content-4 .sn-option {
+    display: flex;
+    align-items: center;
+    gap: .5cqw;
+}
+#shadow-content-4 .sn-feedback {
+    color: #f5d477;
+}
+#shadow-content-4 .sn-close {
+    left: auto;
+    bottom: auto;
+    right: 1.4%;
+    top: 1.2%;
+    width: 2.6cqw;
+    height: 2.6cqw;
+    background: #78391f;
+    border: 1px solid #e9c54d;
+    color: white;
+    font-size: 2cqw;
+    line-height: 1;
+    z-index: 5;
+}
+#shadow-content-4 [hidden] {
+    display: none !important;
+}
+
+/* Keep the historical badge inside its own narrative. */
+#shadow-content-4 [data-pd-story] {
+    display: flow-root;
+}
+
+#shadow-content-4 .pd-photos {
+    float: right;
+    width: 22cqw;
+    margin: 0 0 1cqw 1.2cqw;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .6cqw;
+}
+#shadow-content-4 .pd-photos figure {
+    margin: 0;
+    text-align: center;
+}
+#shadow-content-4 .pd-photos img {
+    width: 100%;
+    max-height: 13cqw;
+    object-fit: contain;
+}
+#shadow-content-4 .pd-photos figcaption,
+#shadow-content-4 .pd-source-note {
+    font-size: .85cqw;
+    color: #e6cda4;
+}
+#shadow-content-4 a {
+    color: #f5d477;
+}
+#shadow-content-4 .pd-card-open {
+    padding: 0;
+    background: transparent;
+    border: 1px solid #caa66a;
+}
+#shadow-content-4 .pd-card-dialog {
+    width: min(80vw, 1000px);
+    max-height: 90vh;
+    background: #20150e;
+    color: #fff4dc;
+    border: 2px solid #caa66a;
+    padding: 24px;
+}
+#shadow-content-4 .pd-card-dialog::backdrop {
+    background: rgba(0, 0, 0, .85);
+}
+#shadow-content-4 .pd-card-dialog img {
+    width: 100%;
+    max-height: 65vh;
+    object-fit: contain;
+}
+#shadow-content-4 .pd-card-close {
+    display: block;
+    margin: 0 0 12px auto;
+}
+#shadow-content-4 [data-pd-answer][aria-pressed="true"] {
+    outline: 2px solid #f5d477;
+}
+#shadow-content-4 .sn-lower {
+    padding-top: 1cqw;
 }
