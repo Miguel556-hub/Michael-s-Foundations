@@ -8334,7 +8334,7 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
     render();
 })();
 
-// Secret Lair — hidden gem placeholders. Opening a gem preserves room progress.
+// Secret Lair — Daily Russian hidden gems. Opening a gem preserves room progress.
 (() => {
     const room = document.getElementById("explore-conversation");
     if (!room) {
@@ -8362,8 +8362,13 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
                 dismiss();
             }
             if (event.key === "Tab") {
-                event.preventDefault();
-                close.focus();
+                const focusable = [...panel.querySelectorAll("summary, button")].filter((element) => element.getClientRects().length > 0);
+                const index = focusable.indexOf(document.activeElement);
+                if (focusable.length) {
+                    event.preventDefault();
+                    const next = (index + (event.shiftKey ? -1 : 1) + focusable.length) % focusable.length;
+                    focusable[next].focus();
+                }
             }
         });
     });
@@ -9011,4 +9016,218 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
     dialog.addEventListener("close", () => opener.focus());
     const previous = read("file");
     openFile(files.some((button) => button.dataset.pdFile === previous) ? previous : "1");
+})();
+
+// Door IV — Secret Files, independent persistent state.
+(() => {
+    const root = document.querySelector('#shadow-content-2');
+    const $ = (s) => root.querySelector(s);
+    const all = (s) => [...root.querySelectorAll(s)];
+    const storageKey = 'gi-secret-files-v1';
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch (_) {}
+    let active = 'raven';
+    const save = () => { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) {} };
+    const count = () => Math.min(4, Number(state[active]) || 0);
+    function shuffled(items) {
+        const result = [...items];
+        for (let i = result.length - 1; i > 0; i--) {
+            const k = Math.floor(Math.random() * (i + 1));
+            [result[i], result[k]] = [result[k], result[i]];
+        }
+        return result;
+    }
+    function questionSet() {
+        const quiz = $(`[data-sf-quiz="${active}"]`);
+        const questions = [...quiz.querySelectorAll('[data-sf-question]')];
+        const key = active + '-question-set';
+        if (!Array.isArray(state[key]) || state[key].length !== 4) {
+            const previous = state[active + '-previous-set'] || [];
+            const fresh = shuffled(questions.map((_, i) => i).filter(i => !previous.includes(i)));
+            const repeat = shuffled(previous.filter(i => i < questions.length));
+            state[key] = [...fresh, ...repeat].slice(0, 4).map(i => ({
+                index: i,
+                answers: shuffled([0, 1, 2])
+            }));
+            save();
+        }
+        return { questions, rounds: state[key] };
+    }
+    function render() {
+        const n = count();
+        const special = ['ghost', 'director-secret'].includes(active);
+        $('#sf-agent').closest('label').hidden = special;
+        $('#sf-reset').hidden = special;
+        $('#sf-director-room').hidden = active !== 'director-secret';
+        $('#sf-director-unlocked').hidden = active !== 'director-secret' || n !== 4;
+        $('#sf-director-mask').style.opacity = String(1 - n / 4);
+        $('#sf-director-photo').style.opacity = String(n / 4);
+        $('#sf-director-name').textContent = n === 4 ? 'The Director — Директор' : 'Unknown agent';
+        $('#sf-back-agent').hidden = !special;
+        $('#sf-ghost-room').hidden = active !== 'ghost';
+        $('#sf-ghost-unlocked').hidden = active !== 'ghost' || n !== 4;
+        $('#sf-mode').hidden = !special;
+        $('#sf-mode').textContent = active === 'ghost' ? 'Unknown agent — identity investigation' : 'Confidential investigation';
+        $('#sf-instructions').textContent = special ? 'Answer four Russian questions to unlock this investigation.' : 'Choose a dossier. Answer four Russian questions to unlock the profile.';
+        all('[data-sf-quiz]').forEach((el) => { el.hidden = el.dataset.sfQuiz !== active; });
+        all('[data-sf-profile]').forEach((el) => { el.hidden = el.dataset.sfProfile !== active; });
+        all('[data-sf-question]').forEach((el) => { el.hidden = true; });
+        const { questions, rounds } = questionSet();
+        if (n < 4) {
+            const round = rounds[n];
+            const question = questions[round.index];
+            question.hidden = false;
+            question.querySelector('.sf-step').textContent = `${n + 1}. `;
+            const buttons = [...question.querySelectorAll('[data-sf-answer]')];
+            buttons.forEach((button, index) => {
+                if (!button.dataset.sfOriginal) {
+                    button.dataset.sfOriginal = String(index + 1);
+                }
+            });
+            round.answers.forEach(index => {
+                question.appendChild(buttons.find(button => Number(button.dataset.sfOriginal) === index + 1));
+            });
+        }
+        all('.sf-progress span').forEach((el, i) => { el.classList.toggle('done', i % 4 < n); });
+        const cover = $('#sf-cover');
+        cover.src = '../../Images/greetings-introductions/cover-sheet-top-secret-' + (active === 'director-secret' ? 'russian' : 'english') + '.png';
+        cover.style.opacity = active === 'ghost' || n === 4 ? '0' : '1';
+        $('#sf-ghost-mask').style.opacity = String(1 - n / 4);
+        $('#sf-ghost-photo').style.opacity = String(n / 4);
+        $('#sf-ghost-name').textContent = n === 4 ? 'The Ghost — the Director’s girlfriend' : 'Unknown agent';
+        $('#shadow-title-2').textContent = active === 'ghost' ? 'The Ghost — Identity Investigation' : active === 'director-secret' ? 'The Director — Secret File' : 'The Secret Files';
+        $('#sf-unlocked').hidden = n !== 4;
+        $('#sf-reopen').hidden = n !== 4 || !['ghost', 'director-secret'].includes(active);
+        $(active === 'ghost' ? '#sf-ghost-feedback' : active === 'director-secret' ? '#sf-director-feedback' : '#sf-feedback').textContent = '';
+    }
+    function openEvidence() {
+        $('#sf-evidence').hidden = false;
+        $('#sf-ghost-board').hidden = active !== 'ghost';
+        $('#sf-director-board').hidden = active !== 'director-secret';
+        $('#sf-detail').hidden = true;
+        $('#sf-opinion-question').textContent = active === 'ghost' ? 'Как вы думаете, она двойной агент? — Is she a double agent?' : 'Have you changed your mind about The Ghost? Is she a double agent?';
+        $('#sf-opinion-feedback').textContent = state[active + '-opinion'] || '';
+    }
+    function choose(key) {
+        active = key;
+        if (!['ghost', 'director-secret'].includes(key)) {
+            $('#sf-agent').value = key;
+        }
+        $('#sf-evidence').hidden = true;
+        render();
+    }
+    $('#sf-agent').addEventListener('change', (e) => choose(e.target.value));
+    all('[data-sf-open]').forEach((b) => b.addEventListener('click', () => choose(b.dataset.sfOpen)));
+    all('[data-sf-answer]').forEach((b) => b.addEventListener('click', () => {
+        if (b.closest('[data-sf-quiz]').dataset.sfQuiz !== active || count() === 4 || b.closest('[data-sf-question]').hidden) {
+            return;
+        }
+        if (b.dataset.sfAnswer !== '1') { $(active === 'ghost' ? '#sf-ghost-feedback' : active === 'director-secret' ? '#sf-director-feedback' : '#sf-feedback').textContent = 'Not quite — try again.'; return; }
+        state[active] = count() + 1;
+        save();
+        render();
+        $(active === 'ghost' ? '#sf-ghost-feedback' : active === 'director-secret' ? '#sf-director-feedback' : '#sf-feedback').textContent = 'Correct!';
+    }));
+    function resetFile() {
+        state[active + '-previous-set'] = questionSet().rounds.map(round => round.index);
+        delete state[active + '-question-set'];
+        delete state[active];
+        delete state[active + '-opinion'];
+        if (active === 'director-secret') {
+            delete state.weddingDiscovered;
+        }
+        save();
+        $('#sf-evidence').hidden = true;
+        $('#sf-detail').hidden = true;
+        $(active === 'ghost' ? '#sf-ghost-vocab' : active === 'director-secret' ? '#sf-director-vocab' : '#sf-vocab').textContent = 'Select Russian vocabulary to hear its meaning.';
+        $('#sf-opinion-feedback').textContent = '';
+        render();
+        $(active === 'ghost' ? '#sf-ghost-reset' : active === 'director-secret' ? '#sf-investigation-reset' : '#sf-reset').focus();
+    }
+    $('#sf-reset').addEventListener('click', resetFile);
+    $('#sf-ghost-reset').addEventListener('click', resetFile);
+    $('#sf-ghost-close').addEventListener('click', () => choose($('#sf-agent').value));
+    $('#sf-ghost-evidence-open').addEventListener('click', openEvidence);
+    $('#sf-director-evidence-open').addEventListener('click', openEvidence);
+    $('#sf-director-close').addEventListener('click', () => choose($('#sf-agent').value));
+    $('#sf-investigation-reset').addEventListener('click', resetFile);
+    $('#sf-evidence-reset').addEventListener('click', resetFile);
+    $('#sf-detail-reset').addEventListener('click', () => {
+        $('#sf-detail').hidden = true;
+    });
+    $('#sf-detail-close').addEventListener('click', () => { $('#sf-detail').hidden = true; });
+    all('.sf-word').forEach((b) => b.addEventListener('click', () => { $(active === 'ghost' ? '#sf-ghost-vocab' : active === 'director-secret' ? '#sf-director-vocab' : '#sf-vocab').textContent = b.textContent + ' — ' + b.dataset.sfMeaning; speakRussian(b.textContent); }));
+    const evidence = [
+    [
+        "Dinner",
+        "Она ужинает с офицером.",
+        "She is having dinner with an officer."
+    ],
+    [
+        "Embassy",
+        "Она была в посольстве.",
+        "She was at the embassy."
+    ],
+    [
+        "Missing document",
+        "Где документ?",
+        "Where is the document?"
+    ],
+    [
+        "Second passport",
+        "У неё два паспорта.",
+        "She has two passports."
+    ],
+    [
+        "Bank account",
+        "Откуда деньги?",
+        "Where is the money from?"
+    ],
+    [
+        "Conversation",
+        "Он ничего не знает.",
+        "He knows nothing."
+    ],
+    [
+        "Old photograph",
+        "Кто этот мужчина?",
+        "Who is this man?"
+    ],
+    [
+        "Fishing trip",
+        "Они друзья.",
+        "They are friends."
+    ],
+    [
+        "Spy Academy",
+        "Они учились вместе.",
+        "They studied together."
+    ],
+    [
+        "Secret wedding",
+        "Она жена директора.",
+        "She is the Director’s wife."
+    ]
+];
+    all('[data-sf-evidence]').forEach((b) => b.addEventListener('click', () => {
+        const i = Number(b.dataset.sfEvidence);
+        const [title, russian, english] = evidence[i];
+        if (i === 9) { state.weddingDiscovered = true; save(); }
+        $('#sf-detail-title').textContent = title;
+        $('#sf-chapel').hidden = i !== 2;
+        $('#sf-caption').textContent = i === 2 ? (state.weddingDiscovered ? 'This photograph was taken one week before her wedding to the Director!' : 'This photograph was taken one week before a secret wedding.') : i === 9 ? 'The Russian officer was the best man. The Director knows about the evidence; she does not know that he knows.' : '';
+        $('#sf-detail-russian').textContent = russian;
+        $('#sf-detail-english').textContent = english;
+        $('#sf-detail').hidden = false;
+    }));
+    $('#sf-detail-russian').addEventListener('click', (e) => speakRussian(e.target.textContent));
+    all('[data-sf-opinion]').forEach((b) => b.addEventListener('click', () => {
+        speakRussian(b.textContent);
+        state[active + '-opinion'] = b.textContent + ' — Your assessment is recorded. The evidence is inconclusive. Продолжение следует… — To be continued…';
+        save();
+        $('#sf-opinion-feedback').textContent = state[active + '-opinion'];
+    }));
+    $('#sf-reopen').addEventListener('click', openEvidence);
+    $('#sf-back-agent').addEventListener('click', () => choose($('#sf-agent').value));
+    render();
 })();

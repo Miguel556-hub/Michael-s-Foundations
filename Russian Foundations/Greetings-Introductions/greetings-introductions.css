@@ -8847,3 +8847,269 @@ button:hover {
 #shadow-content-4 .sn-lower {
     padding-top: 1cqw;
 }
+
+/* Door IV — Secret Files */
+#shadow-content-2 { background: #100d09; }
+.sf-scene { position: relative; width: 100%; aspect-ratio: 16 / 9; background: url('../../Images/greetings-introductions/character-dossier-background.png') center / 100% 100% no-repeat; container-type: inline-size; color: #fff1d5; text-align: left; }
+.sf-scene [hidden] { display: none !important; }
+.sf-brief, .sf-work { position: absolute; left: 12%; width: 36%; padding: 1.1cqw; border: 1px solid #a98952; border-radius: 12px; background: #161411ed; overflow: auto; font-size: 1.15cqw; }
+.sf-brief { top: 5%; height: 33%; }
+.sf-work { top: 40%; height: 49%; }
+.sf-brief h2 { color: #e9c47e; margin: 0; font-size: 2cqw; }
+.sf-scene button:not(.sf-hot), .sf-scene select { color: #fff1d5; background: #503b25; border: 1px solid #b79259; padding: .35em .65em; border-radius: 5px; font-size: inherit; }
+.sf-work fieldset { border: 0; padding: 0; margin: .5em 0; }
+.sf-work fieldset button { margin: .25em; }
+.sf-progress { display: flex; gap: .7em; }
+.sf-progress span { border: 1px solid #b79259; border-radius: 50%; width: 2em; height: 2em; display: grid; place-items: center; }
+.sf-progress .done { background: #247d42; color: white; }
+.sf-profile { position: absolute; left: 51%; top: 6%; width: 36%; height: 86%; color: #24170c; }
+.sf-profile article { position: absolute; inset: 0; font-size: 1.05cqw; }
+.sf-profile article > img { position: absolute; left: 3%; top: 20%; width: 28%; height: 30%; object-fit: contain; background: #e5c994; }
+.sf-profile article > div { position: absolute; left: 34%; top: 16%; width: 62%; background: #e5c994; }
+.sf-profile article > section { position: absolute; top: 56%; left: 3%; width: 93%; background: #e5c994; }
+.sf-profile article > footer { position: absolute; top: 72%; left: 3%; width: 93%; background: #e5c994; }
+#sf-cover { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 4s ease; object-fit: fill; pointer-events: none; }
+.sf-hot { position: absolute; background: transparent !important; border: 0 !important; padding: 0; cursor: pointer; }
+.sf-hot:focus-visible { outline: 2px solid gold; }
+.sf-brass { left: 1%; top: 35%; width: 10%; height: 40%; }
+.sf-pen { left: 90%; top: 20%; width: 9%; height: 65%; }
+.sf-controls { position: absolute; right: 1%; top: 1%; display: flex; gap: 6px; }
+.sf-controls .sf-close { position: static; width: auto; }
+.sf-evidence { position: absolute; inset: 0; z-index: 5; background: #100d09; display: flex; flex-direction: column; align-items: center; overflow: auto; }
+.sf-board { position: relative; width: 88%; }
+.sf-board img { width: 100%; display: block; }
+.sf-x { position: absolute; top: 1%; right: 1%; z-index: 3; }
+.sf-detail { position: absolute; right: 2%; top: 5%; width: 54%; padding: 2%; background: #1e1913; border: 2px solid #b79259; z-index: 4; box-shadow: 0 0 30px black; }
+.sf-detail img { width: 100%; }
+.sf-opinion { text-align: center; padding: .5em; font-size: 1.1cqw; }
+.sf-opinion p { margin: .25em; }
+
+/* Secret Files — align the ink and portraits with the printed dossier. */
+.sf-profile article > img {
+    left: 6%;
+    top: 17.5%;
+    width: 31%;
+    height: 32.5%;
+    object-fit: contain;
+    background: transparent;
+}
+.sf-profile article > div {
+    left: 40%;
+    top: 18%;
+    width: 25%;
+    background: transparent;
+    font-size: .86cqw;
+    line-height: 1.45;
+}
+.sf-profile article > div p {
+    margin: .35em 0;
+}
+.sf-profile article > section {
+    top: 58%;
+    left: 6%;
+    width: 88%;
+    background: transparent;
+    font-size: .95cqw;
+    line-height: 1.7;
+}
+.sf-profile article > footer {
+    top: 75%;
+    left: 6%;
+    width: 88%;
+    background: transparent;
+    font-size: .95cqw;
+    line-height: 1.7;
+}
+.sf-scene .sf-profile button.sf-word:not(.sf-hot) {
+    background: transparent;
+    color: #24170c;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+}
+.sf-scene .sf-profile button.sf-word:hover {
+    color: #8b251b;
+}
+#sf-cover {
+    transition-duration: 0s;
+}
+#sf-cover[style*="opacity: 0"] {
+    transition-duration: 4s;
+}
+
+/* Secret Files — printed form alignment and independent reset controls. */
+.sf-profile article > img {
+    left: 4.5%;
+    top: 15%;
+    width: 30%;
+    height: 35%;
+    object-fit: cover;
+    object-position: center;
+}
+.sf-profile article > .sf-profile-fields {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    font-size: 1.05cqw;
+    line-height: 1;
+    pointer-events: none;
+}
+.sf-profile-fields > span {
+    position: absolute;
+    left: 65%;
+    width: 29%;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: auto;
+}
+.sf-profile-fields .sf-code {
+    top: 15.7%;
+}
+.sf-profile-fields .sf-status {
+    top: 20.4%;
+}
+.sf-profile-fields .sf-dob {
+    top: 25.1%;
+}
+.sf-profile-fields .sf-clearance {
+    left: 40%;
+    top: 34%;
+    width: 23%;
+}
+.sf-evidence-reset {
+    position: absolute;
+    top: 1%;
+    right: 5%;
+    z-index: 4;
+}
+
+/* Hidden bronze-device investigation: separate from the agent dossier. */
+.sf-ghost-room {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: #171411;
+    color: #fff1d5;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3%;
+    padding: 4%;
+    font-size: 1.2cqw;
+}
+.sf-ghost-instructions {
+    position: relative;
+    overflow: auto;
+    padding: 3%;
+    border: 1px solid #b79259;
+    border-radius: 12px;
+}
+.sf-ghost-instructions h2 {
+    color: #e9c47e;
+}
+.sf-ghost-instructions fieldset {
+    border: 0;
+    padding: 0;
+}
+.sf-ghost-portrait {
+    position: relative;
+    text-align: center;
+}
+.sf-ghost-portrait img {
+    position: absolute;
+    inset: 0 0 10%;
+    width: 100%;
+    height: 90%;
+    object-fit: contain;
+    transition: opacity .8s ease;
+}
+#sf-ghost-name {
+    position: absolute;
+    bottom: 2%;
+    left: 0;
+    width: 100%;
+}
+#sf-ghost-reset, #sf-investigation-reset {
+    display: block;
+    margin-top: 2em;
+}
+/* Shared Ghost and Director evidence footer: reset without an extra row. */
+#sf-evidence .sf-opinion {
+    position: relative;
+    width: 100%;
+    padding-inline: 12%;
+}
+#sf-evidence-reset {
+    position: absolute;
+    left: 1%;
+    bottom: .5em;
+    margin: 0;
+}
+
+/* Pen investigation mirrors the bronze-device identity reveal. */
+.sf-director-silhouette {
+    filter: brightness(0);
+}
+#sf-director-name {
+    position: absolute;
+    bottom: 2%;
+    left: 0;
+    width: 100%;
+}
+
+
+/* Secret Lair — Daily Russian hidden gems */
+#explore-conversation .gem-content {
+    display: block;
+    padding: 1.2cqw 23% 1.2cqw 28%;
+    max-height: 30cqw;
+    overflow-y: auto;
+    text-align: left;
+}
+#explore-conversation .gem-content h3 {
+    color: #f5d477;
+    font-size: 1.8cqw;
+    margin: 0 0 0.5cqw;
+}
+#explore-conversation .gem-content p {
+    font-size: 1.1cqw;
+    line-height: 1.4;
+    margin: 0.4cqw 0;
+}
+#explore-conversation .gem-phrase {
+    border-bottom: 1px solid #8c7544;
+    padding: 0.55cqw 0;
+}
+#explore-conversation .gem-phrase summary {
+    cursor: pointer;
+    font-size: 1.25cqw;
+    color: #fff;
+}
+#explore-conversation .gem-phrase summary span {
+    color: #f5d477;
+    font-family: Georgia, serif;
+    font-size: 1.5cqw;
+}
+#explore-conversation .gem-phrase button.listen {
+    background: #493821;
+    color: #fff;
+    border: 1px solid #f5d477;
+    padding: 0.25cqw 0.5cqw;
+    font-size: 1.15cqw;
+}
+#explore-conversation .gem-audio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4cqw;
+}
+
+/* Use a Cyrillic font with combining stress-mark support throughout all five gems. */
+#explore-conversation .gem-content [lang="ru"],
+#explore-conversation .gem-phrase summary span[lang="ru"] {
+    font-family: "Times New Roman", "Arial", serif;
+    letter-spacing: normal;
+    word-spacing: normal;
+    font-kerning: normal;
+}
