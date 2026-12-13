@@ -1730,3 +1730,528 @@ h1 {
         margin: 20px 0 -54px auto;
     }
 }
+
+/* ============================================================
+   LESSON 1 — PROGRESSIVE BLOCK LETTER DISCOVERY
+   ============================================================ */
+.alphabet-block {
+    --block-crimson: #8c2334;
+    --block-gold: #c9a253;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1.15rem;
+}
+.alphabet-block h2,
+.alphabet-block .eyebrow {
+    color: var(--block-crimson);
+}
+.alphabet-tiles {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+}
+.alphabet-tile {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    border: 1px solid var(--block-crimson);
+    color: var(--block-crimson);
+    background: #fff;
+    padding: 14px 4px;
+}
+.alphabet-tile span:first-child {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+.alphabet-tile:hover,
+.alphabet-tile[aria-expanded="true"] {
+    background: var(--block-crimson);
+    color: #fff;
+    border-color: var(--block-gold);
+}
+.alphabet-star {
+    color: #ad7c20;
+    font-size: 1.4rem;
+}
+.alphabet-tile[aria-expanded="true"] .alphabet-star {
+    color: #f4d597;
+}
+.alphabet-discovery {
+    border: 1px solid var(--block-gold);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 18px;
+    background: #fff;
+}
+.alphabet-discovery-heading,
+.alphabet-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.alphabet-discovery-heading h3 {
+    font-size: 2rem;
+    margin: 0 0 12px;
+    color: var(--block-crimson);
+}
+.alphabet-forms {
+    background: var(--block-crimson);
+    color: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+}
+.alphabet-forms h4 {
+    color: #f4d597;
+    margin: 0 0 12px;
+    font-size: 1.4rem;
+}
+.alphabet-form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+.alphabet-form-grid > div {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    color: #f4d597;
+    font-size: 1rem;
+}
+.alphabet-print {
+    color: #fff;
+    font-size: 4.5rem;
+    line-height: 90px;
+}
+.alphabet-form-grid svg {
+    width: 90px;
+    height: 90px;
+    max-width: 100%;
+    fill: none;
+    stroke: white;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.alphabet-notice {
+    background: #fff8e8;
+    border-left: 4px solid var(--block-gold);
+    padding: 12px;
+}
+.alphabet-discovery > h4 {
+    font-size: 1.35rem;
+    margin: 24px 0 8px;
+    border-top: 1px solid #e9dfd0;
+    padding-top: 14px;
+}
+.alphabet-audio-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+.alphabet-audio-row button {
+    padding: 18px 8px;
+    border: 1px solid var(--block-gold);
+    font-size: 1.15rem;
+}
+.alphabet-name,
+.alphabet-name:hover {
+    background: var(--block-crimson);
+    color: white;
+}
+.alphabet-sound,
+.alphabet-sound:hover {
+    background: var(--block-gold);
+    color: #30200e;
+}
+.alphabet-audio-status {
+    min-height: 1.5em;
+    font-size: 1rem;
+    margin: 6px 0;
+}
+.alphabet-repetitions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 20px 0;
+}
+.alphabet-repetitions button {
+    border: 2px solid var(--block-gold);
+    color: var(--block-crimson);
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+}
+.alphabet-repetitions button[aria-pressed="true"] {
+    background: var(--block-gold);
+    color: #30200e;
+}
+.alphabet-bottom button,
+.alphabet-close {
+    border-color: var(--block-crimson);
+    color: var(--block-crimson);
+}
+.alphabet-next-note {
+    color: #626262;
+    font-style: italic;
+}
+.alphabet-block button:focus-visible {
+    outline: 3px solid #1768b2;
+    outline-offset: 3px;
+}
+@media (max-width: 850px) {
+    .alphabet-tiles {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .alphabet-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* LESSON 1 — WORD DISCOVERY AND UNDERSTANDING */
+.alphabet-word-section {
+    margin-top: 32px;
+    border-top: 3px solid var(--block-gold);
+    padding-top: 20px;
+}
+.alphabet-word-section h3 {
+    color: var(--block-crimson);
+    font-size: 1.6rem;
+}
+.alphabet-word-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+}
+.alphabet-word-card {
+    border: 1px solid var(--block-gold);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    background: #fffaf0;
+}
+.alphabet-word-card h4 {
+    font-size: 2.8rem;
+    color: var(--block-crimson);
+    margin: 8px 0;
+}
+.alphabet-word-blend {
+    font-size: 1.4rem;
+}
+.alphabet-word-card button {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    background: var(--block-crimson);
+    color: white;
+    border-color: var(--block-gold);
+}
+.alphabet-word-card .alphabet-word-reveal {
+    background: var(--block-gold);
+    color: #30200e;
+}
+.alphabet-word-question {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e9dfd0;
+}
+.alphabet-word-question label {
+    min-width: 85px;
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: var(--block-crimson);
+}
+.alphabet-word-question select {
+    font: inherit;
+    padding: 8px;
+}
+.alphabet-word-feedback {
+    font-weight: bold;
+}
+#alphabet-word-reset {
+    margin-top: 16px;
+}
+
+/* PROGRESSIVE BLOCK 2 */
+.alphabet-block-2 {
+    --block-crimson: #204a87;
+    --block-gold: #c4cdd9;
+}
+.alphabet-block-2 .alphabet-word-card,
+.alphabet-block-2 .alphabet-notice {
+    background: #f0f5fb;
+}
+.alphabet-block-2 .alphabet-forms h4,
+.alphabet-block-2 .alphabet-form-grid > div,
+.alphabet-block-2 .alphabet-tile[aria-expanded="true"] .alphabet-star {
+    color: #c4cdd9;
+}
+.alphabet-block-2 .alphabet-star {
+    color: #204a87;
+}
+
+/* PROGRESSIVE BLOCK 3 */
+.alphabet-block-3 {
+    --block-crimson: #175b42;
+    --block-gold: #d4b56a;
+}
+.alphabet-block-3 .alphabet-word-card,
+.alphabet-block-3 .alphabet-notice {
+    background: #f1f8f3;
+}
+.alphabet-block-3 .alphabet-forms h4,
+.alphabet-block-3 .alphabet-form-grid > div,
+.alphabet-block-3 .alphabet-tile[aria-expanded="true"] .alphabet-star {
+    color: #d4b56a;
+}
+.alphabet-block-3 .alphabet-star {
+    color: #175b42;
+}
+
+/* PROGRESSIVE BLOCK 4 */
+.alphabet-block-4 {
+    --block-crimson: #59347d;
+    --block-gold: #d5cde3;
+}
+.alphabet-block-4 .alphabet-word-card,
+.alphabet-block-4 .alphabet-notice {
+    background: #f7f3fb;
+}
+.alphabet-block-4 .alphabet-forms h4,
+.alphabet-block-4 .alphabet-form-grid > div,
+.alphabet-block-4 .alphabet-tile[aria-expanded="true"] .alphabet-star {
+    color: #d5cde3;
+}
+.alphabet-block-4 .alphabet-star {
+    color: #59347d;
+}
+
+/* PROGRESSIVE BLOCK 5 */
+.alphabet-block-5 {
+    --block-crimson: #192b40;
+    --block-gold: #c58c60;
+}
+.alphabet-block-5 .alphabet-word-card,
+.alphabet-block-5 .alphabet-notice {
+    background: #f8f3ef;
+}
+.alphabet-block-5 .alphabet-forms h4,
+.alphabet-block-5 .alphabet-form-grid > div,
+.alphabet-block-5 .alphabet-tile[aria-expanded="true"] .alphabet-star {
+    color: #c58c60;
+}
+.alphabet-block-5 .alphabet-star {
+    color: #192b40;
+}
+
+.alphabet-cursive-preview {
+    font-family: "Segoe Script", "Comic Sans MS", "Times New Roman", cursive;
+    font-style: italic;
+}
+.alphabet-preview-note {
+    font-size: 0.9rem;
+}
+.alphabet-block:not(#lesson-1) .alphabet-tiles {
+    grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+}
+.alphabet-block:not(#lesson-1) [id$="-word-reset"] {
+    margin-top: 16px;
+}
+
+
+/* HEAR IT IN ACTION — contextual examples */
+.alphabet-action-examples {
+    margin: 12px 0;
+    text-align: center;
+}
+
+.alphabet-action-examples .alphabet-action-words {
+    font-family: "Times New Roman", serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin: 6px 0;
+}
+
+.alphabet-action-examples p {
+    margin: 6px 0;
+}
+
+/* Lesson 6 — Deep Teal and Champagne Gold */
+#lesson-6 {
+    --six-teal: #00565e;
+    --six-gold: #f2d9a0;
+    border-color: var(--six-teal);
+}
+#lesson-6 .alphabet-six-header {
+    background: var(--six-teal);
+    color: white;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+}
+#lesson-6 .alphabet-six-header h2,
+#lesson-6 .alphabet-six-header p {
+    color: var(--six-gold);
+}
+#lesson-6 h3 {
+    color: var(--six-teal);
+    margin-top: 24px;
+}
+#lesson-6 .alphabet-six-chart {
+    display: grid;
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    gap: 8px;
+    margin: 16px 0;
+}
+#lesson-6 .six-letter {
+    font: bold 1.65rem 'Times New Roman', serif;
+    padding: 12px 2px;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+#lesson-6 .six-vowel {
+    background: #8c2334;
+    color: white;
+}
+#lesson-6 .six-consonant {
+    background: #204a87;
+    color: white;
+}
+#lesson-6 .six-sign {
+    background: #f2d9a0;
+    color: #302414;
+}
+#lesson-6 .alphabet-six-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+#lesson-6 .alphabet-six-legend span {
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+#lesson-6 .alphabet-six-signs,
+#lesson-6 .alphabet-six-words {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+#lesson-6 .alphabet-six-signs article,
+#lesson-6 .alphabet-six-achievement,
+#lesson-6 .six-word {
+    background: #fffdf6;
+    color: #20383a;
+    border: 1px solid var(--six-teal);
+    border-radius: 10px;
+    padding: 16px;
+}
+#lesson-6 .alphabet-six-achievement {
+    margin: 20px 0;
+    border-left: 6px solid var(--six-teal);
+}
+#lesson-6 .six-word {
+    text-align: center;
+}
+#lesson-6 .six-word:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    width: calc((100% - 12px) / 2);
+    justify-self: center;
+    box-sizing: border-box;
+}
+#lesson-6 .six-word h4 {
+    font: bold 2rem 'Times New Roman', serif;
+    margin: 0 0 12px;
+    color: var(--six-teal);
+}
+#lesson-6 .six-word-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+#lesson-6 .six-word-buttons button,
+#lesson-6 .six-reset {
+    background: var(--six-teal);
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    padding: 9px 14px;
+    cursor: pointer;
+}
+#lesson-6 .six-word-buttons .six-reveal {
+    background: var(--six-gold);
+    color: #20383a;
+}
+#lesson-6 .six-word p {
+    margin: 10px 0 0;
+    font-weight: bold;
+}
+#lesson-6 button:focus-visible {
+    outline: 3px solid #b58a35;
+    outline-offset: 3px;
+}
+@media (max-width: 700px) {
+    #lesson-6 .alphabet-six-chart {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+@media (max-width: 420px) {
+    #lesson-6 .alphabet-six-signs,
+    #lesson-6 .alphabet-six-words {
+        grid-template-columns: 1fr;
+    }
+    #lesson-6 .six-word:last-child:nth-child(odd) {
+        width: 100%;
+    }
+}
+
+
+/* Consistent noun gender labels across all six LEARN lessons. */
+.alphabet-gender {
+    display: table;
+    margin: 0.25rem auto 0.65rem;
+    padding: 0.25rem 0.8rem;
+    border-radius: 0.35rem;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.alphabet-gender--masc {
+    background-color: #204a87;
+}
+
+.alphabet-gender--fem {
+    background-color: #8c2334;
+}
+
+.alphabet-gender--neut {
+    background-color: #175b42;
+}
+
+.alphabet-gender-note {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid #c9a253;
+    border-radius: 0.6rem;
+}
+
+.alphabet-gender-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.alphabet-gender-legend .alphabet-gender {
+    margin: 0;
+}

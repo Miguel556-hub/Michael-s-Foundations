@@ -595,3 +595,924 @@ if ("IntersectionObserver" in window) {
     });
 })();
 // END THE LISTENING ROOM
+
+
+// ============================================================
+// LESSON 1 — LETTER DISCOVERY
+// All interactive controls are authored in HTML.
+// ============================================================
+(() => {
+    const block = document.getElementById("lesson-1");
+    const tiles = [...block.querySelectorAll(".alphabet-tile")];
+    const panels = [...block.querySelectorAll(".alphabet-discovery")];
+    const progress = document.getElementById("alphabet-discovery-progress");
+    const storageKey = "michaels-foundations-alphabet-block1-repetitions-v1";
+    let repetitions = {};
+    let activeAudio = null;
+
+    try {
+        repetitions = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    } catch (error) {
+        repetitions = {};
+    }
+    if (!repetitions || typeof repetitions !== "object") {
+        repetitions = {};
+    }
+
+    function stopAudio() {
+        window.speechSynthesis?.cancel();
+        if (activeAudio) {
+            activeAudio.pause();
+            activeAudio = null;
+        }
+    }
+
+    function updateProgress() {
+        let completed = 0;
+        panels.forEach((panel, index) => {
+            const marks = Array.isArray(repetitions[index]) ? repetitions[index] : [];
+            const buttons = [...panel.querySelectorAll(".alphabet-repetitions button")];
+            buttons.forEach((button, position) => {
+                button.setAttribute("aria-pressed", String(marks.includes(position)));
+            });
+            const complete = buttons.every((button) => button.getAttribute("aria-pressed") === "true");
+            const star = tiles[index].querySelector(".alphabet-star");
+            star.textContent = complete ? "★" : "☆";
+            star.setAttribute("aria-label", complete ? "Completed" : "Not completed");
+            if (complete) {
+                completed += 1;
+            }
+        });
+        progress.textContent = `${completed} of 6 letters discovered`;
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(repetitions));
+        } catch (error) {
+            console.warn("Letter progress could not be saved.", error);
+        }
+    }
+
+    function selectLetter(index) {
+        stopAudio();
+        panels.forEach((panel, position) => {
+            panel.hidden = position !== index;
+            tiles[position].setAttribute("aria-expanded", String(position === index));
+            panel.querySelector(".alphabet-audio-status").textContent = "";
+        });
+    }
+
+    tiles.forEach((tile, index) => {
+        tile.addEventListener("click", () => {
+            selectLetter(panels[index].hidden ? index : -1);
+        });
+    });
+
+    panels.forEach((panel, index) => {
+        const status = panel.querySelector(".alphabet-audio-status");
+        panel.querySelectorAll(".alphabet-close").forEach((button) => {
+            button.addEventListener("click", () => {
+                selectLetter(-1);
+                tiles[index].focus();
+            });
+        });
+        panel.querySelector(".alphabet-name").addEventListener("click", (event) => {
+            stopAudio();
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Russian speech synthesis is unavailable in this browser.";
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(event.currentTarget.dataset.name);
+            utterance.lang = "ru-RU";
+            utterance.rate = 0.85;
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            utterance.onend = () => { status.textContent = "Ready to listen again."; };
+            utterance.onerror = () => { status.textContent = "Russian voice playback unavailable."; };
+            status.textContent = "Playing letter name…";
+            window.speechSynthesis.speak(utterance);
+        });
+        panel.querySelector(".alphabet-sound").addEventListener("click", (event) => {
+            stopAudio();
+            playAlphabetExamples(event.currentTarget.dataset.examples.split("|"), status);
+        });
+        panel.querySelectorAll(".alphabet-repetitions button").forEach((button, position) => {
+            button.addEventListener("click", () => {
+                const marks = new Set(Array.isArray(repetitions[index]) ? repetitions[index] : []);
+                if (marks.has(position)) {
+                    marks.delete(position);
+                } else {
+                    marks.add(position);
+                }
+                repetitions[index] = [...marks];
+                updateProgress();
+            });
+        });
+        panel.querySelector(".alphabet-reset").addEventListener("click", () => {
+            repetitions[index] = [];
+            updateProgress();
+        });
+    });
+    updateProgress();
+})();
+
+// LESSON 1 — WORD DISCOVERY AND UNDERSTANDING
+(() => {
+    const section = document.querySelector(".alphabet-word-section");
+    const status = document.getElementById("alphabet-word-status");
+    section.querySelectorAll(".alphabet-word-listen").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Russian speech synthesis is unavailable.";
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (!voice) {
+                status.textContent = "No Russian voice is available in this browser.";
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(button.dataset.word);
+            utterance.lang = "ru-RU";
+            utterance.voice = voice;
+            utterance.rate = 0.85;
+            utterance.onend = () => { status.textContent = "Ready to listen again."; };
+            utterance.onerror = () => { status.textContent = "Word audio could not play."; };
+            status.textContent = "Playing Russian word…";
+            window.speechSynthesis.speak(utterance);
+        });
+    });
+    section.querySelectorAll(".alphabet-word-reveal").forEach((button) => {
+        button.addEventListener("click", () => {
+            const meaning = document.getElementById(button.getAttribute("aria-controls"));
+            meaning.hidden = !meaning.hidden;
+            button.setAttribute("aria-expanded", String(!meaning.hidden));
+            button.textContent = meaning.hidden ? "Reveal English" : "Hide English";
+        });
+    });
+    section.querySelectorAll(".alphabet-word-question").forEach((row) => {
+        const select = row.querySelector("select");
+        const feedback = row.querySelector(".alphabet-word-feedback");
+        select.addEventListener("change", () => { feedback.textContent = ""; });
+        row.querySelector("button").addEventListener("click", () => {
+            const correct = select.value === select.dataset.answer;
+            feedback.textContent = correct ? "✓ Correct!" : "Try again.";
+            feedback.style.color = correct ? "#1d7b3a" : "#8c2334";
+        });
+    });
+    document.getElementById("alphabet-word-reset").addEventListener("click", () => {
+        section.querySelectorAll("select").forEach((select) => { select.selectedIndex = 0; });
+        section.querySelectorAll(".alphabet-word-feedback").forEach((feedback) => { feedback.textContent = ""; });
+    });
+})();
+
+// LESSON 2 — LETTER DISCOVERY
+// All interactive controls are authored in HTML.
+// ============================================================
+(() => {
+    const block = document.getElementById("lesson-2");
+    const tiles = [...block.querySelectorAll(".alphabet-tile")];
+    const panels = [...block.querySelectorAll(".alphabet-discovery")];
+    const progress = document.getElementById("alphabet-b2-discovery-progress");
+    const storageKey = "michaels-foundations-alphabet-block2-repetitions-v1";
+    let repetitions = {};
+    let activeAudio = null;
+
+    try {
+        repetitions = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    } catch (error) {
+        repetitions = {};
+    }
+    if (!repetitions || typeof repetitions !== "object") {
+        repetitions = {};
+    }
+
+    function stopAudio() {
+        window.speechSynthesis?.cancel();
+        if (activeAudio) {
+            activeAudio.pause();
+            activeAudio = null;
+        }
+    }
+
+    function updateProgress() {
+        let completed = 0;
+        panels.forEach((panel, index) => {
+            const marks = Array.isArray(repetitions[index]) ? repetitions[index] : [];
+            const buttons = [...panel.querySelectorAll(".alphabet-repetitions button")];
+            buttons.forEach((button, position) => {
+                button.setAttribute("aria-pressed", String(marks.includes(position)));
+            });
+            const complete = buttons.every((button) => button.getAttribute("aria-pressed") === "true");
+            const star = tiles[index].querySelector(".alphabet-star");
+            star.textContent = complete ? "★" : "☆";
+            star.setAttribute("aria-label", complete ? "Completed" : "Not completed");
+            if (complete) {
+                completed += 1;
+            }
+        });
+        progress.textContent = `${completed} of ${tiles.length} letters discovered`;
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(repetitions));
+        } catch (error) {
+            console.warn("Letter progress could not be saved.", error);
+        }
+    }
+
+    function selectLetter(index) {
+        stopAudio();
+        panels.forEach((panel, position) => {
+            panel.hidden = position !== index;
+            tiles[position].setAttribute("aria-expanded", String(position === index));
+            panel.querySelector(".alphabet-audio-status").textContent = "";
+        });
+    }
+
+    tiles.forEach((tile, index) => {
+        tile.addEventListener("click", () => {
+            selectLetter(panels[index].hidden ? index : -1);
+        });
+    });
+
+    panels.forEach((panel, index) => {
+        const status = panel.querySelector(".alphabet-audio-status");
+        panel.querySelectorAll(".alphabet-close").forEach((button) => {
+            button.addEventListener("click", () => {
+                selectLetter(-1);
+                tiles[index].focus();
+            });
+        });
+        panel.querySelector(".alphabet-name").addEventListener("click", (event) => {
+            stopAudio();
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Russian speech synthesis is unavailable in this browser.";
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(event.currentTarget.dataset.name);
+            utterance.lang = "ru-RU";
+            utterance.rate = 0.85;
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            utterance.onend = () => { status.textContent = "Ready to listen again."; };
+            utterance.onerror = () => { status.textContent = "Russian voice playback unavailable."; };
+            status.textContent = "Playing letter name…";
+            window.speechSynthesis.speak(utterance);
+        });
+        panel.querySelector(".alphabet-sound").addEventListener("click", (event) => {
+            stopAudio();
+            playAlphabetExamples(event.currentTarget.dataset.examples.split("|"), status);
+        });
+        panel.querySelectorAll(".alphabet-repetitions button").forEach((button, position) => {
+            button.addEventListener("click", () => {
+                const marks = new Set(Array.isArray(repetitions[index]) ? repetitions[index] : []);
+                if (marks.has(position)) {
+                    marks.delete(position);
+                } else {
+                    marks.add(position);
+                }
+                repetitions[index] = [...marks];
+                updateProgress();
+            });
+        });
+        panel.querySelector(".alphabet-reset").addEventListener("click", () => {
+            repetitions[index] = [];
+            updateProgress();
+        });
+    });
+    updateProgress();
+})();
+
+
+// LESSON 2 — WORD DISCOVERY AND UNDERSTANDING
+(() => {
+    const section = document.querySelector("#lesson-2 .alphabet-word-section");
+    const status = document.getElementById("alphabet-b2-word-status");
+    section.querySelectorAll(".alphabet-word-listen").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Russian speech synthesis is unavailable.";
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (!voice) {
+                status.textContent = "No Russian voice is available in this browser.";
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(button.dataset.word);
+            utterance.lang = "ru-RU";
+            utterance.voice = voice;
+            utterance.rate = 0.85;
+            utterance.onend = () => { status.textContent = "Ready to listen again."; };
+            utterance.onerror = () => { status.textContent = "Word audio could not play."; };
+            status.textContent = "Playing Russian word…";
+            window.speechSynthesis.speak(utterance);
+        });
+    });
+    section.querySelectorAll(".alphabet-word-reveal").forEach((button) => {
+        button.addEventListener("click", () => {
+            const meaning = document.getElementById(button.getAttribute("aria-controls"));
+            meaning.hidden = !meaning.hidden;
+            button.setAttribute("aria-expanded", String(!meaning.hidden));
+            button.textContent = meaning.hidden ? "Reveal English" : "Hide English";
+        });
+    });
+    section.querySelectorAll(".alphabet-word-question").forEach((row) => {
+        const select = row.querySelector("select");
+        const feedback = row.querySelector(".alphabet-word-feedback");
+        select.addEventListener("change", () => { feedback.textContent = ""; });
+        row.querySelector("button").addEventListener("click", () => {
+            const correct = select.value === select.dataset.answer;
+            feedback.textContent = correct ? "✓ Correct!" : "Try again.";
+            feedback.style.color = correct ? "#1d7b3a" : "#8c2334";
+        });
+    });
+    document.getElementById("alphabet-b2-word-reset").addEventListener("click", () => {
+        section.querySelectorAll("select").forEach((select) => { select.selectedIndex = 0; });
+        section.querySelectorAll(".alphabet-word-feedback").forEach((feedback) => { feedback.textContent = ""; });
+    });
+})();
+
+// LESSON 3 — LETTER DISCOVERY
+// All interactive controls are authored in HTML.
+// ============================================================
+(() => {
+    const block = document.getElementById("lesson-3");
+    const tiles = [...block.querySelectorAll(".alphabet-tile")];
+    const panels = [...block.querySelectorAll(".alphabet-discovery")];
+    const progress = document.getElementById("alphabet-b3-discovery-progress");
+    const storageKey = "michaels-foundations-alphabet-block3-repetitions-v1";
+    let repetitions = {};
+    let activeAudio = null;
+
+    try {
+        repetitions = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    } catch (error) {
+        repetitions = {};
+    }
+    if (!repetitions || typeof repetitions !== "object") {
+        repetitions = {};
+    }
+
+    function stopAudio() {
+        window.speechSynthesis?.cancel();
+        if (activeAudio) {
+            activeAudio.pause();
+            activeAudio = null;
+        }
+    }
+
+    function updateProgress() {
+        let completed = 0;
+        panels.forEach((panel, index) => {
+            const marks = Array.isArray(repetitions[index]) ? repetitions[index] : [];
+            const buttons = [...panel.querySelectorAll(".alphabet-repetitions button")];
+            buttons.forEach((button, position) => {
+                button.setAttribute("aria-pressed", String(marks.includes(position)));
+            });
+            const complete = buttons.every((button) => button.getAttribute("aria-pressed") === "true");
+            const star = tiles[index].querySelector(".alphabet-star");
+            star.textContent = complete ? "★" : "☆";
+            star.setAttribute("aria-label", complete ? "Completed" : "Not completed");
+            if (complete) {
+                completed += 1;
+            }
+        });
+        progress.textContent = `${completed} of ${tiles.length} letters discovered`;
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(repetitions));
+        } catch (error) {
+            console.warn("Letter progress could not be saved.", error);
+        }
+    }
+
+    function selectLetter(index) {
+        stopAudio();
+        panels.forEach((panel, position) => {
+            panel.hidden = position !== index;
+            tiles[position].setAttribute("aria-expanded", String(position === index));
+            panel.querySelector(".alphabet-audio-status").textContent = "";
+        });
+    }
+
+    tiles.forEach((tile, index) => {
+        tile.addEventListener("click", () => {
+            selectLetter(panels[index].hidden ? index : -1);
+        });
+    });
+
+    panels.forEach((panel, index) => {
+        const status = panel.querySelector(".alphabet-audio-status");
+        panel.querySelectorAll(".alphabet-close").forEach((button) => {
+            button.addEventListener("click", () => {
+                selectLetter(-1);
+                tiles[index].focus();
+            });
+        });
+        panel.querySelector(".alphabet-name").addEventListener("click", (event) => {
+            stopAudio();
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Russian speech synthesis is unavailable in this browser.";
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(event.currentTarget.dataset.name);
+            utterance.lang = "ru-RU";
+            utterance.rate = 0.85;
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            utterance.onend = () => { status.textContent = "Ready to listen again."; };
+            utterance.onerror = () => { status.textContent = "Russian voice playback unavailable."; };
+            status.textContent = "Playing letter name…";
+            window.speechSynthesis.speak(utterance);
+        });
+        panel.querySelector(".alphabet-sound").addEventListener("click", (event) => {
+            stopAudio();
+            playAlphabetExamples(event.currentTarget.dataset.examples.split("|"), status);
+        });
+        panel.querySelectorAll(".alphabet-repetitions button").forEach((button, position) => {
+            button.addEventListener("click", () => {
+                const marks = new Set(Array.isArray(repetitions[index]) ? repetitions[index] : []);
+                if (marks.has(position)) {
+                    marks.delete(position);
+                } else {
+                    marks.add(position);
+                }
+                repetitions[index] = [...marks];
+                updateProgress();
+            });
+        });
+        panel.querySelector(".alphabet-reset").addEventListener("click", () => {
+            repetitions[index] = [];
+            updateProgress();
+        });
+    });
+    updateProgress();
+})();
+
+
+// LESSON 3 — WORD DISCOVERY AND UNDERSTANDING
+(() => {
+    const section = document.querySelector("#lesson-3 .alphabet-word-section");
+    const status = document.getElementById("alphabet-b3-word-status");
+    section.querySelectorAll(".alphabet-word-listen").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Russian speech synthesis is unavailable.";
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (!voice) {
+                status.textContent = "No Russian voice is available in this browser.";
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(button.dataset.word);
+            utterance.lang = "ru-RU";
+            utterance.voice = voice;
+            utterance.rate = 0.85;
+            utterance.onend = () => { status.textContent = "Ready to listen again."; };
+            utterance.onerror = () => { status.textContent = "Word audio could not play."; };
+            status.textContent = "Playing Russian word…";
+            window.speechSynthesis.speak(utterance);
+        });
+    });
+    section.querySelectorAll(".alphabet-word-reveal").forEach((button) => {
+        button.addEventListener("click", () => {
+            const meaning = document.getElementById(button.getAttribute("aria-controls"));
+            meaning.hidden = !meaning.hidden;
+            button.setAttribute("aria-expanded", String(!meaning.hidden));
+            button.textContent = meaning.hidden ? "Reveal English" : "Hide English";
+        });
+    });
+    section.querySelectorAll(".alphabet-word-question").forEach((row) => {
+        const select = row.querySelector("select");
+        const feedback = row.querySelector(".alphabet-word-feedback");
+        select.addEventListener("change", () => { feedback.textContent = ""; });
+        row.querySelector("button").addEventListener("click", () => {
+            const correct = select.value === select.dataset.answer;
+            feedback.textContent = correct ? "✓ Correct!" : "Try again.";
+            feedback.style.color = correct ? "#1d7b3a" : "#8c2334";
+        });
+    });
+    document.getElementById("alphabet-b3-word-reset").addEventListener("click", () => {
+        section.querySelectorAll("select").forEach((select) => { select.selectedIndex = 0; });
+        section.querySelectorAll(".alphabet-word-feedback").forEach((feedback) => { feedback.textContent = ""; });
+    });
+})();
+
+// LESSON 4 — LETTER DISCOVERY
+// All interactive controls are authored in HTML.
+// ============================================================
+(() => {
+    const block = document.getElementById("lesson-4");
+    const tiles = [...block.querySelectorAll(".alphabet-tile")];
+    const panels = [...block.querySelectorAll(".alphabet-discovery")];
+    const progress = document.getElementById("alphabet-b4-discovery-progress");
+    const storageKey = "michaels-foundations-alphabet-block4-repetitions-v1";
+    let repetitions = {};
+    let activeAudio = null;
+
+    try {
+        repetitions = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    } catch (error) {
+        repetitions = {};
+    }
+    if (!repetitions || typeof repetitions !== "object") {
+        repetitions = {};
+    }
+
+    function stopAudio() {
+        window.speechSynthesis?.cancel();
+        if (activeAudio) {
+            activeAudio.pause();
+            activeAudio = null;
+        }
+    }
+
+    function updateProgress() {
+        let completed = 0;
+        panels.forEach((panel, index) => {
+            const marks = Array.isArray(repetitions[index]) ? repetitions[index] : [];
+            const buttons = [...panel.querySelectorAll(".alphabet-repetitions button")];
+            buttons.forEach((button, position) => {
+                button.setAttribute("aria-pressed", String(marks.includes(position)));
+            });
+            const complete = buttons.every((button) => button.getAttribute("aria-pressed") === "true");
+            const star = tiles[index].querySelector(".alphabet-star");
+            star.textContent = complete ? "★" : "☆";
+            star.setAttribute("aria-label", complete ? "Completed" : "Not completed");
+            if (complete) {
+                completed += 1;
+            }
+        });
+        progress.textContent = `${completed} of ${tiles.length} letters discovered`;
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(repetitions));
+        } catch (error) {
+            console.warn("Letter progress could not be saved.", error);
+        }
+    }
+
+    function selectLetter(index) {
+        stopAudio();
+        panels.forEach((panel, position) => {
+            panel.hidden = position !== index;
+            tiles[position].setAttribute("aria-expanded", String(position === index));
+            panel.querySelector(".alphabet-audio-status").textContent = "";
+        });
+    }
+
+    tiles.forEach((tile, index) => {
+        tile.addEventListener("click", () => {
+            selectLetter(panels[index].hidden ? index : -1);
+        });
+    });
+
+    panels.forEach((panel, index) => {
+        const status = panel.querySelector(".alphabet-audio-status");
+        panel.querySelectorAll(".alphabet-close").forEach((button) => {
+            button.addEventListener("click", () => {
+                selectLetter(-1);
+                tiles[index].focus();
+            });
+        });
+        panel.querySelector(".alphabet-name").addEventListener("click", (event) => {
+            stopAudio();
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Russian speech synthesis is unavailable in this browser.";
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(event.currentTarget.dataset.name);
+            utterance.lang = "ru-RU";
+            utterance.rate = 0.85;
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            utterance.onend = () => { status.textContent = "Ready to listen again."; };
+            utterance.onerror = () => { status.textContent = "Russian voice playback unavailable."; };
+            status.textContent = "Playing letter name…";
+            window.speechSynthesis.speak(utterance);
+        });
+        panel.querySelector(".alphabet-sound").addEventListener("click", (event) => {
+            stopAudio();
+            playAlphabetExamples(event.currentTarget.dataset.examples.split("|"), status);
+        });
+        panel.querySelectorAll(".alphabet-repetitions button").forEach((button, position) => {
+            button.addEventListener("click", () => {
+                const marks = new Set(Array.isArray(repetitions[index]) ? repetitions[index] : []);
+                if (marks.has(position)) {
+                    marks.delete(position);
+                } else {
+                    marks.add(position);
+                }
+                repetitions[index] = [...marks];
+                updateProgress();
+            });
+        });
+        panel.querySelector(".alphabet-reset").addEventListener("click", () => {
+            repetitions[index] = [];
+            updateProgress();
+        });
+    });
+    updateProgress();
+})();
+
+
+// LESSON 4 — WORD DISCOVERY AND UNDERSTANDING
+(() => {
+    const section = document.querySelector("#lesson-4 .alphabet-word-section");
+    const status = document.getElementById("alphabet-b4-word-status");
+    section.querySelectorAll(".alphabet-word-listen").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Russian speech synthesis is unavailable.";
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (!voice) {
+                status.textContent = "No Russian voice is available in this browser.";
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(button.dataset.word);
+            utterance.lang = "ru-RU";
+            utterance.voice = voice;
+            utterance.rate = 0.85;
+            utterance.onend = () => { status.textContent = "Ready to listen again."; };
+            utterance.onerror = () => { status.textContent = "Word audio could not play."; };
+            status.textContent = "Playing Russian word…";
+            window.speechSynthesis.speak(utterance);
+        });
+    });
+    section.querySelectorAll(".alphabet-word-reveal").forEach((button) => {
+        button.addEventListener("click", () => {
+            const meaning = document.getElementById(button.getAttribute("aria-controls"));
+            meaning.hidden = !meaning.hidden;
+            button.setAttribute("aria-expanded", String(!meaning.hidden));
+            button.textContent = meaning.hidden ? "Reveal English" : "Hide English";
+        });
+    });
+    section.querySelectorAll(".alphabet-word-question").forEach((row) => {
+        const select = row.querySelector("select");
+        const feedback = row.querySelector(".alphabet-word-feedback");
+        select.addEventListener("change", () => { feedback.textContent = ""; });
+        row.querySelector("button").addEventListener("click", () => {
+            const correct = select.value === select.dataset.answer;
+            feedback.textContent = correct ? "✓ Correct!" : "Try again.";
+            feedback.style.color = correct ? "#1d7b3a" : "#8c2334";
+        });
+    });
+    document.getElementById("alphabet-b4-word-reset").addEventListener("click", () => {
+        section.querySelectorAll("select").forEach((select) => { select.selectedIndex = 0; });
+        section.querySelectorAll(".alphabet-word-feedback").forEach((feedback) => { feedback.textContent = ""; });
+    });
+})();
+
+// LESSON 5 — LETTER DISCOVERY
+// All interactive controls are authored in HTML.
+// ============================================================
+(() => {
+    const block = document.getElementById("lesson-5");
+    const tiles = [...block.querySelectorAll(".alphabet-tile")];
+    const panels = [...block.querySelectorAll(".alphabet-discovery")];
+    const progress = document.getElementById("alphabet-b5-discovery-progress");
+    const storageKey = "michaels-foundations-alphabet-block5-repetitions-v1";
+    let repetitions = {};
+    let activeAudio = null;
+
+    try {
+        repetitions = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    } catch (error) {
+        repetitions = {};
+    }
+    if (!repetitions || typeof repetitions !== "object") {
+        repetitions = {};
+    }
+
+    function stopAudio() {
+        window.speechSynthesis?.cancel();
+        if (activeAudio) {
+            activeAudio.pause();
+            activeAudio = null;
+        }
+    }
+
+    function updateProgress() {
+        let completed = 0;
+        panels.forEach((panel, index) => {
+            const marks = Array.isArray(repetitions[index]) ? repetitions[index] : [];
+            const buttons = [...panel.querySelectorAll(".alphabet-repetitions button")];
+            buttons.forEach((button, position) => {
+                button.setAttribute("aria-pressed", String(marks.includes(position)));
+            });
+            const complete = buttons.every((button) => button.getAttribute("aria-pressed") === "true");
+            const star = tiles[index].querySelector(".alphabet-star");
+            star.textContent = complete ? "★" : "☆";
+            star.setAttribute("aria-label", complete ? "Completed" : "Not completed");
+            if (complete) {
+                completed += 1;
+            }
+        });
+        progress.textContent = `${completed} of ${tiles.length} letters discovered`;
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(repetitions));
+        } catch (error) {
+            console.warn("Letter progress could not be saved.", error);
+        }
+    }
+
+    function selectLetter(index) {
+        stopAudio();
+        panels.forEach((panel, position) => {
+            panel.hidden = position !== index;
+            tiles[position].setAttribute("aria-expanded", String(position === index));
+            panel.querySelector(".alphabet-audio-status").textContent = "";
+        });
+    }
+
+    tiles.forEach((tile, index) => {
+        tile.addEventListener("click", () => {
+            selectLetter(panels[index].hidden ? index : -1);
+        });
+    });
+
+    panels.forEach((panel, index) => {
+        const status = panel.querySelector(".alphabet-audio-status");
+        panel.querySelectorAll(".alphabet-close").forEach((button) => {
+            button.addEventListener("click", () => {
+                selectLetter(-1);
+                tiles[index].focus();
+            });
+        });
+        panel.querySelector(".alphabet-name").addEventListener("click", (event) => {
+            stopAudio();
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Russian speech synthesis is unavailable in this browser.";
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(event.currentTarget.dataset.name);
+            utterance.lang = "ru-RU";
+            utterance.rate = 0.85;
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            utterance.onend = () => { status.textContent = "Ready to listen again."; };
+            utterance.onerror = () => { status.textContent = "Russian voice playback unavailable."; };
+            status.textContent = "Playing letter name…";
+            window.speechSynthesis.speak(utterance);
+        });
+        panel.querySelector(".alphabet-sound").addEventListener("click", (event) => {
+            stopAudio();
+            playAlphabetExamples(event.currentTarget.dataset.examples.split("|"), status);
+        });
+        panel.querySelectorAll(".alphabet-repetitions button").forEach((button, position) => {
+            button.addEventListener("click", () => {
+                const marks = new Set(Array.isArray(repetitions[index]) ? repetitions[index] : []);
+                if (marks.has(position)) {
+                    marks.delete(position);
+                } else {
+                    marks.add(position);
+                }
+                repetitions[index] = [...marks];
+                updateProgress();
+            });
+        });
+        panel.querySelector(".alphabet-reset").addEventListener("click", () => {
+            repetitions[index] = [];
+            updateProgress();
+        });
+    });
+    updateProgress();
+})();
+
+
+// LESSON 5 — WORD DISCOVERY AND UNDERSTANDING
+(() => {
+    const section = document.querySelector("#lesson-5 .alphabet-word-section");
+    const status = document.getElementById("alphabet-b5-word-status");
+    section.querySelectorAll(".alphabet-word-listen").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Russian speech synthesis is unavailable.";
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (!voice) {
+                status.textContent = "No Russian voice is available in this browser.";
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(button.dataset.word);
+            utterance.lang = "ru-RU";
+            utterance.voice = voice;
+            utterance.rate = 0.85;
+            utterance.onend = () => { status.textContent = "Ready to listen again."; };
+            utterance.onerror = () => { status.textContent = "Word audio could not play."; };
+            status.textContent = "Playing Russian word…";
+            window.speechSynthesis.speak(utterance);
+        });
+    });
+    section.querySelectorAll(".alphabet-word-reveal").forEach((button) => {
+        button.addEventListener("click", () => {
+            const meaning = document.getElementById(button.getAttribute("aria-controls"));
+            meaning.hidden = !meaning.hidden;
+            button.setAttribute("aria-expanded", String(!meaning.hidden));
+            button.textContent = meaning.hidden ? "Reveal English" : "Hide English";
+        });
+    });
+    section.querySelectorAll(".alphabet-word-question").forEach((row) => {
+        const select = row.querySelector("select");
+        const feedback = row.querySelector(".alphabet-word-feedback");
+        select.addEventListener("change", () => { feedback.textContent = ""; });
+        row.querySelector("button").addEventListener("click", () => {
+            const correct = select.value === select.dataset.answer;
+            feedback.textContent = correct ? "✓ Correct!" : "Try again.";
+            feedback.style.color = correct ? "#1d7b3a" : "#8c2334";
+        });
+    });
+    document.getElementById("alphabet-b5-word-reset").addEventListener("click", () => {
+        section.querySelectorAll("select").forEach((select) => { select.selectedIndex = 0; });
+        section.querySelectorAll(".alphabet-word-feedback").forEach((feedback) => { feedback.textContent = ""; });
+    });
+})();
+
+
+// HEAR IT IN ACTION — contextual pronunciation for all five blocks.
+function playAlphabetExamples(examples, status) {
+    if (!("speechSynthesis" in window)) {
+        status.textContent = "Russian speech synthesis is unavailable in this browser.";
+        return;
+    }
+
+    const synthesis = window.speechSynthesis;
+    const voice = synthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+    if (!voice) {
+        status.textContent = "No Russian voice is available in this browser.";
+        return;
+    }
+
+    status.textContent = "Listen and repeat each example.";
+    examples.forEach((example, index) => {
+        // Punctuation adds a natural pause between queued examples.
+        const utterance = new SpeechSynthesisUtterance(example + ".");
+        utterance.lang = "ru-RU";
+        utterance.voice = voice;
+        utterance.rate = 0.78;
+        utterance.onstart = () => {
+            status.textContent = `Listening: ${example.toUpperCase()} (${index + 1} of ${examples.length})`;
+        };
+        utterance.onend = () => {
+            if (index === examples.length - 1) {
+                status.textContent = "Ready to listen again.";
+            }
+        };
+        utterance.onerror = (event) => {
+            if (event.error !== "canceled" && event.error !== "interrupted") {
+                status.textContent = "Russian example audio could not play.";
+            }
+        };
+        synthesis.speak(utterance);
+    });
+}
+
+// Lesson 6 — alphabet review and independent word reading.
+(function initializeAlphabetLessonSix() {
+    const section = document.getElementById("lesson-6");
+    const status = section.querySelector(".six-status");
+    section.querySelectorAll("[data-say]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Speech synthesis is unavailable in this browser.";
+                return;
+            }
+            window.speechSynthesis.cancel();
+            playAlphabetExamples([button.dataset.say], status);
+        });
+    });
+    function setReveal(button, visible) {
+        const meaning = document.getElementById(button.getAttribute("aria-controls"));
+        meaning.hidden = !visible;
+        button.setAttribute("aria-expanded", String(visible));
+        button.textContent = visible ? "Hide English" : "Reveal English";
+    }
+    section.querySelectorAll(".six-reveal").forEach((button) => {
+        button.addEventListener("click", () => {
+            setReveal(button, button.getAttribute("aria-expanded") !== "true");
+        });
+    });
+    section.querySelector(".six-reset").addEventListener("click", () => {
+        section.querySelectorAll(".six-reveal").forEach((button) => {
+            setReveal(button, false);
+        });
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+        status.textContent = "Ready to listen.";
+    });
+})();
