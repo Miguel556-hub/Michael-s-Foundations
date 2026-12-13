@@ -12300,7 +12300,6 @@
           <img class="spy-landing__background"
             src="../../Images/greetings-introductions/door-4-the-shadow-network-landing.png" alt="The Shadow Network">
           <div class="shadow-landing">
-            <div class="shadow-side shadow-panel">Content to come!</div>
             <div class="shadow-tabs" role="group" aria-label="Shadow Network discoveries">
               <button type="button" id="shadow-tab-1" aria-controls="shadow-content-1" aria-expanded="false"
                 data-shadow-tab="1">The Intelligence Briefing</button>
@@ -12311,28 +12310,617 @@
               <button type="button" id="shadow-tab-4" aria-controls="shadow-content-4" aria-expanded="false"
                 data-shadow-tab="4">From the Shadows to the Kremlin</button>
             </div>
-            <div class="shadow-main shadow-panel">Content to come!</div>
-            <div class="shadow-lower shadow-panel">Content to come!</div>
             <nav class="spy-landing__navigation" aria-label="Door navigation">
               <button type="button" class="spy-landing__button explore-return-hallway" aria-label="Back to Four Doors">
                 <img src="../../Images/greetings-introductions/navigation-back-to-four-doors.png" alt="">
               </button>
             </nav>
           </div>
-          <section class="shadow-discovery" id="shadow-content-1" aria-labelledby="shadow-title-1"
-            data-shadow-content="1" hidden>
-            <div class="shadow-discovery__message">
-              <h2 id="shadow-title-1">The Intelligence Briefing</h2>
-              <p>Content to come!</p>
+          <section class="shadow-discovery" id="shadow-content-1" aria-labelledby="shadow-title-1" data-shadow-content="1" hidden>
+            <div class="ib-scene" id="ib-scene">
+              <button type="button" id="ib-document" aria-label="Open classified TS/SCI document"></button>
+              <button type="button" class="shadow-return ib-exit" aria-label="Back to the Shadow Network">×</button>
+              <div id="ib-discussion" hidden aria-label="Agent discussion">
+  <button type="button" id="ib-disc-close" aria-label="Return to briefing">×</button>
+  <article class="ib-turn" data-disc-page="0" data-disc-step="0" data-room="briefing" data-speaker="director" hidden>
+    <h3>Director</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="with/at; possession construction">У</button>
+      <button type="button" class="ib-dialogue-word" data-note="you; genitive after у">вас</button>
+      <button type="button" class="ib-dialogue-word" data-note="there are; present existence">есть</button>
+      <button type="button" class="ib-dialogue-word" data-note="questions; plural">вопросы?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>Do you have questions?</p>
+  </article>
+  <article class="ib-turn" data-disc-page="0" data-disc-step="1" data-room="briefing" data-speaker="raven" hidden>
+    <h3>Agent Raven</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="how">Как</button>
+      <button type="button" class="ib-dialogue-word" data-note="I; dative of я identifies the person who should act">мне</button>
+      <button type="button" class="ib-dialogue-word" data-note="introduce myself; reflexive perfective infinitive">представиться?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>How should I introduce myself?</p>
+  </article>
+  <article class="ib-turn" data-disc-page="0" data-disc-step="2" data-room="briefing" data-speaker="director" hidden>
+    <h3>Director</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="say; polite plural imperative">Скажите:</button>
+      <button type="button" class="ib-dialogue-word" data-note="me; accusative of я">Меня</button>
+      <button type="button" class="ib-dialogue-word" data-note="they call; third-person plural">зовут</button>
+      <button type="button" class="ib-dialogue-word" data-note="Anna; name">Анна.</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>Say: My name is Anna.</p>
+  </article>
+  <article class="ib-turn" data-disc-page="0" data-disc-step="3" data-room="briefing" data-speaker="wolf" hidden>
+    <h3>Agent Wolf</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="and">А</button>
+      <button type="button" class="ib-dialogue-word" data-note="if">если</button>
+      <button type="button" class="ib-dialogue-word" data-note="we">мы</button>
+      <button type="button" class="ib-dialogue-word" data-note="meet; perfective future, first-person plural">встретимся</button>
+      <button type="button" class="ib-dialogue-word" data-note="in the morning; instrumental used adverbially">утром?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>And if we meet in the morning?</p>
+  </article>
+  <article class="ib-turn" data-disc-page="0" data-disc-step="4" data-room="briefing" data-speaker="director" hidden>
+    <h3>Director</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="good; neuter adjective agrees with утро">Доброе</button>
+      <button type="button" class="ib-dialogue-word" data-note="morning; neuter noun">утро!</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>Good morning!</p>
+  </article>
+  <article class="ib-turn" data-disc-page="0" data-disc-step="5" data-room="briefing" data-speaker="mechanic" hidden>
+    <h3>Mechanic</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="great">Здорово!</button>
+      <button type="button" class="ib-dialogue-word" data-note="now">Теперь</button>
+      <button type="button" class="ib-dialogue-word" data-note="I">я</button>
+      <button type="button" class="ib-dialogue-word" data-note="understand; first-person singular present">понимаю.</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>Great! Now I understand.</p>
+  </article>
+  <article class="ib-turn" data-disc-page="0" data-disc-step="6" data-room="briefing" data-speaker="director" hidden>
+    <h3>Director</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="how">Как</button>
+      <button type="button" class="ib-dialogue-word" data-note="you; accusative polite form">вас</button>
+      <button type="button" class="ib-dialogue-word" data-note="they call; third-person plural">зовут?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>What is your name?</p>
+    <div class="ib-response"><p>Your turn — choose a response.</p>
+      <button type="button" data-disc-answer="true" lang="ru">Меня зовут Алекс.</button>
+      <button type="button" data-disc-answer="false" lang="ru">Я из Москвы.</button>
+    </div>
+  </article>
+  <article class="ib-turn" data-disc-page="1" data-disc-step="0" data-room="debrief" data-speaker="director" hidden>
+    <h3>Director</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="with">С</button>
+      <button type="button" class="ib-dialogue-word" data-note="whom; instrumental after с">кем</button>
+      <button type="button" class="ib-dialogue-word" data-note="you">вы</button>
+      <button type="button" class="ib-dialogue-word" data-note="met; plural past reflexive">познакомились?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>Who did you meet?</p>
+  </article>
+  <article class="ib-turn" data-disc-page="1" data-disc-step="1" data-room="debrief" data-speaker="ivy" hidden>
+    <h3>Agent Ivy</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="I">Я</button>
+      <button type="button" class="ib-dialogue-word" data-note="met; feminine past reflexive">познакомилась</button>
+      <button type="button" class="ib-dialogue-word" data-note="with">с</button>
+      <button type="button" class="ib-dialogue-word" data-note="Anna; instrumental after с">Анной.</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>I met Anna.</p>
+  </article>
+  <article class="ib-turn" data-disc-page="1" data-disc-step="2" data-room="debrief" data-speaker="hawk" hidden>
+    <h3>Agent Hawk</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="and">А</button>
+      <button type="button" class="ib-dialogue-word" data-note="I">я</button>
+      <button type="button" class="ib-dialogue-word" data-note="met; masculine past reflexive">познакомился</button>
+      <button type="button" class="ib-dialogue-word" data-note="with">с</button>
+      <button type="button" class="ib-dialogue-word" data-note="Ivan; instrumental after с">Иваном.</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>And I met Ivan.</p>
+  </article>
+  <article class="ib-turn" data-disc-page="1" data-disc-step="3" data-room="debrief" data-speaker="director" hidden>
+    <h3>Director</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="how">Как</button>
+      <button type="button" class="ib-dialogue-word" data-note="things; plural of дело">дела?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>How are things?</p>
+  </article>
+  <article class="ib-turn" data-disc-page="1" data-disc-step="4" data-room="debrief" data-speaker="mechanic" hidden>
+    <h3>Mechanic</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="not bad">Неплохо,</button>
+      <button type="button" class="ib-dialogue-word" data-note="thank you">спасибо!</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>Not bad, thanks!</p>
+  </article>
+  <article class="ib-turn" data-disc-page="1" data-disc-step="5" data-room="debrief" data-speaker="scorpion" hidden>
+    <h3>Agent Scorpion</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="I">Я</button>
+      <button type="button" class="ib-dialogue-word" data-note="not">не</button>
+      <button type="button" class="ib-dialogue-word" data-note="understood; masculine past perfective">понял</button>
+      <button type="button" class="ib-dialogue-word" data-note="answer; accusative object">ответ.</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>I did not understand the answer.</p>
+  </article>
+  <article class="ib-turn" data-disc-page="1" data-disc-step="6" data-room="debrief" data-speaker="director" hidden>
+    <h3>Director</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="what">Что</button>
+      <button type="button" class="ib-dialogue-word" data-note="you">вы</button>
+      <button type="button" class="ib-dialogue-word" data-note="will say; perfective future">скажете,</button>
+      <button type="button" class="ib-dialogue-word" data-note="if">если</button>
+      <button type="button" class="ib-dialogue-word" data-note="not">не</button>
+      <button type="button" class="ib-dialogue-word" data-note="understood; plural/polite past">поняли?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>What do you say if you did not understand?</p>
+    <div class="ib-response"><p>Your turn — choose a response.</p>
+      <button type="button" data-disc-answer="true" lang="ru">Повторите, пожалуйста.</button>
+      <button type="button" data-disc-answer="false" lang="ru">Доброе утро.</button>
+    </div>
+  </article>
+  <article class="ib-turn" data-disc-page="2" data-disc-step="0" data-room="briefing" data-speaker="director" hidden>
+    <h3>Director</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="today">Сегодня</button>
+      <button type="button" class="ib-dialogue-word" data-note="with; possession construction">у</button>
+      <button type="button" class="ib-dialogue-word" data-note="us; genitive after у">нас</button>
+      <button type="button" class="ib-dialogue-word" data-note="new; neuter agreement">новое</button>
+      <button type="button" class="ib-dialogue-word" data-note="assignment; neuter noun">задание.</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>Today we have a new assignment.</p>
+  </article>
+  <article class="ib-turn" data-disc-page="2" data-disc-step="1" data-room="briefing" data-speaker="falcon" hidden>
+    <h3>Agent Falcon</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="may I; impersonal permission">Можно</button>
+      <button type="button" class="ib-dialogue-word" data-note="ask; perfective infinitive">задать</button>
+      <button type="button" class="ib-dialogue-word" data-note="question; accusative object">вопрос?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>May I ask a question?</p>
+  </article>
+  <article class="ib-turn" data-disc-page="2" data-disc-step="2" data-room="briefing" data-speaker="director" hidden>
+    <h3>Director</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="of course">Конечно,</button>
+      <button type="button" class="ib-dialogue-word" data-note="I">я</button>
+      <button type="button" class="ib-dialogue-word" data-note="am listening; first-person singular present">слушаю.</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>Of course, I&#x27;m listening.</p>
+  </article>
+  <article class="ib-turn" data-disc-page="2" data-disc-step="3" data-room="briefing" data-speaker="orion" hidden>
+    <h3>Agent Orion</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="from where">Откуда</button>
+      <button type="button" class="ib-dialogue-word" data-note="you; polite form">вы?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>Where are you from?</p>
+  </article>
+  <article class="ib-turn" data-disc-page="2" data-disc-step="4" data-room="briefing" data-speaker="nightshade" hidden>
+    <h3>Agent Nightshade</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="I">Я</button>
+      <button type="button" class="ib-dialogue-word" data-note="from; requires genitive">из</button>
+      <button type="button" class="ib-dialogue-word" data-note="Russia; genitive of Россия">России.</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>I am from Russia.</p>
+  </article>
+  <article class="ib-turn" data-disc-page="2" data-disc-step="5" data-room="briefing" data-speaker="raven" hidden>
+    <h3>Agent Raven</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="and">А</button>
+      <button type="button" class="ib-dialogue-word" data-note="I">я</button>
+      <button type="button" class="ib-dialogue-word" data-note="from">из</button>
+      <button type="button" class="ib-dialogue-word" data-note="America; genitive after из">Америки.</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>And I am from America.</p>
+  </article>
+  <article class="ib-turn" data-disc-page="2" data-disc-step="6" data-room="briefing" data-speaker="director" hidden>
+    <h3>Director</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="how">Как</button>
+      <button type="button" class="ib-dialogue-word" data-note="politely">вежливо</button>
+      <button type="button" class="ib-dialogue-word" data-note="ask; perfective infinitive">спросить?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>How do you ask politely where someone is from?</p>
+    <div class="ib-response"><p>Your turn — choose a response.</p>
+      <button type="button" data-disc-answer="true" lang="ru">Откуда вы?</button>
+      <button type="button" data-disc-answer="false" lang="ru">Как дела?</button>
+    </div>
+  </article>
+  <article class="ib-turn" data-disc-page="3" data-disc-step="0" data-room="debrief" data-speaker="director" hidden>
+    <h3>Director</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="what">Что</button>
+      <button type="button" class="ib-dialogue-word" data-note="was; neuter past">было</button>
+      <button type="button" class="ib-dialogue-word" data-note="difficult; predicative adverb">трудно?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>What was difficult?</p>
+  </article>
+  <article class="ib-turn" data-disc-page="3" data-disc-step="1" data-room="debrief" data-speaker="nightshade" hidden>
+    <h3>Agent Nightshade</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="he">Он</button>
+      <button type="button" class="ib-dialogue-word" data-note="spoke; masculine past imperfective">говорил</button>
+      <button type="button" class="ib-dialogue-word" data-note="very">очень</button>
+      <button type="button" class="ib-dialogue-word" data-note="quickly">быстро.</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>He spoke very quickly.</p>
+  </article>
+  <article class="ib-turn" data-disc-page="3" data-disc-step="2" data-room="debrief" data-speaker="wolf" hidden>
+    <h3>Agent Wolf</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="I">Я</button>
+      <button type="button" class="ib-dialogue-word" data-note="asked; masculine past perfective">попросил</button>
+      <button type="button" class="ib-dialogue-word" data-note="him; accusative">его</button>
+      <button type="button" class="ib-dialogue-word" data-note="repeat; perfective infinitive">повторить.</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>I asked him to repeat.</p>
+  </article>
+  <article class="ib-turn" data-disc-page="3" data-disc-step="3" data-room="debrief" data-speaker="falcon" hidden>
+    <h3>Agent Falcon</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="and">А</button>
+      <button type="button" class="ib-dialogue-word" data-note="he">он</button>
+      <button type="button" class="ib-dialogue-word" data-note="you; accusative">вас</button>
+      <button type="button" class="ib-dialogue-word" data-note="understood; masculine past">понял?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>And did he understand you?</p>
+  </article>
+  <article class="ib-turn" data-disc-page="3" data-disc-step="4" data-room="debrief" data-speaker="wolf" hidden>
+    <h3>Agent Wolf</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="yes">Да,</button>
+      <button type="button" class="ib-dialogue-word" data-note="everything">всё</button>
+      <button type="button" class="ib-dialogue-word" data-note="fine">хорошо!</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>Yes, everything is fine!</p>
+  </article>
+  <article class="ib-turn" data-disc-page="3" data-disc-step="5" data-room="debrief" data-speaker="mechanic" hidden>
+    <h3>Mechanic</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="incredible">Невероятно!</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>Incredible!</p>
+  </article>
+  <article class="ib-turn" data-disc-page="3" data-disc-step="6" data-room="debrief" data-speaker="director" hidden>
+    <h3>Director</h3>
+    <p class="ib-dialogue-ru" lang="ru">
+      <button type="button" class="ib-dialogue-word" data-note="how">Как</button>
+      <button type="button" class="ib-dialogue-word" data-note="ask; perfective infinitive">попросить</button>
+      <button type="button" class="ib-dialogue-word" data-note="speak; imperfective infinitive">говорить</button>
+      <button type="button" class="ib-dialogue-word" data-note="more slowly; comparative">медленнее?</button>
+    </p>
+    <p class="ib-dialogue-en" hidden>How do you politely ask someone to speak more slowly?</p>
+    <div class="ib-response"><p>Your turn — choose a response.</p>
+      <button type="button" data-disc-answer="true" lang="ru">Говорите медленнее, пожалуйста.</button>
+      <button type="button" data-disc-answer="false" lang="ru">До завтра.</button>
+    </div>
+  </article>
+  <div id="ib-disc-controls">
+    <p id="ib-disc-note" aria-live="polite">Select a Russian word to explore its meaning and form.</p>
+    <div class="ib-disc-buttons">
+      <button type="button" id="ib-disc-prev">Previous</button>
+      <button type="button" id="ib-disc-listen">Listen</button>
+      <button type="button" id="ib-disc-slow">Slow It Down</button>
+      <button type="button" id="ib-disc-english">Reveal English</button>
+      <button type="button" id="ib-disc-next">Next Speaker</button>
+    </div>
+  </div>
+</div>
+              <div id="ib-panel" hidden>
+                <button type="button" id="ib-close" aria-label="Close document">×</button>
+                <h2 id="shadow-title-1">The Director’s Daily Briefing</h2>
+                <div class="ib-languages">
+                  <button type="button" id="ib-en">See the briefing in English</button>
+                  <button type="button" id="ib-ru">See the briefing in Russian</button>
+                </div>
+                <div id="ib-reading">
+                <div data-ib-page="0" hidden>
+                  <div data-ib-lang="en">
+                    <p>Agents, throughout your training, you have acquired essential Russian-language skills. Your next assignment will require you to communicate with Russian-speaking individuals.</p>
+                    <p>You must be able to initiate a conversation, introduce yourself, exchange personal information, understand responses and communicate naturally.</p>
+                    <p>Your success will depend upon your ability to understand and use Russian — not simply recognize individual words.</p>
+                  </div>
+                  <div data-ib-lang="ru" lang="ru" hidden>
+                    <p>
+                        <button type="button" class="ib-word" data-meaning="Agents">Агенты,</button>
+                        <button type="button" class="ib-word" data-meaning="during">за</button>
+                        <button type="button" class="ib-word" data-meaning="period">время</button>
+                        <button type="button" class="ib-word" data-meaning="training">обучения</button>
+                        <button type="button" class="ib-word" data-meaning="you">вы</button>
+                        <button type="button" class="ib-word" data-meaning="acquired">приобрели</button>
+                        <button type="button" class="ib-word" data-meaning="essential">основные</button>
+                        <button type="button" class="ib-word" data-meaning="skills">навыки</button>
+                        <button type="button" class="ib-word" data-meaning="communication">общения</button>
+                        <button type="button" class="ib-word" data-meaning="in">на</button>
+                        <button type="button" class="ib-word" data-meaning="Russian">русском</button>
+                        <button type="button" class="ib-word" data-meaning="language">языке.</button>
+                        <button type="button" class="ib-word" data-meaning="during">Во</button>
+                        <button type="button" class="ib-word" data-meaning="time">время</button>
+                        <button type="button" class="ib-word" data-meaning="next">следующего</button>
+                        <button type="button" class="ib-word" data-meaning="assignment">задания</button>
+                        <button type="button" class="ib-word" data-meaning="you">вам</button>
+                        <button type="button" class="ib-word" data-meaning="will need to">предстоит</button>
+                        <button type="button" class="ib-word" data-meaning="communicate">общаться</button>
+                        <button type="button" class="ib-word" data-meaning="with">с</button>
+                        <button type="button" class="ib-word" data-meaning="Russian-speaking">русскоязычными</button>
+                        <button type="button" class="ib-word" data-meaning="people">людьми.</button>
+                    </p>
+                    <p>
+                        <button type="button" class="ib-word" data-meaning="You">Вы</button>
+                        <button type="button" class="ib-word" data-meaning="must">должны</button>
+                        <button type="button" class="ib-word" data-meaning="be able to">уметь</button>
+                        <button type="button" class="ib-word" data-meaning="start">начинать</button>
+                        <button type="button" class="ib-word" data-meaning="conversation">разговор,</button>
+                        <button type="button" class="ib-word" data-meaning="introduce yourselves">представляться,</button>
+                        <button type="button" class="ib-word" data-meaning="exchange">обмениваться</button>
+                        <button type="button" class="ib-word" data-meaning="personal">личной</button>
+                        <button type="button" class="ib-word" data-meaning="information">информацией,</button>
+                        <button type="button" class="ib-word" data-meaning="understand">понимать</button>
+                        <button type="button" class="ib-word" data-meaning="answers">ответы</button>
+                        <button type="button" class="ib-word" data-meaning="and">и</button>
+                        <button type="button" class="ib-word" data-meaning="communicate">общаться</button>
+                        <button type="button" class="ib-word" data-meaning="naturally">естественно.</button>
+                    </p>
+                    <p>
+                        <button type="button" class="ib-word" data-meaning="Your">Ваш</button>
+                        <button type="button" class="ib-word" data-meaning="success">успех</button>
+                        <button type="button" class="ib-word" data-meaning="will">будет</button>
+                        <button type="button" class="ib-word" data-meaning="depend">зависеть</button>
+                        <button type="button" class="ib-word" data-meaning="on">от</button>
+                        <button type="button" class="ib-word" data-meaning="your">вашей</button>
+                        <button type="button" class="ib-word" data-meaning="ability">способности</button>
+                        <button type="button" class="ib-word" data-meaning="understand">понимать</button>
+                        <button type="button" class="ib-word" data-meaning="and">и</button>
+                        <button type="button" class="ib-word" data-meaning="use">использовать</button>
+                        <button type="button" class="ib-word" data-meaning="Russian">русский</button>
+                        <button type="button" class="ib-word" data-meaning="language">язык,</button>
+                        <button type="button" class="ib-word" data-meaning="rather">а</button>
+                        <button type="button" class="ib-word" data-meaning="not">не</button>
+                        <button type="button" class="ib-word" data-meaning="merely">просто</button>
+                        <button type="button" class="ib-word" data-meaning="recognize">узнавать</button>
+                        <button type="button" class="ib-word" data-meaning="individual">отдельные</button>
+                        <button type="button" class="ib-word" data-meaning="words">слова.</button>
+                    </p>
+                  </div>
+                </div>
+                <div data-ib-page="1" hidden>
+                  <div data-ib-lang="en">
+                    <p>Agents, welcome back. You have now had an opportunity to put your Russian-language training into practice and communicate with Russian-speaking individuals.</p>
+                    <p>Today, we will discuss your experiences. Who did you meet? How did you introduce yourselves? What questions did you ask? Were you able to understand their responses?</p>
+                    <p>Remember, successful communication is not about speaking perfectly. It is about understanding others and making yourself understood. Let us discuss what went well, what was difficult, and what we can learn from one another.</p>
+                  </div>
+                  <div data-ib-lang="ru" lang="ru" hidden>
+                    <p>
+                        <button type="button" class="ib-word" data-meaning="Agents">Агенты,</button>
+                        <button type="button" class="ib-word" data-meaning="with">с</button>
+                        <button type="button" class="ib-word" data-meaning="return (welcome back)">возвращением!</button>
+                        <button type="button" class="ib-word" data-meaning="with">У</button>
+                        <button type="button" class="ib-word" data-meaning="you">вас</button>
+                        <button type="button" class="ib-word" data-meaning="already">уже</button>
+                        <button type="button" class="ib-word" data-meaning="had">была</button>
+                        <button type="button" class="ib-word" data-meaning="opportunity">возможность</button>
+                        <button type="button" class="ib-word" data-meaning="apply">применить</button>
+                        <button type="button" class="ib-word" data-meaning="your own">свои</button>
+                        <button type="button" class="ib-word" data-meaning="knowledge">знания</button>
+                        <button type="button" class="ib-word" data-meaning="Russian">русского</button>
+                        <button type="button" class="ib-word" data-meaning="language">языка</button>
+                        <button type="button" class="ib-word" data-meaning="in">на</button>
+                        <button type="button" class="ib-word" data-meaning="practice">практике</button>
+                        <button type="button" class="ib-word" data-meaning="and">и</button>
+                        <button type="button" class="ib-word" data-meaning="communicate">пообщаться</button>
+                        <button type="button" class="ib-word" data-meaning="with">с</button>
+                        <button type="button" class="ib-word" data-meaning="Russian-speaking">русскоязычными</button>
+                        <button type="button" class="ib-word" data-meaning="people">людьми.</button>
+                    </p>
+                    <p>
+                        <button type="button" class="ib-word" data-meaning="Today">Сегодня</button>
+                        <button type="button" class="ib-word" data-meaning="we">мы</button>
+                        <button type="button" class="ib-word" data-meaning="will discuss">обсудим</button>
+                        <button type="button" class="ib-word" data-meaning="your">ваш</button>
+                        <button type="button" class="ib-word" data-meaning="experience">опыт.</button>
+                        <button type="button" class="ib-word" data-meaning="with">С</button>
+                        <button type="button" class="ib-word" data-meaning="whom">кем</button>
+                        <button type="button" class="ib-word" data-meaning="you">вы</button>
+                        <button type="button" class="ib-word" data-meaning="met">познакомились?</button>
+                        <button type="button" class="ib-word" data-meaning="How">Как</button>
+                        <button type="button" class="ib-word" data-meaning="you">вы</button>
+                        <button type="button" class="ib-word" data-meaning="introduced yourselves">представились?</button>
+                        <button type="button" class="ib-word" data-meaning="What">Какие</button>
+                        <button type="button" class="ib-word" data-meaning="questions">вопросы</button>
+                        <button type="button" class="ib-word" data-meaning="you">вы</button>
+                        <button type="button" class="ib-word" data-meaning="asked">задавали?</button>
+                        <button type="button" class="ib-word" data-meaning="You">Вы</button>
+                        <button type="button" class="ib-word" data-meaning="were able">смогли</button>
+                        <button type="button" class="ib-word" data-meaning="understand">понять</button>
+                        <button type="button" class="ib-word" data-meaning="their">их</button>
+                        <button type="button" class="ib-word" data-meaning="answers">ответы?</button>
+                    </p>
+                    <p>
+                        <button type="button" class="ib-word" data-meaning="Remember">Помните:</button>
+                        <button type="button" class="ib-word" data-meaning="for">для</button>
+                        <button type="button" class="ib-word" data-meaning="successful">успешного</button>
+                        <button type="button" class="ib-word" data-meaning="communication">общения</button>
+                        <button type="button" class="ib-word" data-meaning="not">не</button>
+                        <button type="button" class="ib-word" data-meaning="necessary">обязательно</button>
+                        <button type="button" class="ib-word" data-meaning="speak">говорить</button>
+                        <button type="button" class="ib-word" data-meaning="perfectly">идеально.</button>
+                        <button type="button" class="ib-word" data-meaning="It is important">Важно</button>
+                        <button type="button" class="ib-word" data-meaning="understand">понимать</button>
+                        <button type="button" class="ib-word" data-meaning="others">других</button>
+                        <button type="button" class="ib-word" data-meaning="and">и</button>
+                        <button type="button" class="ib-word" data-meaning="speak">говорить</button>
+                        <button type="button" class="ib-word" data-meaning="so">так</button>
+                        <button type="button" class="ib-word" data-meaning="that">чтобы</button>
+                        <button type="button" class="ib-word" data-meaning="you">вас</button>
+                        <button type="button" class="ib-word" data-meaning="are understood">понимали.</button>
+                        <button type="button" class="ib-word" data-meaning="Let us">Давайте</button>
+                        <button type="button" class="ib-word" data-meaning="discuss">обсудим</button>
+                        <button type="button" class="ib-word" data-meaning="what">что</button>
+                        <button type="button" class="ib-word" data-meaning="went well">получилось,</button>
+                        <button type="button" class="ib-word" data-meaning="what">что</button>
+                        <button type="button" class="ib-word" data-meaning="was">было</button>
+                        <button type="button" class="ib-word" data-meaning="hard">трудно</button>
+                        <button type="button" class="ib-word" data-meaning="and">и</button>
+                        <button type="button" class="ib-word" data-meaning="what">чему</button>
+                        <button type="button" class="ib-word" data-meaning="we">мы</button>
+                        <button type="button" class="ib-word" data-meaning="can">можем</button>
+                        <button type="button" class="ib-word" data-meaning="learn">научиться</button>
+                        <button type="button" class="ib-word" data-meaning="one">друг</button>
+                        <button type="button" class="ib-word" data-meaning="from">у</button>
+                        <button type="button" class="ib-word" data-meaning="another">друга.</button>
+                    </p>
+                  </div>
+                </div>
+                <div data-ib-page="2" hidden>
+                  <div data-ib-lang="en">
+                    <p>Agents, today you have a new assignment. You will meet people you do not know. Choose an appropriate greeting and introduce yourself politely.</p>
+                    <p>Ask their names, how they are doing and where they are from. Listen carefully. If you do not understand, ask them to repeat.</p>
+                    <p>Be confident and friendly. End each conversation politely.</p>
+                  </div>
+                  <div data-ib-lang="ru" lang="ru" hidden>
+                    <p>
+                        <button type="button" class="ib-word" data-meaning="Agents">Агенты,</button>
+                        <button type="button" class="ib-word" data-meaning="today">сегодня</button>
+                        <button type="button" class="ib-word" data-meaning="with">у</button>
+                        <button type="button" class="ib-word" data-meaning="you">вас</button>
+                        <button type="button" class="ib-word" data-meaning="new">новое</button>
+                        <button type="button" class="ib-word" data-meaning="assignment">задание.</button>
+                        <button type="button" class="ib-word" data-meaning="You">Вы</button>
+                        <button type="button" class="ib-word" data-meaning="will meet">встретите</button>
+                        <button type="button" class="ib-word" data-meaning="people">людей,</button>
+                        <button type="button" class="ib-word" data-meaning="whom">которых</button>
+                        <button type="button" class="ib-word" data-meaning="you">вы</button>
+                        <button type="button" class="ib-word" data-meaning="do not">не</button>
+                        <button type="button" class="ib-word" data-meaning="know">знаете.</button>
+                        <button type="button" class="ib-word" data-meaning="Choose">Выберите</button>
+                        <button type="button" class="ib-word" data-meaning="appropriate">подходящее</button>
+                        <button type="button" class="ib-word" data-meaning="greeting">приветствие</button>
+                        <button type="button" class="ib-word" data-meaning="and">и</button>
+                        <button type="button" class="ib-word" data-meaning="politely">вежливо</button>
+                        <button type="button" class="ib-word" data-meaning="introduce yourselves">представьтесь.</button>
+                    </p>
+                    <p>
+                        <button type="button" class="ib-word" data-meaning="Ask">Спросите</button>
+                        <button type="button" class="ib-word" data-meaning="what">как</button>
+                        <button type="button" class="ib-word" data-meaning="their">их</button>
+                        <button type="button" class="ib-word" data-meaning="names are">зовут,</button>
+                        <button type="button" class="ib-word" data-meaning="how">как</button>
+                        <button type="button" class="ib-word" data-meaning="with">у</button>
+                        <button type="button" class="ib-word" data-meaning="them">них</button>
+                        <button type="button" class="ib-word" data-meaning="things are going">дела</button>
+                        <button type="button" class="ib-word" data-meaning="and">и</button>
+                        <button type="button" class="ib-word" data-meaning="where from">откуда</button>
+                        <button type="button" class="ib-word" data-meaning="they are">они.</button>
+                        <button type="button" class="ib-word" data-meaning="Listen">Слушайте</button>
+                        <button type="button" class="ib-word" data-meaning="carefully">внимательно.</button>
+                        <button type="button" class="ib-word" data-meaning="If">Если</button>
+                        <button type="button" class="ib-word" data-meaning="you">вы</button>
+                        <button type="button" class="ib-word" data-meaning="do not">не</button>
+                        <button type="button" class="ib-word" data-meaning="understand">понимаете,</button>
+                        <button type="button" class="ib-word" data-meaning="ask">попросите</button>
+                        <button type="button" class="ib-word" data-meaning="to repeat">повторить.</button>
+                    </p>
+                    <p>
+                        <button type="button" class="ib-word" data-meaning="Be">Будьте</button>
+                        <button type="button" class="ib-word" data-meaning="confident">уверенными</button>
+                        <button type="button" class="ib-word" data-meaning="and">и</button>
+                        <button type="button" class="ib-word" data-meaning="friendly">дружелюбными.</button>
+                        <button type="button" class="ib-word" data-meaning="End">Заканчивайте</button>
+                        <button type="button" class="ib-word" data-meaning="each">каждый</button>
+                        <button type="button" class="ib-word" data-meaning="conversation">разговор</button>
+                        <button type="button" class="ib-word" data-meaning="politely">вежливо.</button>
+                    </p>
+                  </div>
+                </div>
+                <div data-ib-page="3" hidden>
+                  <div data-ib-lang="en">
+                    <p>Agents, welcome back from your second assignment. Today we will compare your conversations.</p>
+                    <p>How did you greet people? Did you use formal or informal greetings? What did you do when you did not understand a reply?</p>
+                    <p>Share your experiences. Every conversation is an opportunity to learn. Keep practicing and use Russian whenever you can.</p>
+                  </div>
+                  <div data-ib-lang="ru" lang="ru" hidden>
+                    <p>
+                        <button type="button" class="ib-word" data-meaning="Agents">Агенты,</button>
+                        <button type="button" class="ib-word" data-meaning="with">с</button>
+                        <button type="button" class="ib-word" data-meaning="return">возвращением</button>
+                        <button type="button" class="ib-word" data-meaning="after">после</button>
+                        <button type="button" class="ib-word" data-meaning="second">второго</button>
+                        <button type="button" class="ib-word" data-meaning="assignment">задания.</button>
+                        <button type="button" class="ib-word" data-meaning="Today">Сегодня</button>
+                        <button type="button" class="ib-word" data-meaning="we">мы</button>
+                        <button type="button" class="ib-word" data-meaning="will compare">сравним</button>
+                        <button type="button" class="ib-word" data-meaning="your">ваши</button>
+                        <button type="button" class="ib-word" data-meaning="conversations">разговоры.</button>
+                    </p>
+                    <p>
+                        <button type="button" class="ib-word" data-meaning="How">Как</button>
+                        <button type="button" class="ib-word" data-meaning="you">вы</button>
+                        <button type="button" class="ib-word" data-meaning="greeted">приветствовали</button>
+                        <button type="button" class="ib-word" data-meaning="people">людей?</button>
+                        <button type="button" class="ib-word" data-meaning="You">Вы</button>
+                        <button type="button" class="ib-word" data-meaning="used">использовали</button>
+                        <button type="button" class="ib-word" data-meaning="formal">официальные</button>
+                        <button type="button" class="ib-word" data-meaning="or">или</button>
+                        <button type="button" class="ib-word" data-meaning="informal">неофициальные</button>
+                        <button type="button" class="ib-word" data-meaning="greetings">приветствия?</button>
+                        <button type="button" class="ib-word" data-meaning="What">Что</button>
+                        <button type="button" class="ib-word" data-meaning="you">вы</button>
+                        <button type="button" class="ib-word" data-meaning="did">делали</button>
+                        <button type="button" class="ib-word" data-meaning="when">когда</button>
+                        <button type="button" class="ib-word" data-meaning="did not">не</button>
+                        <button type="button" class="ib-word" data-meaning="understand">понимали</button>
+                        <button type="button" class="ib-word" data-meaning="reply">ответ?</button>
+                    </p>
+                    <p>
+                        <button type="button" class="ib-word" data-meaning="Share">Поделитесь</button>
+                        <button type="button" class="ib-word" data-meaning="your own">своим</button>
+                        <button type="button" class="ib-word" data-meaning="experience">опытом.</button>
+                        <button type="button" class="ib-word" data-meaning="Every">Каждый</button>
+                        <button type="button" class="ib-word" data-meaning="conversation">разговор</button>
+                        <button type="button" class="ib-word" data-meaning="is">—</button>
+                        <button type="button" class="ib-word" data-meaning="opportunity">возможность</button>
+                        <button type="button" class="ib-word" data-meaning="to learn">учиться.</button>
+                        <button type="button" class="ib-word" data-meaning="Continue">Продолжайте</button>
+                        <button type="button" class="ib-word" data-meaning="practicing">практиковаться</button>
+                        <button type="button" class="ib-word" data-meaning="and">и</button>
+                        <button type="button" class="ib-word" data-meaning="use">используйте</button>
+                        <button type="button" class="ib-word" data-meaning="Russian">русский</button>
+                        <button type="button" class="ib-word" data-meaning="language">язык</button>
+                        <button type="button" class="ib-word" data-meaning="at">при</button>
+                        <button type="button" class="ib-word" data-meaning="every">любой</button>
+                        <button type="button" class="ib-word" data-meaning="opportunity">возможности.</button>
+                    </p>
+                  </div>
+                </div>
+                </div>
+                <div id="ib-support" hidden>
+                  <button type="button" id="ib-listen">Listen</button>
+                  <button type="button" id="ib-slow">Slow It Down</button>
+                  <span id="ib-gloss" aria-live="polite">Select any Russian word.</span>
+                </div>
+                <div class="ib-footer">
+                  <button type="button" id="ib-disc-start">Begin the Discussion</button>
+                  <button type="button" id="ib-next">Go to the Debrief</button>
+                </div>
+              </div>
             </div>
-            <button type="button" class="shadow-return" aria-label="Back to the Shadow Network">
-              <img src="../../Images/greetings-introductions/navigation-back-to-door-4.png"
-                alt="Back to the Shadow Network">
-            </button>
           </section>
 <section class="shadow-discovery" id="shadow-content-2" aria-labelledby="shadow-title-2" data-shadow-content="2" hidden>
   <div class="sf-scene">
-    <div class="sf-brief"><h2 id="shadow-title-2">The Secret Files</h2><p id="sf-instructions">Choose a dossier. Answer four Russian questions to unlock the profile.</p><label>Agent <select id="sf-agent"><option value="raven">Agent Raven</option><option value="wolf">Agent Wolf</option><option value="falcon">Agent Falcon</option><option value="ivy">Agent Ivy</option><option value="hawk">Agent Hawk</option><option value="orion">Agent Orion</option><option value="nightshade">Agent Nightshade</option><option value="scorpion">Agent Scorpion</option><option value="mechanic">The Mechanic</option></select></label><div id="sf-mode" hidden></div><p id="sf-vocab" aria-live="polite">Select Russian vocabulary to hear its meaning.</p></div>
+    <div class="sf-brief">
+        <div class="sf-brief-heading">
+            <h2 id="shadow-title-2">The Secret Files</h2>
+            <button type="button" id="sf-reset">Reset</button>
+        </div><p id="sf-instructions">Choose a dossier. Answer four Russian questions to unlock the profile.</p><label>Agent <select id="sf-agent"><option value="raven">Agent Raven</option><option value="wolf">Agent Wolf</option><option value="falcon">Agent Falcon</option><option value="ivy">Agent Ivy</option><option value="hawk">Agent Hawk</option><option value="orion">Agent Orion</option><option value="nightshade">Agent Nightshade</option><option value="scorpion">Agent Scorpion</option><option value="mechanic">The Mechanic</option></select></label><div id="sf-mode" hidden></div><p id="sf-vocab" aria-live="polite">Select Russian vocabulary to hear its meaning.</p></div>
     <div class="sf-work"><div class="sf-progress" aria-label="Four questions"><span>1</span><span>2</span><span>3</span><span>4</span></div><p id="sf-feedback" aria-live="polite"></p><div data-sf-quiz="raven" hidden>
 <fieldset data-sf-question="0" hidden>
     <legend><span class="sf-step"></span> Choose the matching reply: <button type="button" class="sf-word" data-sf-meaning="What is your name? (polite)" lang="ru">Как вас зовут?</button></legend>
@@ -13188,7 +13776,7 @@
 <img id="sf-cover" src="../../Images/greetings-introductions/cover-sheet-top-secret-english.png" alt="Top secret fictional course cover">
 </div>
 <button class="sf-hot sf-brass" type="button" data-sf-open="ghost" aria-label="Inspect brass object"></button><button class="sf-hot sf-pen" type="button" data-sf-open="director-secret" aria-label="Inspect pen"></button>
-<div class="sf-controls"><button type="button" id="sf-back-agent">Agent dossiers</button><button type="button" id="sf-reset">Reset</button><button type="button" class="shadow-return sf-close" aria-label="Close Secret Files">×</button></div>
+<div class="sf-controls"><button type="button" id="sf-back-agent">Agent dossiers</button><button type="button" class="shadow-return sf-close" aria-label="Close Secret Files">×</button></div>
 <section id="sf-ghost-room" class="sf-ghost-room" hidden aria-label="Hidden identity investigation">
     <button type="button" id="sf-ghost-close" class="sf-x" aria-label="Close investigation">×</button>
     <div class="sf-ghost-instructions">

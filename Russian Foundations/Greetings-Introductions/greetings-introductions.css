@@ -9113,3 +9113,364 @@ button:hover {
     word-spacing: normal;
     font-kerning: normal;
 }
+
+/* Door IV — Intelligence Briefing and Debrief. */
+#shadow-content-1 .ib-scene {
+    position: absolute;
+    inset: 0;
+    background: url('../../Images/greetings-introductions/briefiing-room-landing.png') center / 100% 100% no-repeat;
+    color: white;
+}
+#shadow-content-1 .ib-scene.ib-debrief {
+    background-image: url('../../Images/greetings-introductions/brief-debriefing-room.png');
+}
+#shadow-content-1 [hidden] {
+    display: none !important;
+}
+#ib-document {
+    position: absolute;
+    left: 36%;
+    top: 62%;
+    width: 28%;
+    height: 32%;
+    clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%);
+    background: transparent;
+    border: 0;
+}
+#shadow-content-1 .ib-exit,
+#ib-close {
+    position: absolute;
+    inset: 1% 1% auto auto;
+    width: 2.8cqw;
+    height: 2.8cqw;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    font-size: max(20px, 1.65cqw);
+    line-height: 1;
+    font-weight: 700;
+    background: #241b12;
+    color: white;
+    border: 1px solid #d1b47d;
+    z-index: 3;
+}
+#ib-panel {
+    position: absolute;
+    left: 13%;
+    right: 9%;
+    top: 27%;
+    bottom: 5%;
+    background: rgba(0, 0, 0, .76);
+    border-radius: 1.2cqw;
+    padding: 1.5% 1.2%;
+    display: flex;
+    flex-direction: column;
+    gap: .6cqw;
+    text-align: left;
+    font-size: 1.65cqw;
+    line-height: 1.35;
+}
+#ib-panel h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 1.9cqw;
+    color: white;
+}
+.ib-languages {
+    display: flex;
+    justify-content: center;
+    gap: 5%;
+}
+#ib-panel button:not(.ib-word):not(#ib-close) {
+    background: linear-gradient(#dedede, #999);
+    color: #111;
+    border: 1px solid #777;
+    font-size: 1.25cqw;
+    font-weight: normal;
+    padding: .4em 1em;
+}
+#ib-panel button[aria-pressed="true"] {
+    outline: 2px solid #e8c579;
+}
+#ib-reading {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+#ib-reading p {
+    margin: .6em 0 1em;
+}
+#ib-reading [lang="ru"] {
+    font-family: 'Times New Roman', serif;
+    font-size: 1.8cqw;
+}
+#ib-reading .ib-word {
+    display: inline;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: #f4dfad;
+    background: transparent;
+    font: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: .12em;
+}
+#ib-support {
+    display: flex;
+    align-items: center;
+    gap: .6em;
+    font-size: 1.2cqw;
+}
+.ib-footer {
+    display: flex;
+    justify-content: flex-end;
+}
+
+
+/* Door IV — Shadow Network lounge navigation, landing only. */
+#explore-russian .shadow-landing .shadow-tabs {
+    left: 29.4%;
+    top: 11.5%;
+    width: 29.5%;
+    height: 35.5%;
+    display: flex;
+    flex-direction: column;
+    gap: 4%;
+}
+#explore-russian .shadow-landing .shadow-tabs button {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 0.3cqw 0.6cqw;
+    border: 1px solid #c5a36a;
+    border-radius: 0.65cqw;
+    background: linear-gradient(180deg, #45413a 0%, #24221f 38%, #141310 52%, #25221d 100%);
+    box-shadow: inset 0 0 0 2px #171512, inset 0 0 0 3px #78603c, 0 3px 8px #0009;
+    color: #fff1d5;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.45cqw;
+    font-weight: 600;
+    text-shadow: 0 1px 2px #000;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+#explore-russian .shadow-landing .shadow-tabs button:hover,
+#explore-russian .shadow-landing .shadow-tabs button:focus-visible {
+    background: linear-gradient(180deg, #63523b, #29241b 55%, #3b3021);
+    border-color: #f2d38e;
+    transform: translateY(-2px);
+}
+#explore-russian .shadow-landing .shadow-tabs button:focus-visible {
+    outline: 2px solid #f2d38e;
+    outline-offset: 3px;
+}
+
+/* Secret Files — reset inside the left briefing panel. */
+.sf-brief-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6em;
+}
+#sf-reset {
+    flex-shrink: 0;
+}
+.sf-scene .sf-controls button.sf-close {
+    display: grid;
+    place-items: center;
+    width: 3.1cqw;
+    height: 3.1cqw;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    font-size: 1.8cqw;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+}
+
+/* Door IV — conversation bubbles and learner controls. */
+#ib-panel .ib-footer {
+    justify-content: space-between;
+}
+#ib-discussion {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+#ib-discussion button, #ib-disc-controls, .ib-turn {
+    pointer-events: auto;
+}
+.ib-turn {
+    position: absolute;
+    top: 4%;
+    left: var(--bubble-left);
+    width: 36%;
+    padding: 1cqw;
+    background: rgba(0, 0, 0, .75);
+    color: #fff;
+    border: 2px solid #fff4df;
+    border-radius: 1cqw;
+    box-shadow: 0 3px 10px #0009;
+    text-align: center;
+}
+.ib-turn::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: var(--pointer);
+    border: 1.1cqw solid transparent;
+    border-top-color: rgba(0, 0, 0, .75);
+    transform: translateX(-50%);
+}
+.ib-turn h3 {
+    font-size: 1.35cqw;
+    margin: 0;
+    color: #fff;
+}
+.ib-turn p {
+    margin: .45em 0;
+}
+.ib-dialogue-ru {
+    font: 2cqw 'Times New Roman', serif;
+}
+#ib-discussion .ib-dialogue-word {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    text-decoration: underline dotted;
+}
+.ib-dialogue-en, .ib-response {
+    font-size: 1.35cqw;
+}
+#ib-disc-controls {
+    position: absolute;
+    bottom: 3%;
+    left: 15%;
+    right: 15%;
+    background: rgba(0,0,0,.88);
+    border: 1px solid #c5a36a;
+    border-radius: .8cqw;
+    padding: .8cqw;
+    text-align: center;
+    font-size: 1.35cqw;
+}
+#ib-disc-note {
+    margin: 0 0 .6em;
+    min-height: 2.5em;
+    color: #ffe2a5;
+}
+.ib-disc-buttons {
+    display: flex;
+    justify-content: center;
+    gap: .5cqw;
+    flex-wrap: wrap;
+}
+#ib-discussion button:not(.ib-dialogue-word) {
+    background: linear-gradient(#dedede,#999);
+    color: #17130f;
+    border: 1px solid #8b795d;
+    border-radius: .35cqw;
+    padding: .4em .7em;
+    font-size: 1.2cqw;
+}
+#ib-discussion button:disabled {
+    opacity: .5;
+}
+#ib-disc-close {
+    position: absolute;
+    right: 1%;
+    top: 1%;
+    min-width: 34px;
+    min-height: 34px;
+    z-index: 2;
+}
+
+
+/* Fixed speaker seating maps — based on the labeled room references. */
+.ib-turn[data-room="briefing"][data-speaker="mechanic"] {
+    --bubble-left: 2%;
+    --pointer: 11.1111%;
+}
+.ib-turn[data-room="briefing"][data-speaker="falcon"] {
+    --bubble-left: 2%;
+    --pointer: 30.5556%;
+}
+.ib-turn[data-room="briefing"][data-speaker="raven"] {
+    --bubble-left: 2%;
+    --pointer: 50.0000%;
+}
+.ib-turn[data-room="briefing"][data-speaker="wolf"] {
+    --bubble-left: 11%;
+    --pointer: 50.0000%;
+}
+.ib-turn[data-room="briefing"][data-speaker="director"] {
+    --bubble-left: 25%;
+    --pointer: 50.0000%;
+}
+.ib-turn[data-room="briefing"][data-speaker="scorpion"] {
+    --bubble-left: 43%;
+    --pointer: 50.0000%;
+}
+.ib-turn[data-room="briefing"][data-speaker="nightshade"] {
+    --bubble-left: 51%;
+    --pointer: 50.0000%;
+}
+.ib-turn[data-room="briefing"][data-speaker="hawk"] {
+    --bubble-left: 59%;
+    --pointer: 50.0000%;
+}
+.ib-turn[data-room="briefing"][data-speaker="ivy"] {
+    --bubble-left: 62%;
+    --pointer: 66.6667%;
+}
+.ib-turn[data-room="briefing"][data-speaker="orion"] {
+    --bubble-left: 62%;
+    --pointer: 91.6667%;
+}
+.ib-turn[data-room="debrief"][data-speaker="hawk"] {
+    --bubble-left: 2%;
+    --pointer: 8.3333%;
+}
+.ib-turn[data-room="debrief"][data-speaker="ivy"] {
+    --bubble-left: 2%;
+    --pointer: 30.5556%;
+}
+.ib-turn[data-room="debrief"][data-speaker="orion"] {
+    --bubble-left: 2%;
+    --pointer: 50.0000%;
+}
+.ib-turn[data-room="debrief"][data-speaker="raven"] {
+    --bubble-left: 9%;
+    --pointer: 50.0000%;
+}
+.ib-turn[data-room="debrief"][data-speaker="director"] {
+    --bubble-left: 26%;
+    --pointer: 50.0000%;
+}
+.ib-turn[data-room="debrief"][data-speaker="falcon"] {
+    --bubble-left: 44%;
+    --pointer: 50.0000%;
+}
+.ib-turn[data-room="debrief"][data-speaker="wolf"] {
+    --bubble-left: 52%;
+    --pointer: 50.0000%;
+}
+.ib-turn[data-room="debrief"][data-speaker="nightshade"] {
+    --bubble-left: 60%;
+    --pointer: 50.0000%;
+}
+.ib-turn[data-room="debrief"][data-speaker="scorpion"] {
+    --bubble-left: 62%;
+    --pointer: 63.8889%;
+}
+.ib-turn[data-room="debrief"][data-speaker="mechanic"] {
+    --bubble-left: 62%;
+    --pointer: 88.8889%;
+}

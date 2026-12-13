@@ -9231,3 +9231,184 @@ document.querySelectorAll(".spy-prototype").forEach((prototype) => {
     $('#sf-back-agent').addEventListener('click', () => choose($('#sf-agent').value));
     render();
 })();
+
+// Door IV — bilingual briefing/debrief cycle. All controls are authored in HTML.
+(() => {
+    const root = document.getElementById('shadow-content-1');
+    if (!root) {
+        return;
+    }
+    const get = (id) => document.getElementById(id);
+    const pages = [...root.querySelectorAll('[data-ib-page]')];
+    let page = 0;
+    let language = 'en';
+    try {
+        page = Number(localStorage.getItem('gi-briefing-page')) || 0;
+    } catch (error) {
+        page = 0;
+    }
+    page = Math.max(0, Math.min(3, Math.floor(page)));
+    function stopAudio() {
+        if ('speechSynthesis' in window) {
+            speechSynthesis.cancel();
+        }
+    }
+    function render() {
+        const debrief = page % 2 === 1;
+        const label = debrief ? 'debrief' : 'briefing';
+        get('ib-scene').classList.toggle('ib-debrief', debrief);
+        get('shadow-title-1').textContent = debrief ? 'The Director’s Daily Debrief' : 'The Director’s Daily Briefing';
+        get('ib-en').textContent = `See the ${label} in English`;
+        get('ib-ru').textContent = `See the ${label} in Russian`;
+        get('ib-en').setAttribute('aria-pressed', String(language === 'en'));
+        get('ib-ru').setAttribute('aria-pressed', String(language === 'ru'));
+        get('ib-next').textContent = debrief ? 'Go Back to the Briefing' : 'Go to the Debrief';
+        pages.forEach((item, index) => {
+            item.hidden = index !== page;
+            item.querySelectorAll('[data-ib-lang]').forEach((block) => {
+                block.hidden = block.dataset.ibLang !== language;
+            });
+        });
+        get('ib-support').hidden = language !== 'ru';
+        get('ib-gloss').textContent = 'Select any Russian word.';
+        get('ib-reading').scrollTop = 0;
+    }
+    function speak(text, rate) {
+        if (!('speechSynthesis' in window)) {
+            get('ib-gloss').textContent += ' — Audio unavailable in this browser.';
+            return;
+        }
+        stopAudio();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ru-RU';
+        utterance.rate = rate;
+        const voice = speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith('ru'));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        speechSynthesis.speak(utterance);
+    }
+    get('ib-document').addEventListener('click', () => {
+        get('ib-panel').hidden = false;
+        render();
+        get('ib-en').focus();
+    });
+    get('ib-close').addEventListener('click', () => {
+        stopAudio();
+        get('ib-panel').hidden = true;
+        get('ib-document').focus();
+    });
+    root.querySelector('.shadow-return').addEventListener('click', () => {
+        stopAudio();
+        get('ib-panel').hidden = true;
+    });
+    ['en', 'ru'].forEach((lang) => {
+        get(`ib-${lang}`).addEventListener('click', () => {
+            stopAudio();
+            language = lang;
+            render();
+        });
+    });
+    root.querySelectorAll('.ib-word').forEach((word) => {
+        word.addEventListener('click', () => {
+            get('ib-gloss').textContent = `${word.textContent} — ${word.dataset.meaning}`;
+            speak(word.textContent, .86);
+        });
+    });
+    function readAll(rate) {
+        const words = [...pages[page].querySelectorAll('.ib-word')];
+        speak(words.map((word) => word.textContent).join(' '), rate);
+    }
+    get('ib-listen').addEventListener('click', () => readAll(.9));
+    get('ib-slow').addEventListener('click', () => readAll(.6));
+    get('ib-next').addEventListener('click', () => {
+        stopAudio();
+        page = (page + 1) % pages.length;
+        language = 'en';
+        try {
+            localStorage.setItem('gi-briefing-page', String(page));
+        } catch (error) {
+            // Navigation remains available when storage is blocked.
+        }
+        render();
+    });
+    const discussion = get('ib-discussion');
+    const turns = [...discussion.querySelectorAll('.ib-turn')];
+    let step = 0;
+    let answered = false;
+    function currentTurns() {
+        return turns.filter((turn) => Number(turn.dataset.discPage) === page);
+    }
+    function showTurn() {
+        stopAudio();
+        answered = false;
+        const active = currentTurns()[step];
+        turns.forEach((turn) => {
+            turn.hidden = turn !== active;
+            turn.querySelector('.ib-dialogue-en').hidden = true;
+        });
+        get('ib-disc-english').textContent = 'Reveal English';
+        get('ib-disc-note').textContent = 'Select a Russian word to explore its meaning and form.';
+        get('ib-disc-prev').disabled = step === 0;
+        get('ib-disc-next').disabled = Boolean(active.querySelector('.ib-response'));
+        get('ib-disc-next').textContent = step === currentTurns().length - 1 ? 'Finish Discussion' : 'Next Speaker';
+    }
+    function closeDiscussion() {
+        stopAudio();
+        discussion.hidden = true;
+        get('ib-document').hidden = false;
+        get('ib-panel').hidden = false;
+    }
+    get('ib-disc-start').addEventListener('click', () => {
+        step = 0;
+        get('ib-panel').hidden = true;
+        get('ib-document').hidden = true;
+        discussion.hidden = false;
+        showTurn();
+    });
+    get('ib-disc-close').addEventListener('click', closeDiscussion);
+    get('ib-disc-prev').addEventListener('click', () => {
+        if (step > 0) {
+            step--;
+            showTurn();
+        }
+    });
+    get('ib-disc-next').addEventListener('click', () => {
+        if (step === currentTurns().length - 1) {
+            closeDiscussion();
+        } else {
+            step++;
+            showTurn();
+        }
+    });
+    get('ib-disc-english').addEventListener('click', () => {
+        const english = currentTurns()[step].querySelector('.ib-dialogue-en');
+        english.hidden = !english.hidden;
+        get('ib-disc-english').textContent = english.hidden ? 'Reveal English' : 'Hide English';
+    });
+    function readTurn(rate) {
+        const words = [...currentTurns()[step].querySelectorAll('.ib-dialogue-word')];
+        speak(words.map((word) => word.textContent).join(' '), rate);
+    }
+    get('ib-disc-listen').addEventListener('click', () => readTurn(.9));
+    get('ib-disc-slow').addEventListener('click', () => readTurn(.6));
+    discussion.querySelectorAll('.ib-dialogue-word').forEach((word) => {
+        word.addEventListener('click', () => {
+            get('ib-disc-note').textContent = `${word.textContent} — ${word.dataset.note}`;
+            speak(word.textContent, .86);
+        });
+    });
+    discussion.querySelectorAll('[data-disc-answer]').forEach((button) => {
+        button.addEventListener('click', () => {
+            speak(button.textContent, .86);
+            answered = button.dataset.discAnswer === 'true';
+            get('ib-disc-note').textContent = answered ? 'Correct! Well done.' : 'Not quite. Listen again and try another response.';
+            get('ib-disc-next').disabled = !answered;
+        });
+    });
+    root.querySelector('.shadow-return').addEventListener('click', () => {
+        discussion.hidden = true;
+        get('ib-document').hidden = false;
+    });
+    render();
+})();
