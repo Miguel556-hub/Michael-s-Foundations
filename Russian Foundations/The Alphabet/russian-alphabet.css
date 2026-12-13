@@ -2255,3 +2255,450 @@ h1 {
 .alphabet-gender-legend .alphabet-gender {
     margin: 0;
 }
+
+/* BUILD: sage plaid uppercase/lowercase matching */
+.alphabet-match {
+    background-color: #e0e8df;
+    background-image: repeating-linear-gradient(0deg, transparent 0 12px, #91aa9640 12px 28px, transparent 28px 40px, #b8c8b780 40px 43px, transparent 43px 64px), repeating-linear-gradient(90deg, transparent 0 12px, #91aa9640 12px 28px, transparent 28px 40px, #b8c8b780 40px 43px, transparent 43px 64px);
+    color: #294532;
+}
+.alphabet-match header, .alphabet-match > p, .alphabet-match .completion {
+    background: #f4f8f2;
+    padding: 12px;
+    border-radius: 8px;
+}
+.match-tabs, .match-footer {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 12px 0;
+}
+.match-tabs button, .match-reset {
+    border: 1px solid #789780;
+    border-radius: 8px;
+    background: #f4f8f2;
+    color: #294532;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.match-tabs button {
+    flex: 1;
+}
+.match-tabs button[aria-pressed="true"] {
+    background: #36533e;
+    color: white;
+}
+.match-star {
+    color: #d8a62e;
+    font-size: 1.2em;
+}
+.match-panel {
+    background: #f4f8f2;
+    border-radius: 10px;
+    padding: 16px;
+}
+.match-panel[hidden] {
+    display: none;
+}
+.match-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+.match-row {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 8px;
+    margin: 6px 0;
+    align-items: center;
+}
+.match-row > span, .match-tile, .match-drop.is-matched {
+    font: bold 30px/1.2 "Times New Roman", serif;
+}
+.match-row > span, .match-tile {
+    background: #d1dfd0;
+    border: 1px solid #91aa96;
+    border-radius: 6px;
+    text-align: center;
+    padding: 5px;
+    color: #294532;
+}
+.match-drop {
+    min-height: 46px;
+    border: 2px dashed #91aa96;
+    border-radius: 6px;
+    background: white;
+    color: #36533e;
+    cursor: pointer;
+}
+.match-drop.is-matched {
+    background: #c0dfb8;
+    border-style: solid;
+    color: #23482a;
+}
+.match-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+.match-tile {
+    cursor: grab;
+    min-height: 48px;
+}
+.match-tile[aria-pressed="true"] {
+    outline: 3px solid #36533e;
+    outline-offset: 2px;
+}
+.match-tile[hidden] {
+    display: none;
+}
+.match-feedback {
+    min-height: 1.5em;
+    font-weight: bold;
+}
+@media (max-width: 550px) {
+    .match-layout {
+        gap: 8px;
+    }
+    .match-panel {
+        padding: 8px;
+    }
+    .match-row {
+        grid-template-columns: 35px 1fr;
+        gap: 4px;
+    }
+    .match-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+    }
+}
+
+/* BUILD — Dusty blue plaid syllable builder */
+.syllable-builder {
+    background-color: #dfe8ef;
+    background-image: repeating-linear-gradient(90deg, transparent 0 12px, #91a9bd44 12px 30px, transparent 30px 48px), repeating-linear-gradient(0deg, transparent 0 12px, #91a9bd44 12px 30px, transparent 30px 48px);
+    border-color: #91a9bd;
+}
+.syllable-builder header, .syll-panel {
+    background: #f4f8fb;
+    padding: 16px;
+    border-radius: 10px;
+}
+.syll-tabs, .syll-letters, .syll-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+.syll-tabs button {
+    flex: 1;
+}
+.syll-tabs button[aria-pressed="true"], .syll-check, .syll-hear {
+    background: #344e68;
+    color: white;
+}
+.syll-star {
+    color: #d5a52b;
+}
+.syll-panel[hidden] {
+    display: none;
+}
+.syll-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.syll-card {
+    background: white;
+    border: 1px solid #91a9bd;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+}
+.syll-card h3, .syll-output, .syll-letters button {
+    font: 30px/1.3 "Times New Roman", serif;
+    color: #344e68;
+}
+.syll-card h3 strong {
+    background: #dfe8ef;
+    border-bottom: 2px solid #344e68;
+}
+.syll-output {
+    border: 2px dashed #91a9bd;
+    border-radius: 6px;
+    min-height: 45px;
+}
+.syll-letters, .syll-actions {
+    justify-content: center;
+}
+.syll-card.is-complete {
+    background: #e7f2e5;
+    border-color: #719b71;
+}
+.syll-feedback {
+    min-height: 1.5em;
+    font-weight: bold;
+}
+@media (max-width: 700px) {
+    .syll-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* BUILD — From Syllables to Words */
+.syll-discovery[hidden], .syll-meaning[hidden] {
+    display: none;
+}
+.syll-meaning {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #344e68;
+}
+[data-syll-set="3"] .syll-letters button:disabled {
+    opacity: 0.45;
+}
+
+/* ACTIVITY 3 — POSSESSIVE PHRASES */
+.possessive-lesson {
+    background-color: #e9e2f0;
+    background-image:
+        repeating-linear-gradient(0deg, transparent 0 12px, #a18bb644 12px 28px, transparent 28px 40px, #c9bdd580 40px 43px, transparent 43px 64px),
+        repeating-linear-gradient(90deg, transparent 0 12px, #a18bb644 12px 28px, transparent 28px 40px, #c9bdd580 40px 43px, transparent 43px 64px);
+    border: 2px solid #88739e;
+    color: #513961;
+}
+.poss-tabs, .poss-genders, .poss-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+}
+.poss-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.poss-tabs button[aria-pressed="true"] {
+    background: #513961;
+    color: white;
+}
+.poss-star.is-complete {
+    color: #c79525;
+}
+.poss-panel {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #c9bdd5;
+}
+.possessive-lesson [hidden] {
+    display: none !important;
+}
+.poss-genders strong {
+    display: block;
+    font: bold 32px 'Times New Roman', serif;
+}
+.poss-genders button[aria-pressed="true"] {
+    outline: 2px solid currentColor;
+    background: #f0edf5;
+}
+.poss-g0 { color: #204a87; }
+.poss-g1 { color: #8c2334; }
+.poss-g2 { color: #175b42; }
+.possessive-lesson select {
+    display: block;
+    width: 100%;
+    padding: 9px;
+    font-size: 1.1rem;
+    border: 1px solid #88739e;
+    border-radius: 6px;
+    background: white;
+}
+.poss-display {
+    text-align: center;
+    padding: 16px;
+    margin: 14px 0;
+    background: #f8f4fb;
+    border-radius: 8px;
+}
+.poss-phrase {
+    font: bold 2.4rem 'Times New Roman', serif;
+}
+.poss-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.poss-hear, .poss-check {
+    background: #513961;
+    color: white;
+}
+.poss-hear:hover, .poss-check:hover {
+    background: #71558a;
+}
+@media (max-width: 700px) {
+    .poss-tabs, .poss-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* BUILD — Lavender plaid header, matching the other BUILD activities */
+.possessive-lesson > header {
+    background: #f8f4fb;
+    padding: 16px;
+    border-radius: 10px;
+}
+
+/* Activity 3 — explicit container override and compact register controls */
+#exercise-3.possessive-lesson {
+    background-color: #e9e2f0;
+    background-image:
+        repeating-linear-gradient(0deg, transparent 0 12px, #a18bb65c 12px 28px, transparent 28px 40px, #c9bdd580 40px 43px, transparent 43px 64px),
+        repeating-linear-gradient(90deg, transparent 0 12px, #a18bb65c 12px 28px, transparent 28px 40px, #c9bdd580 40px 43px, transparent 43px 64px);
+}
+.poss-register {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.poss-register button[aria-pressed="true"] {
+    background: #513961;
+    color: white;
+}
+.poss-goal {
+    font-size: .9rem;
+    color: #513961;
+}
+
+
+/* Activity 3 — readable instructions and optional bonus practice */
+#exercise-3 .poss-instruction {
+    background: #faf7fd;
+    color: #30213d;
+    font-size: 1.1rem;
+    line-height: 1.55;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid #c9bdd5;
+}
+#exercise-3 .poss-more-area {
+    margin: 12px 0;
+}
+#exercise-3 .poss-more {
+    background: #513961;
+    color: #ffffff;
+    border-color: #513961;
+}
+#exercise-3 .poss-more-note {
+    color: #30213d;
+    background: #f8f4fb;
+    padding: 10px;
+    border-radius: 6px;
+}
+#exercise-3 [hidden] {
+    display: none !important;
+}
+
+/* Activity 3 — guided mastery tracker */
+#exercise-3 .poss-tracker {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    background: #faf7fd;
+}
+#exercise-3 .poss-tracker th,
+#exercise-3 .poss-tracker td {
+    border: 1px solid #d5c8df;
+    padding: 7px 10px;
+    text-align: center;
+}
+#exercise-3 .poss-tracker th:first-child {
+    text-align: left;
+}
+#exercise-3 .poss-tracker td {
+    font-size: 1.25rem;
+    color: #766c80;
+}
+#exercise-3 .poss-tracker .track-done {
+    background: #e2f1e4;
+    color: #236a36;
+    font-weight: bold;
+}
+#exercise-3 .poss-tracker .track-active {
+    background: #e9d9fa;
+    color: #513961;
+    outline: 2px solid #9173ae;
+    outline-offset: -2px;
+}
+#exercise-3 .poss-current {
+    font-weight: bold;
+    color: #513961;
+}
+#exercise-3 .poss-next {
+    background: #28683d;
+    color: white;
+    margin-top: 10px;
+}
+
+/* Activity 3 — compact completion matrix and bonus panel */
+#exercise-3 .poss-tracker td {
+    color: #888888;
+    background: #ffffff;
+}
+#exercise-3 .poss-tracker [data-guided-track] {
+    display: inline-block;
+    min-width: 1.2em;
+    color: #888888;
+}
+#exercise-3 .poss-tracker [data-guided-track].track-done {
+    color: #23763b;
+    background: transparent;
+}
+#exercise-3 .poss-bonus-panel {
+    border: 1px solid #a18bb6;
+    padding: 16px;
+    text-align: center;
+}
+#exercise-3 .poss-bonus-phrase {
+    font-family: "Times New Roman", serif;
+    font-size: 2rem;
+    color: #513961;
+}
+
+/* Activity 3 — separate required, completed and optional screens */
+#exercise-3 .poss-finished {
+    background: #f5f0fa;
+    border: 1px solid #a18bb6;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+}
+#exercise-3 .poss-finished h3 {
+    color: #513961;
+    font-size: 1.5rem;
+}
+#exercise-3 .poss-answer label {
+    display: block;
+    max-width: 320px;
+    margin: 12px auto;
+}
+#exercise-3 .poss-answer select {
+    display: block;
+    width: 100%;
+    padding: 8px;
+}
+#exercise-3 .poss-bonus-return {
+    margin-top: 16px;
+}
+
+/* Activity 3 — one clear next step */
+#exercise-3 .poss-check {
+    display: none;
+}
+#exercise-3 .poss-next,
+#exercise-3 .poss-bonus-next {
+    background: #28683d;
+    color: white;
+    min-width: 110px;
+}
