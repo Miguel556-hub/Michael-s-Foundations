@@ -3872,3 +3872,183 @@ h1 {
     min-width: 0;
     overflow-wrap: anywhere;
 }
+
+/* Activity 5 — independent reading challenge */
+#practice-5 {
+    max-width: 1380px;
+    width: calc(100% - 100px);
+    margin: 32px auto;
+    padding: 24px;
+}
+#practice-5 .a5-workspace {
+    background: linear-gradient(145deg, #263951, #101d32);
+    border: 2px solid #b69a60;
+    border-radius: 14px;
+    padding: 22px;
+    color: #fff4d9;
+}
+#practice-5 [hidden] {
+    display: none !important;
+}
+.a5-tabs, .a5-nav {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.a5-workspace button {
+    border: 1px solid #a99a79;
+    border-radius: 8px;
+    background: linear-gradient(#fff9e8, #d9c38d);
+    color: #202839;
+    box-shadow: inset 0 2px 0 #ffffffc9, 0 4px 0 #75694e, 0 6px 8px #0005;
+    padding: 10px 15px;
+}
+.a5-workspace button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+.a5-tabs button {
+    flex: 1 1 140px;
+}
+.a5-tabs button:nth-child(1) { background: linear-gradient(#d8edff, #81afd8); }
+.a5-tabs button:nth-child(2) { background: linear-gradient(#e9ddff, #b49ad8); }
+.a5-tabs button:nth-child(3) { background: linear-gradient(#d9f4d9, #8dbd91); }
+.a5-tabs button:nth-child(4) { background: linear-gradient(#ffe9c1, #d7a45c); }
+.a5-tabs button[aria-pressed="true"] {
+    outline: 3px solid #ffe3a1;
+    outline-offset: 3px;
+}
+.a5-status {
+    margin: 20px 0 8px;
+    color: #f6d993;
+    font-size: .95rem;
+}
+.a5-instruction {
+    margin: 8px 0 16px;
+}
+.a5-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+.a5-reading, .a5-response {
+    min-width: 0;
+}
+.a5-russian {
+    background: linear-gradient(#fff6dc, #d8bf87);
+    color: #172235;
+    border-radius: 10px;
+    box-shadow: inset 0 3px 0 #fff, 0 5px 0 #85704c;
+    padding: 24px 16px;
+    font: bold clamp(1.45rem, 2.4vw, 2.2rem)/1.35 'Times New Roman', serif;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    margin-bottom: 20px;
+}
+.a5-workspace .a5-emergency {
+    background: linear-gradient(#ee9696, #a92532);
+    color: white;
+    border-color: #e59999;
+    box-shadow: inset 0 2px 0 #ffd3d3, 0 4px 0 #651c26;
+}
+.a5-help {
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid #b69a60;
+    border-radius: 8px;
+    background: #20314a;
+}
+.a5-help button {
+    margin: 4px 3px;
+    padding: 7px 9px;
+    font-size: .85rem;
+}
+.a5-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.a5-choices button {
+    min-height: 76px;
+    overflow-wrap: anywhere;
+    background: linear-gradient(#e5edfa, #a5b9d5);
+}
+.a5-choices button[lang="ru"] {
+    font: bold 1.35rem 'Times New Roman', serif;
+}
+.a5-choices button[aria-pressed="true"] {
+    outline: 3px solid #f4d17e;
+}
+.a5-choices button.is-correct {
+    background: linear-gradient(#d9f7d5, #77ba82);
+    opacity: 1;
+}
+.a5-feedback {
+    min-height: 24px;
+    margin: 12px 0 4px;
+    color: #ffdb9c;
+}
+.a5-result {
+    color: #b8f3b9;
+}
+.a5-nav {
+    margin-top: 18px;
+    align-items: center;
+}
+.a5-nav [data-a5-reset] {
+    margin-left: auto;
+}
+.a5-finish {
+    margin-top: 20px;
+    text-align: center;
+    border-top: 1px solid #b69a60;
+    padding-top: 15px;
+    color: #ffe3a1;
+}
+@media (max-width: 850px) {
+    #practice-5 { width: calc(100% - 40px); padding: 12px; }
+    .a5-columns { grid-template-columns: 1fr; }
+    #practice-5 .a5-workspace { padding: 14px; }
+}
+
+/* Activity 5 — compact navigation directly below the answer choices. */
+#practice-5 .a5-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+#practice-5 .a5-controls .a5-nav {
+    flex: 1 1 auto;
+    margin: 0;
+    gap: 10px;
+    align-items: center;
+}
+#practice-5 .a5-controls button {
+    white-space: nowrap;
+}
+#practice-5 .a5-controls [data-a5-reset] {
+    margin-left: auto;
+}
+
+/* Activity 5 — unassessed vocabulary discovery. */
+#practice-5 .a5-meaning {
+    background: linear-gradient(#e5edfa, #a5b9d5);
+    color: #172235;
+    border-radius: 10px;
+    box-shadow: inset 0 3px 0 #fff, 0 5px 0 #65758c;
+    padding: 24px 16px;
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+#practice-5 .a5-stage-intro {
+    margin: 18px 0 0;
+}
+#practice-5 .a5-discovery-audio {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}

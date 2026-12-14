@@ -2787,3 +2787,161 @@ function playAlphabetExamples(examples, status) {
     });
     render();
 })();
+
+// Activity 5 — independent reading and response assessment.
+(() => {
+    const root = document.getElementById('practice-5');
+    if (!root) return;
+    const q = selector => root.querySelector(selector);
+    const all = selector => [...root.querySelectorAll(selector)];
+    const key = 'alphabet-independent-reading-v2';
+    const fresh = () => ({ index: 0, completed: {}, assisted: {} });
+    let state = fresh();
+    try {
+        const saved = JSON.parse(localStorage.getItem(key) || 'null');
+        if (saved && Number.isInteger(saved.index) && saved.index >= 0 && saved.index < 50 && saved.completed && saved.assisted) state = saved;
+    } catch (error) {
+        console.warn('Reading progress could not be loaded.', error);
+    }
+    const questions = all('[data-a5-question]');
+    const checkbox = q('.mark-complete');
+    if (!questions.every((_, i) => state.completed[i]) && checkbox.checked) {
+        checkbox.checked = false;
+        checkbox.dispatchEvent(new Event('change'));
+    }
+    let selected = null;
+    let audio;
+    const current = () => questions[state.index];
+    const save = () => {
+        try {
+            localStorage.setItem(key, JSON.stringify(state));
+        } catch (error) {
+            console.warn('Reading progress could not be saved.', error);
+        }
+    };
+    const ranges = [[0, 10], [10, 30], [30, 40], [40, 50]];
+    const intros = [
+        'Here are some new Russian words you should be able to pronounce. Read aloud and discover their meanings!',
+        'Now let’s mix those new words with familiar words. Choose the correct meaning.',
+        'Now let’s combine our new and familiar words into phrases, statements and questions.',
+        'Use everything you have learned to understand and respond in Russian.'
+    ];
+    const idsFor = tab => Array.from({ length: ranges[tab][1] - ranges[tab][0] }, (_, i) => ranges[tab][0] + i);
+    function update() {
+        const tab = ranges.findIndex(([start, end]) => state.index >= start && state.index < end);
+        const ids = idsFor(tab);
+        const done = ids.filter(i => state.completed[i]);
+        const assisted = done.filter(i => state.assisted[i]).length;
+        q('.a5-stage-intro').textContent = intros[tab];
+        q('.a5-status').textContent = tab === 0
+            ? `New word ${state.index + 1} of 10 · ${done.length}/10 explored`
+            : `Challenge ${state.index - ranges[tab][0] + 1} of ${ids.length} · ${done.length}/${ids.length} completed · ${done.length - assisted} without help · ${assisted} with help`;
+        all('[data-a5-tab]').forEach((button, i) => {
+            button.setAttribute('aria-pressed', String(i === tab));
+            button.disabled = i > 0 && !idsFor(0).every(n => state.completed[n]);
+            button.querySelector('span').textContent = idsFor(i).every(n => state.completed[n]) ? '★' : '☆';
+        });
+        q('[data-a5-prev]').disabled = state.index === 0;
+        q('[data-a5-next]').disabled = (state.index >= 10 && !state.completed[state.index]) || state.index === 49;
+        q('.a5-finish').hidden = !questions.every((_, i) => state.completed[i]);
+        save();
+    }
+    function render() {
+        selected = null;
+        questions.forEach((question, i) => {
+            question.hidden = i !== state.index;
+        });
+        const item = current();
+        // Keep the shared navigation beside the current answer-check button.
+        item.querySelector(".a5-controls").appendChild(q(".a5-nav"));
+        const complete = Boolean(state.completed[state.index]);
+        item.querySelectorAll('[data-a5-choice]').forEach(button => {
+            button.disabled = complete;
+            button.setAttribute('aria-pressed', 'false');
+            button.classList.toggle('is-correct', complete && button.dataset.a5Choice === item.dataset.answer);
+        });
+        item.querySelector('[data-a5-check]').disabled = true;
+        if (item.querySelector('.a5-help')) {
+            item.querySelector('.a5-help').hidden = true;
+            item.querySelector('[data-a5-help]').setAttribute('aria-expanded', 'false');
+        }
+        item.querySelectorAll('[data-a5-detail]').forEach(detail => { detail.hidden = true; });
+        item.querySelector('.a5-feedback').textContent = complete && state.index >= 10 ? 'Вот так! Correct.' : '';
+        item.querySelector('.a5-result').hidden = !complete || state.index < 10;
+        update();
+    }
+    function markAssisted() {
+        if (state.index >= 10 && !state.completed[state.index]) {
+            state.assisted[state.index] = true;
+            save();
+        }
+    }
+    all('[data-a5-choice]').forEach(button => button.addEventListener('click', () => {
+        selected = button.dataset.a5Choice;
+        current().querySelectorAll('[data-a5-choice]').forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+        current().querySelector('[data-a5-check]').disabled = false;
+        current().querySelector('.a5-feedback').textContent = '';
+    }));
+    all('[data-a5-check]').forEach(button => button.addEventListener('click', () => {
+        if (selected === null) return;
+        if (selected !== current().dataset.answer) {
+            current().querySelector('.a5-feedback').textContent = 'Not quite. Read again and try another answer.';
+            return;
+        }
+        state.completed[state.index] = true;
+        render();
+    }));
+    all('[data-a5-help]').forEach(button => button.addEventListener('click', () => {
+        const panel = current().querySelector('.a5-help');
+        panel.hidden = !panel.hidden;
+        button.setAttribute('aria-expanded', String(!panel.hidden));
+    }));
+    all('[data-a5-level]').forEach(button => button.addEventListener('click', () => {
+        markAssisted();
+        current().querySelectorAll('[data-a5-detail]').forEach(detail => {
+            detail.hidden = detail.dataset.a5Detail !== button.dataset.a5Level;
+        });
+    }));
+    all('[data-a5-audio]').forEach(button => button.addEventListener('click', () => {
+        if (!window.speechSynthesis) {
+            current().querySelector('.a5-feedback').textContent = 'Russian audio is unavailable in this browser.';
+            return;
+        }
+        markAssisted();
+        speechSynthesis.cancel();
+        audio = new SpeechSynthesisUtterance(current().dataset.audio);
+        audio.lang = 'ru-RU';
+        audio.rate = button.dataset.a5Audio === 'slow' ? .68 : .86;
+        const voices = speechSynthesis.getVoices().filter(voice => voice.lang.toLowerCase().startsWith('ru'));
+        const voice = voices.find(voice => /irina|milena|female|svetlana/i.test(voice.name)) || voices[0];
+        if (voice) audio.voice = voice;
+        audio.onerror = event => {
+            if (!['interrupted', 'canceled'].includes(event.error)) current().querySelector('.a5-feedback').textContent = 'Audio could not play. Try again.';
+        };
+        speechSynthesis.speak(audio);
+    }));
+    all('[data-a5-tab]').forEach(button => button.addEventListener('click', () => {
+        const tab = Number(button.dataset.a5Tab);
+        const start = ranges[tab][0];
+        const unfinished = idsFor(tab).find(i => !state.completed[i]);
+        state.index = unfinished ?? start;
+        render();
+    }));
+    q('[data-a5-prev]').addEventListener('click', () => {
+        if (state.index > 0) state.index--;
+        render();
+    });
+    q('[data-a5-next]').addEventListener('click', () => {
+        if (state.index < 10) state.completed[state.index] = true;
+        if (state.completed[state.index] && state.index < 49) state.index++;
+        render();
+    });
+    q('[data-a5-reset]').addEventListener('click', () => {
+        if (!confirm('Reset all four reading challenges?')) return;
+        state = fresh();
+        checkbox.checked = false;
+        checkbox.dispatchEvent(new Event('change'));
+        render();
+    });
+    render();
+})();
