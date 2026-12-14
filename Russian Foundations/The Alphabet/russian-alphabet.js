@@ -83,6 +83,22 @@ foundationTabs.forEach((tab) => {
 
 const savedFoundationProgress = readFoundationProgress();
 
+// Retire saved progress from the removed PRACTICE activities once.
+try {
+    const cleanupKey = "alphabet-practice-cleanup-v1";
+    if (localStorage.getItem(cleanupKey) !== "done") {
+        for (let index = 1; index <= 6; index += 1) {
+            delete savedFoundationProgress[`practice-${index}`];
+            localStorage.removeItem(`alphabet-practice-v1-practice-${index}`);
+        }
+        saveFoundationProgress(savedFoundationProgress);
+        localStorage.setItem(cleanupKey, "done");
+    }
+} catch (error) {
+    console.warn("Old practice progress could not be cleared.", error);
+}
+
+
 // Preserve completion if the possessive activity was previously used as Lesson 7.
 if (savedFoundationProgress["lesson-7"] === true && !("exercise-3" in savedFoundationProgress)) {
     savedFoundationProgress["exercise-3"] = true;
@@ -1927,4 +1943,847 @@ function playAlphabetExamples(examples, status) {
         tabs.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
         panels.forEach((panel, i) => { panel.hidden = i !== index; });
     }));
+})();
+
+
+// Activity 1 — Letter Sort and Find the Intruder
+(() => {
+    const root = document.getElementById("practice-1");
+    const q = (selector) => root.querySelector(selector);
+    const qa = (selector) => [...root.querySelectorAll(selector)];
+    const tiles = qa("[data-detective-letter]");
+    const buckets = qa("[data-bucket]");
+    const cases = qa("[data-case]");
+    const key = "alphabet-detective-v1";
+    const categories = {
+        friendly: "АЕКМОТ",
+        deceptive: "ВНРСУХ",
+        new: "БГДЁЖЗИЙЛПФЦЧШЩЫЭЮЯЪЬ"
+    };
+    let state = { sorted: [], solved: [] };
+    try {
+        const saved = JSON.parse(localStorage.getItem(key) || "null");
+        if (saved && Array.isArray(saved.sorted) && Array.isArray(saved.solved)) {
+            state = saved;
+        }
+    } catch (error) {
+        console.warn("Detective progress unavailable.", error);
+    }
+    let selected = null;
+    let index = cases.findIndex((item, i) => !state.solved.includes(i));
+    if (index < 0) {
+        index = cases.length - 1;
+    }
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify(state));
+        } catch (error) {
+            console.warn("Detective progress could not be saved.", error);
+        }
+        const checkbox = q(".mark-complete");
+        const complete = state.sorted.length === tiles.length && state.solved.length === cases.length;
+        q("[data-detective-finish]").hidden = !complete;
+        q("[data-detective-finish-button]").disabled = checkbox.checked && complete;
+        q("[data-detective-finish-button]").textContent = checkbox.checked && complete
+            ? "✓ Activity marked complete" : "Mark Complete";
+        if (!complete && checkbox.checked) {
+            checkbox.checked = false;
+            checkbox.dispatchEvent(new Event("change"));
+        }
+    }
+    function tab(name) {
+        qa("[data-detective-tab]").forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.detectiveTab === name));
+        });
+        qa("[data-detective-panel]").forEach((panel) => {
+            panel.hidden = panel.dataset.detectivePanel !== name;
+        });
+    }
+    function renderSort() {
+        tiles.forEach((tile) => {
+            const letter = tile.dataset.detectiveLetter;
+            tile.disabled = state.sorted.includes(letter);
+            tile.setAttribute("aria-pressed", String(selected === letter));
+        });
+        buckets.forEach((bucket) => {
+            const category = bucket.dataset.bucket;
+            const letters = state.sorted.filter((letter) => categories[category].includes(letter));
+            bucket.querySelectorAll(".detective-sorted-tile").forEach((slot, index) => {
+                slot.textContent = letters[index] || "";
+                slot.hidden = index >= letters.length;
+            });
+        });
+        q("[data-sort-progress]").textContent = `${state.sorted.length} / ${tiles.length} letters sorted`;
+        q("[data-sort-next]").hidden = state.sorted.length !== tiles.length;
+    }
+    function sort(letter, category) {
+        if (!letter || state.sorted.includes(letter) || !tiles.some((tile) => tile.dataset.detectiveLetter === letter)) {
+            return;
+        }
+        if (!categories[category].includes(letter)) {
+            q("[data-sort-feedback]").textContent = "Not quite. Check the detective clues and try another bucket.";
+            return;
+        }
+        state.sorted.push(letter);
+        selected = null;
+        q("[data-sort-feedback]").textContent = state.sorted.length === tiles.length ? "Вот так! All letters sorted. Your next case awaits." : `Вот так! ${letter} belongs here. Say its Russian sound aloud.`;
+        renderSort();
+        save();
+    }
+    tiles.forEach((tile) => {
+        tile.addEventListener("click", () => {
+            selected = tile.dataset.detectiveLetter;
+            renderSort();
+        });
+        tile.addEventListener("dragstart", (event) => {
+            selected = tile.dataset.detectiveLetter;
+            event.dataTransfer.setData("text/plain", selected);
+            event.dataTransfer.effectAllowed = "move";
+            renderSort();
+        });
+    });
+    buckets.forEach((bucket) => {
+        bucket.addEventListener("click", () => sort(selected, bucket.dataset.bucket));
+        bucket.addEventListener("dragover", (event) => {
+            event.preventDefault();
+            bucket.classList.add("drag-over");
+        });
+        bucket.addEventListener("dragleave", () => bucket.classList.remove("drag-over"));
+        bucket.addEventListener("drop", (event) => {
+            event.preventDefault();
+            bucket.classList.remove("drag-over");
+            sort(event.dataTransfer.getData("text/plain"), bucket.dataset.bucket);
+        });
+    });
+    // Retain bucket progress, but retire the earlier superficial cases once.
+    if (state.investigationVersion !== 3) {
+        state.solved = [];
+        state.investigationVersion = 3;
+        index = 0;
+    }
+    // Use the same browser Russian voice selection as LEARN and BUILD.
+    let activeEvidenceAudio = null;
+    function speakEvidence(word, status, onSuccess) {
+        if (!window.speechSynthesis) {
+            status.textContent = "Russian audio is unavailable in this browser.";
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(word.toLowerCase());
+        activeEvidenceAudio = utterance;
+        utterance.lang = "ru-RU";
+        utterance.rate = 0.86;
+        const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+        if (voice) {
+            utterance.voice = voice;
+        }
+        status.textContent = "Listening…";
+        utterance.onend = () => {
+            if (activeEvidenceAudio !== utterance) return;
+            status.textContent = "Audio complete.";
+            if (onSuccess) onSuccess();
+        };
+        utterance.onerror = () => {
+            if (activeEvidenceAudio === utterance) {
+                status.textContent = "Audio could not play. Click again to retry.";
+            }
+        };
+        window.speechSynthesis.speak(utterance);
+    }
+    function renderCase() {
+        cases.forEach((item, i) => {
+            item.hidden = i !== index;
+            const done = state.solved.includes(i);
+            item.querySelectorAll("[data-case-choice]").forEach((button) => {
+                button.disabled = done;
+                button.classList.toggle("correct", done && button.dataset.caseChoice === item.dataset.answer);
+            });
+            item.querySelector(".evidence-lab").hidden = !done;
+            item.querySelector(".evidence-listen").hidden = !done;
+            if (done) {
+                item.querySelector(".evidence-round").textContent = "4 of 4 listening questions complete!";
+                item.querySelectorAll("[data-evidence-answer]").forEach(button => { button.disabled = true; });
+            }
+        });
+        q("[data-round-label]").textContent = `Investigation · Case ${index + 1} of ${cases.length}`;
+        q("[data-case-feedback]").textContent = state.solved.includes(index) ? "Case solved! Click Next Case to continue." : "Follow Step 1 above.";
+        q("[data-case-next]").hidden = !state.solved.includes(index) || index === cases.length - 1;
+        if (state.solved.length === cases.length) {
+            q("[data-case-feedback]").textContent = state.sorted.length === tiles.length ? "Вот так! All investigations solved! Mark Complete below." : "All investigations solved! Finish Task A to complete the activity.";
+        }
+    }
+    cases.forEach((item, i) => {
+        const lab = item.querySelector(".evidence-lab");
+        const listen = item.querySelector(".evidence-listen");
+        const evidence = [...item.querySelectorAll("[data-evidence]")];
+        function checkEvidence() {
+            let completed = 0;
+            evidence.forEach((card) => {
+                const letters = [...card.querySelectorAll("[data-evidence-letter]")];
+                const remaining = letters.filter((button) =>
+                    categories.deceptive.includes(button.dataset.evidenceLetter) &&
+                    button.getAttribute("aria-pressed") !== "true").length;
+                const status = card.querySelector(".evidence-status");
+                const hear = card.querySelector("[data-evidence-hear]");
+                const flip = card.querySelector(".evidence-flip");
+                hear.disabled = remaining > 0;
+                flip.disabled = remaining > 0 || card.dataset.heard !== "true";
+                if (remaining > 0) {
+                    status.textContent = `Find ${remaining} more deceptive letter(s).`;
+                } else if (card.dataset.heard !== "true") {
+                    status.textContent = "Letters checked. Click Hear & Repeat.";
+                } else if (card.dataset.flipped !== "true") {
+                    status.textContent = "Say the word aloud, then click the large card to flip it.";
+                } else {
+                    status.textContent = "✓ Evidence complete!";
+                    completed += 1;
+                }
+            });
+            lab.querySelector(".evidence-progress").textContent = completed === evidence.length
+                ? "All four cards complete! Continue to Step 4 below."
+                : `${completed} of ${evidence.length} cards complete. Follow the instruction beneath each card.`;
+            listen.hidden = completed !== evidence.length;
+        }
+        item.querySelectorAll("[data-case-choice]").forEach((button) => {
+            button.addEventListener("click", () => {
+                if (button.dataset.caseChoice !== item.dataset.answer) {
+                    q("[data-case-feedback]").textContent = "Not quite. Read the letters and try again.";
+                    return;
+                }
+                item.querySelectorAll("[data-case-choice]").forEach((choice) => { choice.disabled = true; });
+                button.classList.add("correct");
+                lab.hidden = false;
+                q("[data-case-feedback]").textContent = "Correct! Follow Steps 2 and 3 above, then complete Step 4.";
+                checkEvidence();
+            });
+        });
+        evidence.forEach((card) => {
+            card.querySelectorAll("[data-evidence-letter]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const correct = categories.deceptive.includes(button.dataset.evidenceLetter);
+                    if (correct) {
+                        button.setAttribute("aria-pressed", "true");
+                    }
+                    card.querySelector(".evidence-status").textContent = correct ? "Disguise uncovered!" : "This letter is not wearing an English disguise.";
+                    checkEvidence();
+                });
+            });
+            const flip = card.querySelector(".evidence-flip");
+            flip.addEventListener("click", () => {
+                flip.setAttribute("aria-pressed", String(flip.getAttribute("aria-pressed") !== "true"));
+                card.dataset.flipped = "true";
+                checkEvidence();
+            });
+            card.querySelector("[data-evidence-hear]").addEventListener("click", () => {
+                speakEvidence(card.dataset.evidence, card.querySelector(".evidence-status"), () => {
+                    card.dataset.heard = "true";
+                    checkEvidence();
+                });
+            });
+        });
+        const answers = [...item.querySelectorAll("[data-evidence-answer]")];
+        const listeningStatus = listen.querySelector(".evidence-listen-status");
+        const roundLabel = listen.querySelector(".evidence-round");
+        let targets = [];
+        let round = 0;
+        let heard = false;
+        function resetListening() {
+            targets = answers.map(button => button.dataset.evidenceAnswer);
+            for (let k = targets.length - 1; k > 0; k -= 1) {
+                const r = Math.floor(Math.random() * (k + 1));
+                [targets[k], targets[r]] = [targets[r], targets[k]];
+            }
+            round = 0;
+            prepareRound();
+        }
+        function prepareRound() {
+            heard = false;
+            roundLabel.textContent = `Listening question ${round + 1} of ${targets.length}`;
+            listeningStatus.textContent = "Click Hear the mystery word first.";
+            answers.forEach(button => { button.disabled = true; });
+        }
+        resetListening();
+        item.addEventListener("reset-listening", resetListening);
+        item.querySelector("[data-evidence-play]").addEventListener("click", () => {
+            if (round >= targets.length || state.solved.includes(i)) return;
+            speakEvidence(targets[round], listeningStatus, () => {
+                heard = true;
+                answers.forEach(button => { button.disabled = false; });
+                listeningStatus.textContent = "Select the Russian word you just heard.";
+            });
+        });
+        answers.forEach(button => {
+            button.addEventListener("click", () => {
+                if (!heard || state.solved.includes(i)) return;
+                if (button.dataset.evidenceAnswer !== targets[round]) {
+                    listeningStatus.textContent = "Not quite. Listen again and try another word.";
+                    return;
+                }
+                round += 1;
+                if (round < targets.length) {
+                    prepareRound();
+                    listeningStatus.textContent = "Correct! Click Hear the mystery word for your next question.";
+                    return;
+                }
+                heard = false;
+                answers.forEach(choice => { choice.disabled = true; });
+                roundLabel.textContent = "4 of 4 listening questions complete!";
+                listeningStatus.textContent = "Excellent! Case solved.";
+                state.solved.push(i);
+                renderCase();
+                save();
+            });
+        });
+    });
+    qa("[data-detective-tab]").forEach((button) => {
+        button.addEventListener("click", () => tab(button.dataset.detectiveTab));
+    });
+    q("[data-sort-next]").addEventListener("click", () => tab("intruder"));
+    q("[data-sort-reset]").addEventListener("click", () => {
+        state.sorted = [];
+        selected = null;
+        q("[data-sort-feedback]").textContent = "Select your first letter.";
+        renderSort();
+        save();
+    });
+    q("[data-case-reset]").addEventListener("click", () => {
+        state.solved = [];
+        cases.forEach((item) => {
+            item.dispatchEvent(new Event("reset-listening"));
+            item.querySelectorAll("[data-evidence]").forEach((card) => {
+                delete card.dataset.heard;
+                delete card.dataset.flipped;
+                card.querySelectorAll("[aria-pressed]").forEach((button) => button.setAttribute("aria-pressed", "false"));
+                card.querySelector(".evidence-status").textContent = "";
+            });
+        });
+        index = 0;
+        renderCase();
+        save();
+    });
+    q("[data-case-next]").addEventListener("click", () => {
+        if (index < cases.length - 1 && state.solved.includes(index)) {
+            index += 1;
+            renderCase();
+        }
+    });
+    q("[data-detective-finish-button]").addEventListener("click", () => {
+        if (state.sorted.length !== tiles.length || state.solved.length !== cases.length) return;
+        const checkbox = q(".mark-complete");
+        checkbox.checked = true;
+        checkbox.dispatchEvent(new Event("change"));
+        save();
+    });
+    renderSort();
+    renderCase();
+    save();
+})();
+
+// PRACTICE 2 — Russian Phrase Builder
+(() => {
+    const root = document.querySelector('#practice-2');
+    const q = (selector) => root.querySelector(selector);
+    const all = (selector) => [...root.querySelectorAll(selector)];
+    const key = 'alphabet-phrase-builder-v1';
+    const totals = [12, 9, 9, 9];
+    let state = { done: [[], [], [], []], tab: 0, rounds: [0, 0, 0, 0] };
+    try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved) state = saved;
+    } catch (error) {
+        console.warn('Phrase builder progress could not be loaded.', error);
+    }
+    let pieces = [];
+    let heard = false;
+    let flipped = false;
+    let activeAudio;
+    const checkbox = q('.mark-complete');
+    const status = q('.pb-status');
+    const panel = () => q(`[data-pb-panel="${state.tab}"]`);
+    const round = () => panel().querySelector(`[data-pb-round="${state.rounds[state.tab]}"]`);
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify(state));
+        } catch (error) {
+            console.warn('Phrase builder progress could not be saved.', error);
+        }
+    }
+    function mark(index) {
+        if (!state.done[state.tab].includes(index)) state.done[state.tab].push(index);
+        save();
+        update();
+    }
+    function update() {
+        all('[data-pb-tab]').forEach((button, index) => {
+            button.setAttribute('aria-selected', String(index === state.tab));
+            button.querySelector('span').textContent = state.done[index].length === totals[index] ? '★' : '☆';
+        });
+        all('[data-pb-word]').forEach((button, index) => {
+            const done = state.done[0].includes(index);
+            button.classList.toggle('is-done', done);
+            button.querySelector('small').textContent = done ? '✓ Practiced' : 'Hear & repeat';
+        });
+        const complete = state.done[state.tab].length === totals[state.tab];
+        q('.pb-count').textContent = `${state.done[state.tab].length} / ${totals[state.tab]} complete`;
+        const next = q('[data-pb-next]');
+        next.disabled = state.tab === 0 ? !complete : !state.done[state.tab].includes(state.rounds[state.tab]);
+        const previous = q('[data-pb-prev]');
+        previous.hidden = ![1, 3].includes(state.tab);
+        previous.disabled = state.rounds[state.tab] === 0;
+        const later = state.rounds[state.tab] < totals[state.tab] - 1;
+        next.textContent = complete && !later ? (state.tab === 3 ? 'Finish →' : 'Next Tab →') : 'Next →';
+        q('.pb-finish').hidden = !totals.every((total, index) => state.done[index].length === total);
+        q('[data-pb-complete]').textContent = checkbox.checked ? '✓ Activity marked complete' : 'Mark Complete';
+        q('[data-pb-complete]').disabled = checkbox.checked;
+    }
+    function render() {
+        pieces = [];
+        heard = false;
+        flipped = false;
+        status.textContent = '';
+        all('[data-pb-panel]').forEach((item, index) => {
+            item.hidden = index !== state.tab;
+        });
+        all('.pb-round').forEach((item) => {
+            item.hidden = item.closest('.pb-panel') !== panel() || Number(item.dataset.pbRound) !== state.rounds[state.tab];
+        });
+        const current = round();
+        if (current) {
+            const done = state.done[state.tab].includes(state.rounds[state.tab]);
+            const answer = current.querySelector('.pb-answer');
+            const feedback = current.querySelector('.pb-feedback');
+            const audio = current.querySelector('.pb-build-audio');
+            const flip = current.querySelector('.pb-flip');
+            const select = current.querySelector('select');
+            if (answer) answer.textContent = done ? current.dataset.answer : 'Choose your first word';
+            if (feedback) feedback.textContent = done ? '✓ Completed' : '';
+            if (audio) audio.hidden = !done;
+            if (flip) flip.setAttribute('aria-pressed', 'false');
+            if (select) select.value = done ? current.dataset.answer : '';
+            const hint = current.querySelector('.pb-hint');
+            if (hint) hint.hidden = true;
+            const reply = current.querySelector('[data-pb-reply]');
+            if (reply) {
+                reply.hidden = !done;
+                current.querySelector('[data-pb-wait]').hidden = done;
+            }
+        }
+        update();
+        save();
+    }
+    function speak(text, slow, callback) {
+        if (!window.speechSynthesis) {
+            status.textContent = 'Russian audio is unavailable in this browser.';
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text.toLowerCase());
+        activeAudio = utterance;
+        utterance.lang = 'ru-RU';
+        utterance.rate = slow ? 0.68 : 0.86;
+        const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith('ru'));
+        if (voice) utterance.voice = voice;
+        status.textContent = 'Listening…';
+        utterance.onend = () => {
+            if (activeAudio !== utterance) return;
+            status.textContent = 'Now repeat it aloud.';
+            if (callback) callback();
+        };
+        utterance.onerror = () => {
+            if (activeAudio === utterance) status.textContent = 'Audio could not play. Click again to retry.';
+        };
+        window.speechSynthesis.speak(utterance);
+    }
+    all('[data-pb-tab]').forEach((button) => button.addEventListener('click', () => {
+        activeAudio = null;
+        window.speechSynthesis?.cancel();
+        state.tab = Number(button.dataset.pbTab);
+        render();
+    }));
+    all('[data-pb-word]').forEach((button, index) => button.addEventListener('click', () => {
+        speak(button.dataset.pbWord, false, () => {
+            if (state.tab === 0) mark(index);
+        });
+    }));
+    all('[data-pb-audio]').forEach((button) => button.addEventListener('click', () => {
+        speak(button.dataset.pbAudio, button.dataset.slow === 'true', () => {
+            if (state.tab === 1) {
+                heard = true;
+                if (flipped) mark(state.rounds[1]);
+                else status.textContent = 'Now flip the phrase card to discover its meaning.';
+            }
+        });
+    }));
+    all('[data-pb-flip]').forEach((button) => button.addEventListener('click', () => {
+        const open = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(open));
+        if (open) flipped = true;
+        if (heard && flipped) mark(state.rounds[1]);
+        else status.textContent = 'Listen to the phrase and repeat it aloud.';
+    }));
+    all('[data-pb-piece]').forEach((button) => button.addEventListener('click', () => {
+        if (state.done[2].includes(state.rounds[2])) return;
+        if (pieces.length >= 3) return;
+        pieces.push(button.dataset.pbPiece);
+        round().querySelector('.pb-answer').textContent = pieces.join(' ');
+    }));
+    all('[data-pb-undo]').forEach((button) => button.addEventListener('click', () => {
+        if (state.done[2].includes(state.rounds[2])) return;
+        pieces.pop();
+        round().querySelector('.pb-answer').textContent = pieces.join(' ') || 'Choose your first word';
+    }));
+    all('[data-pb-check]').forEach((button) => button.addEventListener('click', () => {
+        const current = round();
+        const value = state.tab === 2 ? pieces.join(' ') : current.querySelector('select').value;
+        if (state.done[state.tab].includes(state.rounds[state.tab])) return;
+        const correct = value === current.dataset.answer;
+        current.querySelector('.pb-feedback').textContent = correct ? 'Вот так! Correct. Listen and repeat, or click Next.' : 'Not quite. Try again.';
+        if (correct) {
+            current.querySelector('.pb-build-audio').hidden = false;
+            const reply = current.querySelector('[data-pb-reply]');
+            if (reply) {
+                reply.hidden = false;
+                current.querySelector('[data-pb-wait]').hidden = true;
+            }
+            mark(state.rounds[state.tab]);
+        }
+    }));
+    all('[data-pb-preview]').forEach((button) => button.addEventListener('click', () => {
+        speak(button.dataset.pbPreview, false);
+    }));
+    all('[data-pb-hint]').forEach((button) => button.addEventListener('click', () => {
+        const hint = button.closest('.pb-round').querySelector('.pb-hint');
+        hint.hidden = !hint.hidden;
+    }));
+    q('[data-pb-prev]').addEventListener('click', () => {
+        if (state.rounds[state.tab] === 0) return;
+        activeAudio = null;
+        window.speechSynthesis?.cancel();
+        state.rounds[state.tab] -= 1;
+        render();
+    });
+    q('[data-pb-next]').addEventListener('click', () => {
+        activeAudio = null;
+        window.speechSynthesis?.cancel();
+        if (state.tab > 0 && state.rounds[state.tab] < totals[state.tab] - 1) {
+            state.rounds[state.tab] += 1;
+        } else if (state.done[state.tab].length === totals[state.tab]) {
+            if (state.tab < 3) state.tab += 1;
+            else {
+                q('.pb-finish').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+        } else {
+            const next = Array.from({ length: totals[state.tab] }, (_, index) => index).find((index) => !state.done[state.tab].includes(index));
+            state.rounds[state.tab] = next;
+        }
+        render();
+    });
+    q('[data-pb-reset]').addEventListener('click', () => {
+        if (!confirm('Reset progress for this tab only?')) return;
+        activeAudio = null;
+        window.speechSynthesis?.cancel();
+        state.done[state.tab] = [];
+        state.rounds[state.tab] = 0;
+        checkbox.checked = false;
+        checkbox.dispatchEvent(new Event('change'));
+        render();
+    });
+    q('[data-pb-complete]').addEventListener('click', () => {
+        if (!totals.every((total, index) => state.done[index].length === total)) return;
+        checkbox.checked = true;
+        checkbox.dispatchEvent(new Event('change'));
+        update();
+    });
+    render();
+})();
+
+// PRACTICE 3 — Sentence Construction Studio
+(() => {
+    const root = document.querySelector('#practice-3.sc-studio');
+    if (!root) return;
+    const q = (s) => root.querySelector(s);
+    const all = (s) => [...root.querySelectorAll(s)];
+    const key = 'alphabet-studio-v1';
+    const totals = [all('[data-sc-discover]').length, 10, 8, 10];
+    let state = { tab: 0, rounds: [0,0,0,0], done: [[],[],[],[]] };
+    try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved && Array.isArray(saved.done) && saved.done.length === 4) state = saved;
+    } catch (error) { console.warn(error); }
+    let pieces = [];
+    let activeAudio;
+    const checkbox = q('.mark-complete');
+    const status = q('.sc-status');
+    const current = () => q(`[data-sc-panel="${state.tab}"] [data-sc-round="${state.rounds[state.tab]}"]`);
+    function save() {
+        try { localStorage.setItem(key, JSON.stringify(state)); } catch (error) { console.warn(error); }
+    }
+    function update() {
+        all('[data-sc-tab]').forEach((button, i) => {
+            button.setAttribute('aria-pressed', String(i === state.tab));
+            button.querySelector('span').textContent = state.done[i].length === totals[i] ? '★' : '☆';
+        });
+        status.textContent = `${state.done[state.tab].length} of ${totals[state.tab]} completed` + (state.tab ? ` · Exercise ${state.rounds[state.tab]+1} of ${totals[state.tab]}` : '');
+        q('.sc-finish').hidden = !totals.every((n,i) => state.done[i].length === n);
+        q('[data-sc-prev]').disabled = state.tab === 0 ? q('[data-sc-collection]').selectedIndex === 0 : state.rounds[state.tab] === 0;
+        save();
+    }
+    function mark(value) {
+        if (!state.done[state.tab].includes(value)) state.done[state.tab].push(value);
+        update();
+    }
+    function speak(text, slow = false) {
+        if (!window.speechSynthesis) { status.textContent = 'Audio unavailable in this browser.'; return; }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        activeAudio = utterance;
+        utterance.lang = 'ru-RU';
+        utterance.rate = slow ? .68 : .86;
+        const voice = window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('ru'));
+        if (voice) utterance.voice = voice;
+        utterance.onerror = () => { if (activeAudio === utterance) status.textContent = 'Audio could not play. Try again.'; };
+        window.speechSynthesis.speak(utterance);
+    }
+    function collection() {
+        all('[data-sc-group]').forEach(group => { group.hidden = group.dataset.scGroup !== q('[data-sc-collection]').value; });
+        update();
+    }
+    function render() {
+        pieces = [];
+        all('[data-sc-panel]').forEach(panel => { panel.hidden = Number(panel.dataset.scPanel) !== state.tab; });
+        all('[data-sc-round]').forEach(round => { round.hidden = round !== current(); });
+        all('[data-sc-discover]').forEach(button => {
+            button.classList.toggle('is-done', state.done[0].includes(button.dataset.scDiscover));
+            button.setAttribute('aria-pressed','false');
+        });
+        const round = current();
+        if (round) {
+            const done = state.done[state.tab].includes(state.rounds[state.tab]);
+            round.querySelector('.sc-answer').textContent = done ? round.dataset.answer.split('|').join(' ') : 'Choose your first word';
+            round.querySelector('[data-sc-result]').hidden = !done;
+            round.querySelector('[data-sc-hintbox]').hidden = true;
+            round.querySelector('.sc-feedback').textContent = done ? 'Вот так! Listen and repeat, or click Next.' : '';
+            round.querySelectorAll('[data-sc-piece]').forEach(button => { button.disabled = done; button.classList.remove('is-used'); });
+        }
+        collection();
+    }
+    all('[data-sc-tab]').forEach(button => button.addEventListener('click', () => { state.tab = Number(button.dataset.scTab); render(); }));
+    q('[data-sc-collection]').addEventListener('change', collection);
+    all('[data-sc-discover]').forEach(button => button.addEventListener('click', () => {
+        speak(button.dataset.scDiscover);
+        button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+        button.classList.add('is-done');
+        mark(button.dataset.scDiscover);
+    }));
+    all('[data-sc-audio]').forEach(button => button.addEventListener('click', () => speak(button.dataset.scAudio, button.hasAttribute('data-sc-slow'))));
+    all('[data-sc-piece]').forEach(button => button.addEventListener('click', () => {
+        pieces.push(button);
+        button.disabled = true;
+        button.classList.add('is-used');
+        speak(button.dataset.scPiece);
+        current().querySelector('.sc-answer').textContent = pieces.map(b => b.dataset.scPiece).join(' ');
+    }));
+    all('[data-sc-undo]').forEach(button => button.addEventListener('click', () => {
+        const last = pieces.pop();
+        if (!last) return;
+        last.disabled = false;
+        last.classList.remove('is-used');
+        current().querySelector('.sc-answer').textContent = pieces.map(b => b.dataset.scPiece).join(' ') || 'Choose your first word';
+    }));
+    all('[data-sc-hint]').forEach(button => button.addEventListener('click', () => {
+        const hint = current().querySelector('[data-sc-hintbox]');
+        hint.hidden = !hint.hidden;
+    }));
+    all('[data-sc-check]').forEach(button => button.addEventListener('click', () => {
+        const round = current();
+        if (state.done[state.tab].includes(state.rounds[state.tab])) return;
+        if (pieces.map(b => b.dataset.scPiece).join('|') !== round.dataset.answer) {
+            round.querySelector('.sc-feedback').textContent = 'Not quite. Use Undo or Hint and try again.';
+            return;
+        }
+        mark(state.rounds[state.tab]);
+        render();
+    }));
+    q('[data-sc-prev]').addEventListener('click', () => {
+        if (state.tab === 0) { q('[data-sc-collection]').selectedIndex--; collection(); }
+        else if (state.rounds[state.tab] > 0) { state.rounds[state.tab]--; render(); }
+    });
+    q('[data-sc-next]').addEventListener('click', () => {
+        if (state.tab === 0 && q('[data-sc-collection]').selectedIndex < 5) { q('[data-sc-collection]').selectedIndex++; collection(); return; }
+        if (state.tab > 0 && state.rounds[state.tab] < totals[state.tab]-1) { state.rounds[state.tab]++; render(); return; }
+        if (state.done[state.tab].length === totals[state.tab] && state.tab < 3) { state.tab++; render(); return; }
+        if (state.done[state.tab].length < totals[state.tab]) { status.textContent = 'Finish the remaining cards or exercises before completing this tab.'; return; }
+        q('.sc-finish').scrollIntoView({block:'nearest',behavior:'smooth'});
+    });
+    q('[data-sc-reset]').addEventListener('click', () => {
+        if (!confirm('Reset this tab only?')) return;
+        state.done[state.tab] = [];
+        state.rounds[state.tab] = 0;
+        checkbox.checked = false;
+        checkbox.dispatchEvent(new Event('change'));
+        render();
+    });
+    render();
+})();
+
+// Activity 4 — classroom vocabulary workshop.
+(() => {
+    const root = document.getElementById('practice-4');
+    if (!root?.classList.contains('vc-classroom')) return;
+    const q = selector => root.querySelector(selector);
+    const all = selector => [...root.querySelectorAll(selector)];
+    const key = 'alphabet-classroom-v1';
+    const fresh = () => ({group: 0, tab: 0, round: 0, done: {}});
+    let state = fresh();
+    try {
+        state = JSON.parse(localStorage.getItem(key)) || fresh();
+    } catch (error) {
+        console.warn('Vocabulary progress unavailable.', error);
+    }
+    const checkbox = q('.mark-complete');
+    const totals = [12, 12, 12, 12];
+    let audio;
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify(state));
+        } catch (error) {
+            console.warn('Vocabulary progress could not be saved.', error);
+        }
+    }
+    function done(group = state.group, tab = state.tab) {
+        const id = `${group}-${tab}`;
+        return state.done[id] ||= [];
+    }
+    function groupComplete(group) {
+        return totals.every((total, tab) => done(group, tab).length === total);
+    }
+    function panel() {
+        return q(`[data-vc-panel="${state.group}-${state.tab}"]`);
+    }
+    function round() {
+        return panel().querySelector(`[data-vc-round="${state.round}"]`);
+    }
+    function speak(text, slow = false) {
+        if (!window.speechSynthesis) {
+            q('.vc-count').textContent = 'Russian audio is unavailable in this browser.';
+            return;
+        }
+        window.speechSynthesis.cancel();
+        audio = new SpeechSynthesisUtterance(text);
+        audio.lang = 'ru-RU';
+        audio.rate = slow ? .68 : .86;
+        const voices = speechSynthesis.getVoices().filter(voice => voice.lang.toLowerCase().startsWith('ru'));
+        const voice = voices.find(voice => /irina|milena|female|svetlana/i.test(voice.name)) || voices[0];
+        if (voice) audio.voice = voice;
+        audio.onerror = event => {
+            if (event.error !== 'interrupted' && event.error !== 'canceled') q('.vc-count').textContent = 'Audio could not play. Try again.';
+        };
+        speechSynthesis.speak(audio);
+    }
+    function update() {
+        all('[data-vc-group]').forEach(button => {
+            const group = Number(button.dataset.vcGroup);
+            button.setAttribute('aria-pressed', String(group === state.group));
+            button.querySelector('.vc-star').textContent = groupComplete(group) ? '★' : '☆';
+        });
+        all('[data-vc-tab]').forEach(button => {
+            const tab = Number(button.dataset.vcTab);
+            button.setAttribute('aria-pressed', String(tab === state.tab));
+            button.textContent = ['Discover','Match','Listen','Apply'][tab] + (done(state.group, tab).length === 12 ? ' ★' : '');
+        });
+        q('.vc-title').textContent = q(`[data-vc-group="${state.group}"] strong`).textContent;
+        q('.vc-count').textContent = `${done().length}/12 completed · ${state.tab === 0 ? 'Set' : 'Question'} ${state.round + 1} of ${state.tab === 0 ? 2 : 12}`;
+        q('[data-vc-prev]').disabled = state.group === 0 && state.tab === 0 && state.round === 0;
+        q('.vc-finish').hidden = !Array.from({length: 6}, (_, i) => i).every(groupComplete);
+        save();
+    }
+    function render() {
+        all('[data-vc-panel]').forEach(item => { item.hidden = item !== panel(); });
+        panel().querySelectorAll('[data-vc-round]').forEach(item => { item.hidden = item !== round(); });
+        panel().querySelectorAll('[data-vc-flip]').forEach(button => {
+            button.setAttribute('aria-pressed', 'false');
+            button.classList.toggle('is-done', done().includes(Number(button.dataset.vcFlip)));
+        });
+        if (state.tab !== 0) {
+            const current = round();
+            const complete = done().includes(state.round);
+            current.querySelectorAll('[data-vc-choice]').forEach(button => {
+                button.disabled = complete;
+                button.classList.toggle('is-done', complete && button.dataset.vcChoice === current.dataset.answer);
+            });
+            current.querySelector('[data-vc-result]').hidden = !complete;
+            current.querySelector('[data-vc-hintbox]').hidden = true;
+            current.querySelector('.vc-feedback').textContent = complete ? 'Вот так! Listen and repeat, then click Next.' : '';
+        }
+        update();
+    }
+    all('[data-vc-group]').forEach(button => button.addEventListener('click', () => {
+        state.group = Number(button.dataset.vcGroup);
+        state.tab = 0;
+        state.round = 0;
+        render();
+    }));
+    all('[data-vc-tab]').forEach(button => button.addEventListener('click', () => {
+        state.tab = Number(button.dataset.vcTab);
+        state.round = 0;
+        render();
+    }));
+    all('[data-vc-flip]').forEach(button => button.addEventListener('click', () => {
+        const index = Number(button.dataset.vcFlip);
+        button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+        speak(button.dataset.word);
+        if (!done().includes(index)) done().push(index);
+        button.classList.add('is-done');
+        update();
+    }));
+    all('[data-vc-choice]').forEach(button => button.addEventListener('click', () => {
+        if (button.dataset.vcChoice !== round().dataset.answer) {
+            round().querySelector('.vc-feedback').textContent = 'Not quite. Try again or use Hint.';
+            return;
+        }
+        if (!done().includes(state.round)) done().push(state.round);
+        render();
+    }));
+    all('[data-vc-audio]').forEach(button => button.addEventListener('click', () => speak(button.dataset.vcAudio, button.hasAttribute('data-slow'))));
+    all('[data-vc-hint]').forEach(button => button.addEventListener('click', () => {
+        const hint = round().querySelector('[data-vc-hintbox]');
+        hint.hidden = !hint.hidden;
+    }));
+    q('[data-vc-next]').addEventListener('click', () => {
+        const last = state.tab === 0 ? 1 : 11;
+        if (state.round < last) state.round++;
+        else if (done().length < 12) {
+            q('.vc-count').textContent = 'Complete the remaining items in this tab first.';
+            return;
+        } else if (state.tab < 3) {
+            state.tab++;
+            state.round = 0;
+        } else if (state.group < 5) {
+            state.group++;
+            state.tab = 0;
+            state.round = 0;
+        }
+        render();
+    });
+    q('[data-vc-prev]').addEventListener('click', () => {
+        if (state.round > 0) state.round--;
+        else if (state.tab > 0) {
+            state.tab--;
+            state.round = state.tab === 0 ? 1 : 11;
+        } else if (state.group > 0) {
+            state.group--;
+            state.tab = 3;
+            state.round = 11;
+        }
+        render();
+    });
+    q('[data-vc-reset]').addEventListener('click', () => {
+        if (!confirm('Reset all six vocabulary collections?')) return;
+        state = fresh();
+        checkbox.checked = false;
+        checkbox.dispatchEvent(new Event('change'));
+        render();
+    });
+    render();
 })();
