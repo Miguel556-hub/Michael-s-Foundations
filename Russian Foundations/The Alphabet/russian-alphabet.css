@@ -2082,102 +2082,102 @@ h1 {
 }
 
 /* Lesson 6 — Deep Teal and Champagne Gold */
-#lesson-6 {
+#lesson-7 {
     --six-teal: #00565e;
     --six-gold: #f2d9a0;
     border-color: var(--six-teal);
 }
-#lesson-6 .alphabet-six-header {
+#lesson-7 .alphabet-six-header {
     background: var(--six-teal);
     color: white;
     border-radius: 12px;
     padding: 24px;
     text-align: center;
 }
-#lesson-6 .alphabet-six-header h2,
-#lesson-6 .alphabet-six-header p {
+#lesson-7 .alphabet-six-header h2,
+#lesson-7 .alphabet-six-header p {
     color: var(--six-gold);
 }
-#lesson-6 h3 {
+#lesson-7 h3 {
     color: var(--six-teal);
     margin-top: 24px;
 }
-#lesson-6 .alphabet-six-chart {
+#lesson-7 .alphabet-six-chart {
     display: grid;
     grid-template-columns: repeat(11, minmax(0, 1fr));
     gap: 8px;
     margin: 16px 0;
 }
-#lesson-6 .six-letter {
+#lesson-7 .six-letter {
     font: bold 1.65rem 'Times New Roman', serif;
     padding: 12px 2px;
     border: 0;
     border-radius: 8px;
     cursor: pointer;
 }
-#lesson-6 .six-vowel {
+#lesson-7 .six-vowel {
     background: #8c2334;
     color: white;
 }
-#lesson-6 .six-consonant {
+#lesson-7 .six-consonant {
     background: #204a87;
     color: white;
 }
-#lesson-6 .six-sign {
+#lesson-7 .six-sign {
     background: #f2d9a0;
     color: #302414;
 }
-#lesson-6 .alphabet-six-legend {
+#lesson-7 .alphabet-six-legend {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
 }
-#lesson-6 .alphabet-six-legend span {
+#lesson-7 .alphabet-six-legend span {
     padding: 6px 12px;
     border-radius: 6px;
 }
-#lesson-6 .alphabet-six-signs,
-#lesson-6 .alphabet-six-words {
+#lesson-7 .alphabet-six-signs,
+#lesson-7 .alphabet-six-words {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     margin: 16px 0;
 }
-#lesson-6 .alphabet-six-signs article,
-#lesson-6 .alphabet-six-achievement,
-#lesson-6 .six-word {
+#lesson-7 .alphabet-six-signs article,
+#lesson-7 .alphabet-six-achievement,
+#lesson-7 .six-word {
     background: #fffdf6;
     color: #20383a;
     border: 1px solid var(--six-teal);
     border-radius: 10px;
     padding: 16px;
 }
-#lesson-6 .alphabet-six-achievement {
+#lesson-7 .alphabet-six-achievement {
     margin: 20px 0;
     border-left: 6px solid var(--six-teal);
 }
-#lesson-6 .six-word {
+#lesson-7 .six-word {
     text-align: center;
 }
-#lesson-6 .six-word:last-child:nth-child(odd) {
+#lesson-7 .six-word:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     width: calc((100% - 12px) / 2);
     justify-self: center;
     box-sizing: border-box;
 }
-#lesson-6 .six-word h4 {
+#lesson-7 .six-word h4 {
     font: bold 2rem 'Times New Roman', serif;
     margin: 0 0 12px;
     color: var(--six-teal);
 }
-#lesson-6 .six-word-buttons {
+#lesson-7 .six-word-buttons {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
 }
-#lesson-6 .six-word-buttons button,
-#lesson-6 .six-reset {
+#lesson-7 .six-word-buttons button,
+#lesson-7 .six-reset {
     background: var(--six-teal);
     color: white;
     border: 0;
@@ -2185,29 +2185,29 @@ h1 {
     padding: 9px 14px;
     cursor: pointer;
 }
-#lesson-6 .six-word-buttons .six-reveal {
+#lesson-7 .six-word-buttons .six-reveal {
     background: var(--six-gold);
     color: #20383a;
 }
-#lesson-6 .six-word p {
+#lesson-7 .six-word p {
     margin: 10px 0 0;
     font-weight: bold;
 }
-#lesson-6 button:focus-visible {
+#lesson-7 button:focus-visible {
     outline: 3px solid #b58a35;
     outline-offset: 3px;
 }
 @media (max-width: 700px) {
-    #lesson-6 .alphabet-six-chart {
+    #lesson-7 .alphabet-six-chart {
         grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 }
 @media (max-width: 420px) {
-    #lesson-6 .alphabet-six-signs,
-    #lesson-6 .alphabet-six-words {
+    #lesson-7 .alphabet-six-signs,
+    #lesson-7 .alphabet-six-words {
         grid-template-columns: 1fr;
     }
-    #lesson-6 .six-word:last-child:nth-child(odd) {
+    #lesson-7 .six-word:last-child:nth-child(odd) {
         width: 100%;
     }
 }
@@ -4051,4 +4051,1295 @@ h1 {
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
+}
+
+
+/* SOUND LABORATORY — independent Lesson 6 workstation */
+.sound-lab-entry {
+    margin: 24px 0;
+    padding: 24px;
+    border-radius: 14px;
+    background: linear-gradient(120deg, #16102c, #16374e);
+    color: white;
+    border: 1px solid #52d9ef;
+}
+.sound-lab-entry h3 {
+    color: #ffce69;
+    margin: 0;
+}
+#sound-lab {
+    width: min(1480px, 98vw);
+    max-width: 98vw;
+    max-height: 96vh;
+    padding: 0;
+    border: 1px solid #71648f;
+    border-radius: 14px;
+    background: #100b22;
+    color: #fff;
+    overflow: auto;
+}
+#sound-lab::backdrop {
+    background: rgba(5, 4, 16, .85);
+}
+.sound-lab-scene {
+    min-height: min(82vh, 850px);
+    padding: clamp(16px, 2.5vw, 36px);
+    background: url('../../Images/the-alphabet/sound-laboratory-landing.png') center top / cover no-repeat;
+}
+.sound-lab-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 24px;
+    background: rgba(10, 8, 25, .75);
+    border-radius: 10px;
+    padding: 12px;
+}
+.sound-lab-icon {
+    width: clamp(50px, 8vw, 105px);
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 8px #00cfff);
+}
+.sound-lab-header h2 {
+    font: bold clamp(24px, 3.5vw, 54px)/1.1 Georgia, serif;
+    color: #ffd16b;
+    text-shadow: 2px 3px 3px #000;
+    margin: 0;
+}
+.sound-lab-header p {
+    font: italic bold clamp(15px, 2vw, 28px) Georgia, serif;
+    margin: 5px 0 0;
+    text-shadow: 1px 2px 3px #000;
+}
+#sound-lab-close {
+    margin-left: auto;
+    font-size: 26px;
+}
+.sound-lab-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(0, 3fr);
+    gap: 12px;
+    align-items: start;
+}
+.sound-lab-stations,
+.sound-lab-workstation {
+    background: rgba(8, 5, 22, .82);
+    border: 1px solid #c4a5dc;
+    border-radius: 18px;
+    padding: clamp(12px, 2vw, 24px);
+}
+.sound-lab-stations {
+    display: grid;
+    gap: 12px;
+}
+#sound-lab button {
+    color: #fff;
+    background: #111226;
+    border: 1px solid #77758c;
+}
+#sound-lab button:hover,
+#sound-lab button:focus-visible {
+    background: #30334e;
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+#sound-lab .sound-lab-station {
+    position: relative;
+    text-align: left;
+    padding: 12px 32px 12px 12px;
+    border-color: var(--station-color);
+    border-radius: 10px;
+    background: rgba(9, 5, 24, .75);
+}
+.sound-lab-station span:first-child {
+    display: block;
+    color: var(--station-color);
+    font-weight: normal;
+}
+.sound-lab-station strong {
+    display: block;
+    font-weight: normal;
+}
+.sound-lab-star {
+    position: absolute;
+    right: 10px;
+    top: 12px;
+    color: var(--station-color);
+}
+.cyan, .sound-lab-workstation[data-color="cyan"] {
+    --station-color: #00efff;
+}
+.violet, .sound-lab-workstation[data-color="violet"] {
+    --station-color: #eda8ff;
+}
+.amber, .sound-lab-workstation[data-color="amber"] {
+    --station-color: #ffe348;
+}
+#sound-lab .sound-lab-station[aria-pressed="true"] {
+    animation: sound-lab-pulse 2.5s ease-in-out infinite;
+    background: #24243b;
+}
+.sound-lab-workstation {
+    border-color: var(--station-color);
+}
+.sound-lab-kicker {
+    color: var(--station-color);
+    margin: 0 0 12px;
+}
+.sound-lab-tabs,
+.sound-lab-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+#sound-lab .sound-lab-tabs button[aria-pressed="true"] {
+    background: var(--station-color);
+    color: #111226;
+    border-color: var(--station-color);
+}
+.sound-lab-display {
+    margin: 12px 0;
+    padding: 20px;
+    background: rgba(12, 18, 35, .94);
+    border-radius: 12px;
+    text-align: center;
+}
+.sound-lab-display h3 {
+    color: var(--station-color);
+    font-size: clamp(20px, 2vw, 30px);
+    margin: 0 0 16px;
+}
+.sound-lab-demo {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+.sound-lab-demo span {
+    font: bold clamp(24px, 3vw, 42px) 'Times New Roman', serif;
+    padding: 10px 16px;
+    background: #16394d;
+    color: #5ce8ff;
+    border-radius: 10px;
+}
+.sound-lab-demo span:last-child {
+    background: #54401a;
+    color: #ffcf55;
+}
+.sound-lab-wave {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 70px;
+    margin: 12px auto;
+    max-width: 420px;
+}
+.sound-lab-wave i {
+    width: 5px;
+    height: var(--amplitude);
+    border-radius: 6px;
+    background: linear-gradient(#f18bff, #00dfff, #ffcf55);
+    animation: sound-lab-wave 1.4s ease-in-out infinite alternate;
+    animation-delay: var(--delay);
+}
+.sound-lab-preview, #sound-lab-status {
+    color: #c2c8dd;
+    font-size: .85rem;
+}
+.sound-lab-controls button:first-child {
+    margin-right: auto;
+}
+#sound-lab button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+@keyframes sound-lab-pulse {
+    50% { box-shadow: 0 0 14px var(--station-color); }
+}
+@keyframes sound-lab-wave {
+    from { transform: scaleY(.25); }
+    to { transform: scaleY(1); }
+}
+@media (max-width: 760px) {
+    .sound-lab-layout { grid-template-columns: 1fr; }
+    .sound-lab-scene { min-height: 85vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #sound-lab * { animation: none !important; }
+}
+
+
+/* SOUND LABORATORY — illustrated entrance */
+.sound-lab-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    background: radial-gradient(ellipse at 20% 50%, #23345c, #100c24 72%);
+    box-shadow: 0 5px 18px #17112b30;
+}
+.sound-lab-entry-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    animation: sound-lab-entry-float 5s ease-in-out infinite;
+}
+#lesson-7 .sound-lab-entry-copy h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+    line-height: 1.2;
+    color: #80e8df;
+}
+.sound-lab-entry-copy p {
+    color: #e2eafc;
+}
+#sound-lab-open {
+    background: #10364c;
+    border: 1px solid #52eaff;
+    color: #d8faff;
+    box-shadow: 0 0 12px #32c9f340;
+    transition: background .2s ease, box-shadow .2s ease;
+}
+#sound-lab-open:hover,
+#sound-lab-open:focus-visible {
+    background: #18536c;
+    box-shadow: 0 0 18px #32c9f380;
+}
+@keyframes sound-lab-entry-float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+@media (max-width: 700px) {
+    .sound-lab-entry {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sound-lab-entry-art {
+        animation: none;
+    }
+}
+
+/* Sound Laboratory instructional cards */
+#sound-lab .lab-item[hidden], #sound-lab .lab-reveal[hidden] {
+    display: none !important;
+}
+.lab-item {
+    padding: 18px;
+    border: 1px solid var(--station-color);
+    border-radius: 18px;
+    background: radial-gradient(ellipse at top, #26365a, #101326 75%);
+}
+.lab-topic {
+    color: var(--station-color);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+}
+.lab-word {
+    font: bold clamp(32px, 5vw, 66px)/1.3 Georgia, serif;
+    color: #e7fbff;
+    text-shadow: 0 0 18px #49cce877;
+    margin: 18px 0;
+}
+.lab-audio, .lab-choices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px 0;
+}
+.lab-guide {
+    background: #202b45;
+    padding: 14px;
+    border-left: 4px solid var(--station-color);
+    text-align: left;
+}
+.lab-reveal {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 12px;
+    background: #152a3e;
+    animation: lab-reveal-in .55s ease-out;
+}
+.lab-transform {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    font: bold clamp(24px, 4vw, 48px) Georgia, serif;
+}
+.lab-transform strong {
+    color: var(--station-color);
+    text-shadow: 0 0 16px var(--station-color);
+    animation: sound-lab-pulse 2s infinite;
+    padding: 10px;
+    border-radius: 12px;
+}
+#sound-lab button.lab-correct {
+    background: #14563f;
+    border-color: #8bffc0;
+    opacity: 1;
+}
+.lab-feedback {
+    color: #ffe49b;
+    min-height: 1.5em;
+}
+@keyframes lab-reveal-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Direct vowel discovery */
+.lab-item {
+    position: relative;
+}
+.lab-picture {
+    float: left;
+    width: 100px;
+    height: 110px;
+    margin: 0 12px 8px 0;
+}
+.lab-direct {
+    clear: both;
+    animation: none;
+}
+.lab-vowels {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+.lab-vowel {
+    display: grid;
+    gap: 6px;
+    min-width: 85px;
+    padding: 12px;
+    border: 1px solid #70c9ff;
+    border-radius: 12px;
+    color: #70c9ff;
+}
+.lab-vowel strong {
+    font: bold 36px Georgia, serif;
+}
+.lab-vowel.lab-stressed {
+    color: #ffdb64;
+    border-color: #ffdb64;
+}
+.lab-reviewed [data-lab-reveal] {
+    opacity: .65;
+}
+
+/* Keep Russian words intact; position stress marks without font fallback gaps. */
+.lab-word {
+    font-family: "Times New Roman", serif;
+    letter-spacing: normal;
+    word-spacing: normal;
+    white-space: nowrap;
+}
+.lab-accented {
+    position: relative;
+}
+.lab-accented::after {
+    content: "";
+    position: absolute;
+    width: .19em;
+    height: .045em;
+    border-radius: 2px;
+    background: currentColor;
+    top: .15em;
+    left: 50%;
+    transform: translateX(-30%) rotate(-35deg);
+    pointer-events: none;
+}
+
+/* Sound Transformer — prominent English vocabulary meaning */
+#sound-lab .lab-english-meaning {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #f2f7ff;
+}
+
+/* Embedded photographic vocabulary tiles */
+#sound-lab .lab-photo {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 10px;
+    padding: 3px;
+}
+
+/* Sound Laboratory — distinct sound instruments */
+.lab-scan, .lab-twins {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+.lab-scan span, .lab-twins span {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    min-width: 120px;
+    border: 1px solid var(--station-color);
+    border-radius: 12px;
+    background: #101b30;
+    color: var(--station-color);
+}
+.lab-scan strong, .lab-twins strong {
+    font: bold 42px Georgia, serif;
+}
+.lab-twins span {
+    border-radius: 40px;
+    box-shadow: inset 0 0 18px #ffffff15;
+}
+.lab-question {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   LEARN — RAISED LETTER TILES (LESSONS 1–5)
+   ============================================================ */
+#lesson-1 {
+    --letter-tile-top: #ad4354;
+    --letter-tile-bottom: #651020;
+}
+
+#lesson-2 {
+    --letter-tile-top: #3978b6;
+    --letter-tile-bottom: #12396c;
+}
+
+#lesson-3 {
+    --letter-tile-top: #32846b;
+    --letter-tile-bottom: #104735;
+}
+
+#lesson-4 {
+    --letter-tile-top: #8753aa;
+    --letter-tile-bottom: #43216b;
+}
+
+#lesson-5 {
+    --letter-tile-top: #435b78;
+    --letter-tile-bottom: #122237;
+}
+
+.alphabet-block .alphabet-tile {
+    color: #ffffff;
+    background: linear-gradient(180deg, var(--letter-tile-top), var(--letter-tile-bottom));
+    border-color: var(--letter-tile-bottom);
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.45),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.15),
+        0 4px 0 var(--letter-tile-bottom),
+        0 6px 8px rgba(0, 0, 0, 0.25);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.alphabet-block .alphabet-tile .alphabet-star {
+    color: #efc35c;
+}
+
+.alphabet-block .alphabet-tile:hover,
+.alphabet-block .alphabet-tile[aria-expanded="true"] {
+    background: var(--block-crimson);
+    color: #ffffff;
+    border-color: var(--block-gold);
+}
+
+.alphabet-block .alphabet-tile[aria-expanded="true"] .alphabet-star {
+    color: #f4d597;
+}
+
+
+/* ============================================================
+   LEARN — LESSON 7: ALPHABET ACHIEVEMENT DISPLAY
+   ============================================================ */
+#lesson-7 {
+    background: #fffdf8;
+    border-color: #b49b64;
+}
+
+#lesson-7 .alphabet-six-header {
+    background: linear-gradient(135deg, #126b73, #032e39);
+    border: 1px solid #b49b64;
+    box-shadow: inset 0 0 0 5px #073f48, inset 0 0 0 6px #d9b86c, 0 4px 9px #00000024;
+}
+
+#lesson-7 .alphabet-six-header h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+    color: #ffe2a0;
+}
+
+#lesson-7 .alphabet-six-header p[lang="ru"] {
+    font-family: Georgia, serif;
+    font-size: 1.2rem;
+    color: #fff5d9;
+}
+
+#lesson-7 .alphabet-six-legend {
+    justify-content: center;
+}
+
+#lesson-7 .six-vowel {
+    --six-tile-top: #ad4354;
+    --six-tile-bottom: #701426;
+    color: #ffffff;
+}
+
+#lesson-7 .six-consonant {
+    --six-tile-top: #3978b6;
+    --six-tile-bottom: #15345e;
+    color: #ffffff;
+}
+
+#lesson-7 .six-sign {
+    --six-tile-top: #fff0bd;
+    --six-tile-bottom: #c69a43;
+    color: #49310d;
+}
+
+#lesson-7 .six-letter,
+#lesson-7 .alphabet-six-legend span {
+    background: linear-gradient(180deg, var(--six-tile-top), var(--six-tile-bottom));
+    border: 1px solid var(--six-tile-bottom);
+    box-shadow: inset 0 1px 2px #ffffff66, inset 0 0 0 2px #ffffff26, 0 3px 0 var(--six-tile-bottom), 0 5px 7px #00000030;
+}
+
+#lesson-7 .six-letter {
+    transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+}
+
+#lesson-7 .six-letter:hover {
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+}
+
+#lesson-7 .six-letter:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 1px 3px #00000033, 0 1px 2px #00000030;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #lesson-7 .six-letter {
+        transition: none;
+    }
+}
+
+
+/* ==========================================
+   BUILD — GRADIENT NAVIGATION BUTTONS
+========================================== */
+
+#exercise-1 .match-tabs button {
+    background: linear-gradient(180deg, #f1f8ef, #c4d9c6);
+    color: #294b35;
+    border-color: #789780;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.20);
+    transition: filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+#exercise-1 .match-tabs button[aria-pressed="true"] {
+    background: linear-gradient(180deg, #638b70, #294b35);
+    color: #ffffff;
+    border-color: #294b35;
+}
+
+#exercise-1 .match-tabs button:hover {
+    filter: brightness(1.07);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+
+#exercise-1 .match-tabs button:focus-visible {
+    outline: 2px solid #294b35;
+    outline-offset: 3px;
+}
+
+#exercise-1 .match-tabs button .match-star {
+    color: #946510;
+}
+
+#exercise-1 .match-tabs button[aria-pressed="true"] .match-star {
+    color: #ffda77;
+}
+
+#exercise-2 .syll-tabs button {
+    background: linear-gradient(180deg, #f1f8ff, #c5dbee);
+    color: #254560;
+    border-color: #7799b5;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.20);
+    transition: filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+#exercise-2 .syll-tabs button[aria-pressed="true"] {
+    background: linear-gradient(180deg, #477da8, #254560);
+    color: #ffffff;
+    border-color: #254560;
+}
+
+#exercise-2 .syll-tabs button:hover {
+    filter: brightness(1.07);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+
+#exercise-2 .syll-tabs button:focus-visible {
+    outline: 2px solid #254560;
+    outline-offset: 3px;
+}
+
+#exercise-2 .syll-tabs button .syll-star {
+    color: #946510;
+}
+
+#exercise-2 .syll-tabs button[aria-pressed="true"] .syll-star {
+    color: #ffda77;
+}
+
+#exercise-3 .poss-tabs button {
+    background: linear-gradient(180deg, #f9f3ff, #ddcce9);
+    color: #4b325f;
+    border-color: #a18bb6;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.20);
+    transition: filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+#exercise-3 .poss-tabs button[aria-pressed="true"] {
+    background: linear-gradient(180deg, #896aa4, #4b325f);
+    color: #ffffff;
+    border-color: #4b325f;
+}
+
+#exercise-3 .poss-tabs button:hover {
+    filter: brightness(1.07);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+
+#exercise-3 .poss-tabs button:focus-visible {
+    outline: 2px solid #4b325f;
+    outline-offset: 3px;
+}
+
+#exercise-3 .poss-tabs button .poss-star {
+    color: #946510;
+}
+
+#exercise-3 .poss-tabs button[aria-pressed="true"] .poss-star {
+    color: #ffda77;
+}
+
+
+/* ==========================================
+   PRACTICE 1 — DETECTIVE VISUAL POLISH
+========================================== */
+#practice-1 .detective-tabs button {
+    background: linear-gradient(180deg, #f3dfbc, #c9a574);
+    color: #432714;
+    border-color: #9b784c;
+    box-shadow: 0 4px 7px rgba(67, 39, 20, 0.22);
+    transition: filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+#practice-1 .detective-tabs button[aria-pressed="true"] {
+    background: linear-gradient(180deg, #805735, #432714);
+    color: #fff5df;
+}
+
+#practice-1 .detective-tabs button:hover {
+    filter: brightness(1.08);
+}
+
+#practice-1 .detective-tabs button:focus-visible {
+    outline: 3px solid #805735;
+    outline-offset: 3px;
+}
+
+#practice-1 .detective-clues article {
+    background: linear-gradient(180deg, #f8fbff, #e4edfc);
+    box-shadow: 0 5px 9px rgba(67, 39, 20, 0.19);
+}
+
+#practice-1 .detective-clues article:nth-child(2) {
+    background: linear-gradient(180deg, #fffdf0, #fff2c9);
+}
+
+#practice-1 .detective-clues article:nth-child(3) {
+    background: linear-gradient(180deg, #f5fcf2, #e1f1dc);
+}
+
+#practice-1 .detective-clues article h3 {
+    background: linear-gradient(180deg, #397fcf, #123e85);
+    color: #ffffff;
+}
+
+#practice-1 .detective-clues article:nth-child(2) h3 {
+    background: linear-gradient(180deg, #ffda54, #d5a000);
+    color: #382600;
+}
+
+#practice-1 .detective-clues article:nth-child(3) h3 {
+    background: linear-gradient(180deg, #39843d, #195a25);
+    color: #ffffff;
+}
+
+
+/* ==========================================
+   PRACTICE ACTIVITIES 2–3 — NAVIGATION POLISH
+========================================== */
+
+#practice-2 .pb-tabs {
+    --tab-light: #f0f6fc;
+    --tab-mid: #b9ccdf;
+    --tab-rich: #50799b;
+    --tab-dark: #193952;
+}
+
+#practice-3 .sc-tabs {
+    --tab-light: #f7f1fc;
+    --tab-mid: #d5c3e6;
+    --tab-rich: #8767a6;
+    --tab-dark: #49305f;
+}
+
+#practice-2 .pb-tabs button,
+#practice-3 .sc-tabs button {
+    background: linear-gradient(180deg, var(--tab-light), var(--tab-mid));
+    color: var(--tab-dark);
+    font-weight: 800;
+    box-shadow: 0 4px 6px rgba(23, 34, 53, 0.24);
+    transition: filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+#practice-2 .pb-tabs button[aria-selected="true"],
+#practice-3 .sc-tabs button[aria-pressed="true"] {
+    background: linear-gradient(180deg, var(--tab-rich), var(--tab-dark));
+    color: #ffffff;
+}
+
+#practice-2 .pb-tabs button span,
+#practice-3 .sc-tabs button span {
+    color: #94610c;
+}
+
+#practice-2 .pb-tabs button[aria-selected="true"] span,
+#practice-3 .sc-tabs button[aria-pressed="true"] span {
+    color: #ffda77;
+}
+
+#practice-2 .pb-tabs button:hover,
+#practice-3 .sc-tabs button:hover {
+    filter: brightness(1.07);
+}
+
+#practice-2 .pb-tabs button:focus-visible,
+#practice-3 .sc-tabs button:focus-visible {
+    outline: 2px solid var(--tab-dark);
+    outline-offset: 3px;
+}
+
+
+/* PRACTICE — clear next actions and persistent completion cues */
+@keyframes practice-next-pulse {
+    0%, 100% { box-shadow: 0 0 0 2px #b77913, 0 0 8px #efbc48; }
+    50% { box-shadow: 0 0 0 4px #e3ad36, 0 0 18px #e3ad36; }
+}
+#practice-1 .next-action:not(:disabled),
+#practice-1 [data-case-next]:not([hidden]),
+#practice-1 [data-sort-next]:not([hidden]) {
+    background: linear-gradient(#fff0b4, #e9b74e);
+    color: #39230d;
+    animation: practice-next-pulse 1.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    #practice-1 .next-action:not(:disabled),
+    #practice-1 [data-case-next]:not([hidden]),
+    #practice-1 [data-sort-next]:not([hidden]) {
+        animation: none;
+        box-shadow: 0 0 0 3px #b77913;
+    }
+}
+#practice-phase button[data-pb-tab] span,
+#practice-phase button[data-sc-tab] span,
+#practice-phase button[data-a5-tab] span {
+    font-size: 1.45em;
+    color: #b37a0a;
+}
+#practice-4 .vc-collections button.practice-section-done::after {
+    content: none;
+}
+#practice-4 .vc-collections button.practice-section-done {
+    border-color: #493b30;
+    box-shadow: inset 0 0 0 2px #493b30, 0 3px 5px #0004;
+}
+#practice-4 .vc-collections button[aria-pressed="true"] {
+    outline: 2px solid var(--dark);
+    outline-offset: 2px;
+}
+#practice-4 .vc-star {
+    font-size: 2cqw;
+    line-height: 1;
+}
+#practice-4 .vc-group-status {
+    display: block;
+    font-size: .78cqw;
+    font-weight: 700;
+    color: #384552;
+}
+#practice-4 [data-vc-audio] + [data-vc-audio] {
+    margin-left: .65cqw;
+}
+#practice-4 .vc-overall {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px;
+    color: #493b30;
+}
+#practice-4 .vc-overall-progress {
+    width: min(320px, 90%);
+    accent-color: #493b30;
+}
+#practice-4 .vc-finish:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding: 18px;
+    border: 3px solid #493b30;
+    border-radius: 10px;
+    background: linear-gradient(#fffaf0, #efe1cc);
+    color: #493b30;
+    font-size: 1.15rem;
+}
+#practice-4 .vc-finish input {
+    width: 20px;
+    height: 20px;
+    accent-color: #493b30;
+    vertical-align: middle;
+}
+
+/* Completion revision 2 — visible action and status cues. */
+#practice-1 button.next-action:not(:disabled),
+#practice-1 button[data-case-next]:not([hidden]),
+#practice-1 button[data-sort-next]:not([hidden]) {
+    background: linear-gradient(#fff7ad, #ffbf24) !important;
+    color: #352000 !important;
+    border: 3px solid #9a5800 !important;
+    font-weight: 900;
+    animation: practice-next-pulse 1.1s ease-in-out infinite !important;
+}
+#practice-4 .vc-listen-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 6px 0;
+}
+#practice-4 .vc-listen-controls button {
+    margin: 0 !important;
+}
+#practice-4 .vc-collections button.practice-section-done {
+    border: 3px solid #493b30 !important;
+    box-shadow: 0 3px 7px #0005 !important;
+}
+#practice-4 .vc-collections .vc-star {
+    font-size: clamp(22px, 2.5cqw, 38px) !important;
+    color: #926000;
+}
+#practice-4 .vc-group-status {
+    font-size: clamp(11px, .9cqw, 15px);
+    font-weight: 900;
+}
+#practice-4 .vc-overall {
+    background: #faf4e9;
+    border: 2px solid #8c7865;
+    border-radius: 9px;
+    font-size: 18px;
+    font-weight: 800;
+    margin-top: 12px;
+}
+#practice-4 .vc-finish:not([hidden]) {
+    margin-top: 12px;
+    min-height: 75px;
+}
+@media (prefers-reduced-motion: reduce) {
+    #practice-1 button.next-action:not(:disabled),
+    #practice-1 button[data-case-next]:not([hidden]),
+    #practice-1 button[data-sort-next]:not([hidden]) {
+        animation: none !important;
+        outline: 3px solid #d38b00;
+    }
+}
+
+/* Activity 5 only: completion directly below the workspace. */
+#practice-5 > .a5-finish:not([hidden]) {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border: 1px solid #b69a60;
+    border-radius: 8px;
+    background: #fff8e8;
+    color: #263951;
+    text-align: center;
+}
+#practice-5 > .a5-finish p {
+    margin: 4px 0;
+}
+
+/* Activity 4 only: completion immediately beneath the classroom board. */
+#practice-4 .vc-scene > .vc-finish:not([hidden]) {
+    position: absolute;
+    top: 71.6%;
+    left: 33.5%;
+    width: 47.7%;
+    margin-top: 0.8cqw;
+    min-height: 0;
+    padding: 0.8cqw;
+    gap: 0.7cqw;
+    font-size: 1.05cqw;
+    border-width: 2px;
+    text-align: center;
+}
+#practice-4 .vc-scene > .vc-finish input {
+    width: 1.3cqw;
+    height: 1.3cqw;
+}
+
+/* USE — scoped workshop styles */
+.use-workshop {
+    --u-gold: #f4d99b;
+    --u-wine: #64192d;
+    background: linear-gradient(145deg, #842e45, #400b1c);
+    border: 3px solid #b98b43;
+    color: var(--u-gold);
+    text-align: center;
+    padding: 24px;
+}
+#speaking-1.use-workshop {
+    background: linear-gradient(145deg, #f6e1ac, #c49a50);
+    border-color: #64192d;
+    color: #64192d;
+}
+.use-workshop header h2 {
+    font-family: Georgia, serif;
+    color: inherit;
+    margin: 4px 0 16px;
+}
+.use-workshop .use-eyebrow {
+    letter-spacing: .18em;
+    font-weight: bold;
+}
+.use-workshop button {
+    background: linear-gradient(#913d53, #430c1e);
+    border: 1px solid #c6a05c;
+    color: #ffe3a5;
+    box-shadow: 0 3px 4px #0005, inset 0 1px 1px #ffffff55;
+    border-radius: 7px;
+    padding: 9px 15px;
+}
+.use-workshop button:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
+.use-workshop button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+.use-workshop .use-tabs,
+.use-workshop .use-actions,
+.use-workshop .use-nav,
+.use-workshop .use-choices,
+.use-workshop .use-keyrow {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+}
+.use-workshop .use-tabs button {
+    flex: 1;
+}
+.use-workshop .use-tabs button[aria-pressed="true"],
+.use-workshop .use-choices button,
+.use-workshop button[data-key="Backspace"],
+.use-workshop button[data-key="Clear"],
+.use-workshop button[data-key=" "] {
+    background: linear-gradient(#fff0c5, #c49a50);
+    color: #64192d;
+}
+.use-workshop .use-inner {
+    background: #fff3da;
+    color: #64192d;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid #b98b43;
+}
+#speaking-1 .use-inner {
+    background: #64192d;
+    color: #ffe3a5;
+}
+.use-workshop .use-letters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0;
+}
+.use-workshop .use-letters span {
+    display: grid;
+    place-items: center;
+    min-width: 46px;
+    height: 62px;
+    border-radius: 7px;
+    background: linear-gradient(#fce8b3, #c49a50);
+    color: #64192d;
+    font: bold 32px 'Times New Roman', serif;
+    box-shadow: 0 4px 5px #0004;
+}
+.use-workshop .use-letters span[data-fixed]:not([data-fixed=""]) {
+    background: linear-gradient(#913d53, #430c1e);
+    color: #ffe3a5;
+}
+.use-workshop .use-keyrow button {
+    min-width: 39px;
+    padding: 7px;
+    font: bold 23px 'Times New Roman', serif;
+}
+.use-workshop button[data-key=" "] {
+    min-width: 180px;
+}
+.use-workshop .use-sentence,
+.use-workshop .use-lens {
+    background: #fff3da;
+    color: #64192d;
+    border-radius: 8px;
+    padding: 12px;
+}
+.use-workshop .use-sentence {
+    font: bold 28px 'Times New Roman', serif;
+}
+.use-workshop .use-vocab {
+    background: transparent;
+    color: #64192d;
+    border: 0;
+    box-shadow: none;
+    font: inherit;
+    padding: 3px;
+    text-decoration: underline dotted;
+}
+.use-workshop [data-blank] {
+    background: linear-gradient(#fff0c5, #c49a50);
+    color: #64192d;
+    font: inherit;
+    min-width: 65px;
+}
+.use-workshop [data-blank][aria-pressed="true"] {
+    outline: 3px solid #64192d;
+}
+.use-workshop .use-choices button {
+    font: bold 25px 'Times New Roman', serif;
+}
+.use-workshop .use-nav {
+    justify-content: space-between;
+}
+.use-workshop .use-meter {
+    width: 100%;
+    accent-color: #b98b43;
+}
+.use-workshop .completion {
+    color: #64192d;
+}
+.use-workshop [hidden] {
+    display: none !important;
+}
+
+/* USE Activity 1 — advanced spelling hints only */
+#reading-1 .advanced-spelling-hints {
+    max-width: 620px;
+    margin: 10px auto;
+    padding: 8px 16px;
+    background: #f1ddb3;
+    border: 1px solid #b58b46;
+    border-radius: 8px;
+    color: #64192d;
+    text-align: center;
+}
+#reading-1 .advanced-spelling-hints p {
+    margin: 4px 0;
+}
+#reading-1 [data-hint-count] {
+    font-size: 0.85rem;
+}
+
+/* USE Activity 3 — scoped workshop styling */
+#writing-1.sw {
+    background: linear-gradient(145deg, #294b40, #122d27);
+    border: 3px solid #bd9952;
+    border-radius: 20px;
+    padding: 22px;
+    color: #f5dfa8;
+}
+#writing-1 .sw-banner {
+    text-align: center;
+    color: #f5dfa8;
+}
+#writing-1 .sw-banner h3 {
+    font: bold 32px Georgia, serif;
+    color: #f5dfa8;
+}
+#writing-1 .sw-paper {
+    background: #fff5df;
+    color: #30251c;
+    border-radius: 12px;
+    padding: 18px;
+}
+#writing-1 .sw-tabs,
+#writing-1 .sw-bank,
+#writing-1 .sw-actions,
+#writing-1 .sw-build {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 12px 0;
+}
+#writing-1 .sw-tabs button {
+    flex: 1 1 160px;
+}
+#writing-1 button {
+    background: linear-gradient(#f8dda0, #bd9141);
+    color: #4a2025;
+    border: 1px solid #947032;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-weight: bold;
+    box-shadow: 0 3px 0 #80612f, 0 5px 8px #0002;
+    cursor: pointer;
+}
+#writing-1 button[aria-pressed="true"],
+#writing-1 button.sw-connector {
+    background: linear-gradient(#843c46, #4c1723);
+    color: #ffe3a3;
+}
+#writing-1 .sw-bank button,
+#writing-1 .sw-example-text,
+#writing-1 .sw-build {
+    font: bold 24px 'Times New Roman', serif;
+}
+#writing-1 .sw-build {
+    min-height: 84px;
+    align-items: center;
+    border: 2px dashed #a58a4d;
+    background: #fffdf6;
+    border-radius: 10px;
+    padding: 12px;
+    overflow-wrap: anywhere;
+}
+#writing-1 .sw-build span {
+    background: linear-gradient(#f8dda0, #bd9141);
+    border-radius: 7px;
+    padding: 7px 10px;
+    cursor: grab;
+    box-shadow: 0 3px 0 #80612f;
+}
+#writing-1 .sw-feedback {
+    font-weight: bold;
+    min-height: 24px;
+}
+#writing-1 .sw-meter {
+    width: 100%;
+    accent-color: #d5ae56;
+}
+#writing-1 [hidden] {
+    display: none !important;
+}
+
+/* Sentence Workshop — local heading contrast */
+#writing-1.sw > header h2,
+#writing-1.sw > header .eyebrow {
+    color: #fff;
+}
+
+/* Lesson 6 — black and antique gold, scoped to the forgotten letters. */
+#lesson-6 {
+    --block-crimson: #242424;
+    --block-gold: #c6a052;
+    --letter-tile-top: #484848;
+    --letter-tile-bottom: #111111;
+    background: #fffaf0;
+    border: 2px solid #c6a052;
+}
+#lesson-6 > header {
+    background: linear-gradient(145deg, #353535, #080808);
+    border: 2px solid #c6a052;
+    border-radius: 10px;
+    padding: 18px;
+    color: #fff5dc;
+}
+#lesson-6 > header h2,
+#lesson-6 > header .eyebrow {
+    color: #f1d58a;
+}
+#lesson-6 .alphabet-tiles {
+    grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+}
+#lesson-6 .alphabet-tile {
+    color: #f1d58a;
+    border-color: #c6a052;
+}
+#lesson-6 .alphabet-tile[aria-expanded="true"] {
+    background: linear-gradient(#e9cf88, #b78a38);
+    color: #151515;
+}
+#lesson-6 .alphabet-word-card {
+    background: #fff9e9;
+    border-color: #c6a052;
+}
+#lesson-6 .forgotten-target {
+    color: #946014;
+    text-decoration: underline;
+}
+#lesson-6 .forgotten-say {
+    background: linear-gradient(#414141, #111111);
+    color: #f1d58a;
+    border: 1px solid #c6a052;
+    border-radius: 5px;
+    padding: 7px 10px;
+}
+
+/* USE Activity 3 — categorized word bank */
+#writing-1 .sw-bank {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+#writing-1 .sw-word-group {
+    border: 1px solid #b69b62;
+    border-radius: 8px;
+    padding: 10px;
+    background: #fffdf6;
+}
+#writing-1 .sw-word-group h4 {
+    margin: 0 0 8px;
+    color: #234a35;
+}
+#writing-1 .sw-word-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+@media (max-width: 850px) {
+    #writing-1 .sw-bank {
+        grid-template-columns: 1fr;
+    }
 }

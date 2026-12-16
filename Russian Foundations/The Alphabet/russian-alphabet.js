@@ -24,6 +24,12 @@ function saveFoundationProgress(progress) {
     }
 }
 
+function showPracticeCompletion(button, complete) {
+    if (button.matches("#practice-4 [data-vc-group]")) {
+        button.classList.toggle("practice-section-done", complete);
+    }
+}
+
 function updateFoundationProgress() {
     const counts = {
         learn: { complete: 0, total: 0, id: "lesson-progress-count" },
@@ -1503,9 +1509,9 @@ function playAlphabetExamples(examples, status) {
     });
 }
 
-// Lesson 6 — alphabet review and independent word reading.
+// Lesson 7 — alphabet review and independent word reading.
 (function initializeAlphabetLessonSix() {
-    const section = document.getElementById("lesson-6");
+    const section = document.getElementById("lesson-7");
     const status = section.querySelector(".six-status");
     section.querySelectorAll("[data-say]").forEach((button) => {
         button.addEventListener("click", () => {
@@ -1864,7 +1870,16 @@ function playAlphabetExamples(examples, status) {
             bonus.hidden = true;
             tracker.hidden = false;
             q(".poss-count").hidden = false;
-            current = items.find(x => count(x.reg, x.g) < quota && !progress[index].includes(x.id)) || null;
+            const available = items.filter(x => count(x.reg, x.g) < quota && !progress[index].includes(x.id));
+            if (index === 3 && available.length) {
+                const first = available[0];
+                const group = available.filter(x => x.reg === first.reg && x.g === first.g);
+                const preferred = ["щенок", "юбка", "мыло", "сыр", "коза", "ухо", "подъезд", "щётка", "яйцо"];
+                const word = preferred[(first.reg * 3 + first.g) % preferred.length];
+                current = group.find(x => x.word === word) || first;
+            } else {
+                current = available[0] || null;
+            }
             updateTracker();
             required.hidden = !current;
             finished.hidden = Boolean(current);
@@ -1980,6 +1995,8 @@ function playAlphabetExamples(examples, status) {
         } catch (error) {
             console.warn("Detective progress could not be saved.", error);
         }
+        showPracticeCompletion(q('[data-detective-tab="sort"]'), state.sorted.length === tiles.length);
+        showPracticeCompletion(q('[data-detective-tab="intruder"]'), state.solved.length === cases.length);
         const checkbox = q(".mark-complete");
         const complete = state.sorted.length === tiles.length && state.solved.length === cases.length;
         q("[data-detective-finish]").hidden = !complete;
@@ -2086,6 +2103,7 @@ function playAlphabetExamples(examples, status) {
         utterance.onerror = () => {
             if (activeEvidenceAudio === utterance) {
                 status.textContent = "Audio could not play. Click again to retry.";
+                status.parentElement.querySelector("[data-evidence-play], [data-evidence-hear]")?.classList.add("next-action");
             }
         };
         window.speechSynthesis.speak(utterance);
@@ -2101,6 +2119,7 @@ function playAlphabetExamples(examples, status) {
             item.querySelector(".evidence-lab").hidden = !done;
             item.querySelector(".evidence-listen").hidden = !done;
             if (done) {
+                item.querySelector("[data-evidence-play]").classList.remove("next-action");
                 item.querySelector(".evidence-round").textContent = "4 of 4 listening questions complete!";
                 item.querySelectorAll("[data-evidence-answer]").forEach(button => { button.disabled = true; });
             }
@@ -2127,6 +2146,7 @@ function playAlphabetExamples(examples, status) {
                 const hear = card.querySelector("[data-evidence-hear]");
                 const flip = card.querySelector(".evidence-flip");
                 hear.disabled = remaining > 0;
+                hear.classList.toggle("next-action", remaining === 0 && card.dataset.heard !== "true");
                 flip.disabled = remaining > 0 || card.dataset.heard !== "true";
                 if (remaining > 0) {
                     status.textContent = `Find ${remaining} more deceptive letter(s).`;
@@ -2187,6 +2207,7 @@ function playAlphabetExamples(examples, status) {
         let targets = [];
         let round = 0;
         let heard = false;
+        const play = item.querySelector("[data-evidence-play]");
         function resetListening() {
             targets = answers.map(button => button.dataset.evidenceAnswer);
             for (let k = targets.length - 1; k > 0; k -= 1) {
@@ -2198,6 +2219,7 @@ function playAlphabetExamples(examples, status) {
         }
         function prepareRound() {
             heard = false;
+            play.classList.add("next-action");
             roundLabel.textContent = `Listening question ${round + 1} of ${targets.length}`;
             listeningStatus.textContent = "Click Hear the mystery word first.";
             answers.forEach(button => { button.disabled = true; });
@@ -2206,6 +2228,7 @@ function playAlphabetExamples(examples, status) {
         item.addEventListener("reset-listening", resetListening);
         item.querySelector("[data-evidence-play]").addEventListener("click", () => {
             if (round >= targets.length || state.solved.includes(i)) return;
+            play.classList.remove("next-action");
             speakEvidence(targets[round], listeningStatus, () => {
                 heard = true;
                 answers.forEach(button => { button.disabled = false; });
@@ -2317,6 +2340,7 @@ function playAlphabetExamples(examples, status) {
         all('[data-pb-tab]').forEach((button, index) => {
             button.setAttribute('aria-selected', String(index === state.tab));
             button.querySelector('span').textContent = state.done[index].length === totals[index] ? '★' : '☆';
+            showPracticeCompletion(button, state.done[index].length === totals[index]);
         });
         all('[data-pb-word]').forEach((button, index) => {
             const done = state.done[0].includes(index);
@@ -2523,6 +2547,7 @@ function playAlphabetExamples(examples, status) {
         all('[data-sc-tab]').forEach((button, i) => {
             button.setAttribute('aria-pressed', String(i === state.tab));
             button.querySelector('span').textContent = state.done[i].length === totals[i] ? '★' : '☆';
+            showPracticeCompletion(button, state.done[i].length === totals[i]);
         });
         status.textContent = `${state.done[state.tab].length} of ${totals[state.tab]} completed` + (state.tab ? ` · Exercise ${state.rounds[state.tab]+1} of ${totals[state.tab]}` : '');
         q('.sc-finish').hidden = !totals.every((n,i) => state.done[i].length === n);
@@ -2685,17 +2710,29 @@ function playAlphabetExamples(examples, status) {
         all('[data-vc-group]').forEach(button => {
             const group = Number(button.dataset.vcGroup);
             button.setAttribute('aria-pressed', String(group === state.group));
-            button.querySelector('.vc-star').textContent = groupComplete(group) ? '★' : '☆';
+            const complete = groupComplete(group);
+            button.querySelector('.vc-star').textContent = complete ? '★' : '☆';
+            showPracticeCompletion(button, complete);
+            button.querySelector('.vc-group-status').textContent = complete ? '4/4 stages complete' : `${totals.filter((total, tab) => done(group, tab).length === total).length}/4 stages complete`;
         });
         all('[data-vc-tab]').forEach(button => {
             const tab = Number(button.dataset.vcTab);
             button.setAttribute('aria-pressed', String(tab === state.tab));
-            button.textContent = ['Discover','Match','Listen','Apply'][tab] + (done(state.group, tab).length === 12 ? ' ★' : '');
+            const complete = done(state.group, tab).length === 12;
+            button.textContent = ['Discover','Match','Listen','Apply'][tab] + (complete ? ' ★' : ' ☆');
+            showPracticeCompletion(button, complete);
         });
         q('.vc-title').textContent = q(`[data-vc-group="${state.group}"] strong`).textContent;
         q('.vc-count').textContent = `${done().length}/12 completed · ${state.tab === 0 ? 'Set' : 'Question'} ${state.round + 1} of ${state.tab === 0 ? 2 : 12}`;
         q('[data-vc-prev]').disabled = state.group === 0 && state.tab === 0 && state.round === 0;
-        q('.vc-finish').hidden = !Array.from({length: 6}, (_, i) => i).every(groupComplete);
+        const completedGroups = Array.from({length: 6}, (_, i) => i).filter(groupComplete).length;
+        q('.vc-overall-count').textContent = `${completedGroups} of 6 collections completed`;
+        q('.vc-overall-progress').value = completedGroups;
+        q('.vc-finish').hidden = completedGroups !== 6;
+        if (completedGroups !== 6 && checkbox.checked) {
+            checkbox.checked = false;
+            checkbox.dispatchEvent(new Event('change'));
+        }
         save();
     }
     function render() {
@@ -2754,15 +2791,22 @@ function playAlphabetExamples(examples, status) {
         const last = state.tab === 0 ? 1 : 11;
         if (state.round < last) state.round++;
         else if (done().length < 12) {
-            q('.vc-count').textContent = 'Complete the remaining items in this tab first.';
+            const missing = Array.from({length: 12}, (_, i) => i).find(i => !done().includes(i));
+            state.round = state.tab === 0 ? Math.floor(missing / 6) : missing;
+            render();
+            q('.vc-count').textContent += ' · First unfinished item shown.';
             return;
         } else if (state.tab < 3) {
             state.tab++;
             state.round = 0;
-        } else if (state.group < 5) {
-            state.group++;
-            state.tab = 0;
-            state.round = 0;
+        } else {
+            const unfinished = Array.from({ length: 6 }, (_, i) => i).find(i => !groupComplete(i));
+            if (unfinished !== undefined) {
+                state.group = unfinished;
+                state.tab = totals.findIndex((total, tab) => done(unfinished, tab).length < total);
+                const missing = Array.from({ length: 12 }, (_, i) => i).find(i => !done().includes(i));
+                state.round = state.tab === 0 ? Math.floor(missing / 6) : missing;
+            }
         }
         render();
     });
@@ -2840,6 +2884,7 @@ function playAlphabetExamples(examples, status) {
             button.setAttribute('aria-pressed', String(i === tab));
             button.disabled = i > 0 && !idsFor(0).every(n => state.completed[n]);
             button.querySelector('span').textContent = idsFor(i).every(n => state.completed[n]) ? '★' : '☆';
+            showPracticeCompletion(button, idsFor(i).every(n => state.completed[n]));
         });
         q('[data-a5-prev]').disabled = state.index === 0;
         q('[data-a5-next]').disabled = (state.index >= 10 && !state.completed[state.index]) || state.index === 49;
@@ -2944,4 +2989,804 @@ function playAlphabetExamples(examples, status) {
         render();
     });
     render();
+})();
+
+
+// SOUND LABORATORY — independent persistent progress.
+(() => {
+    const lab = document.getElementById("sound-lab");
+    const open = document.getElementById("sound-lab-open");
+    const q = selector => lab.querySelector(selector);
+    const all = selector => [...lab.querySelectorAll(selector)];
+    const stations = all("[data-lab-station]");
+    const tabs = all("[data-lab-tab]");
+    const items = all("[data-lab-item]");
+    const names = ["The Sound Transformer", "The Mystery of Sounds", "The Twin Effect"];
+    const colors = ["cyan", "violet", "amber"];
+    const key = "alphabet-sound-laboratory-v2";
+    let done = {};
+    try {
+        done = JSON.parse(localStorage.getItem(key) || "{}") || {};
+    } catch (error) {
+        console.warn(error);
+    }
+    let station = 0;
+    let tab = 0;
+    let index = 0;
+    const group = () => items.filter(item => item.dataset.labItem.startsWith(`${station}-${tab}-`));
+    const current = () => group()[index];
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify(done));
+        } catch (error) {
+            console.warn(error);
+        }
+    }
+    function render() {
+        const item = current();
+        items.forEach(card => {
+            card.hidden = card !== item;
+            if (card !== item) {
+                card.querySelector(".lab-reveal").hidden = true;
+            }
+        });
+        q(".sound-lab-workstation").dataset.color = colors[station];
+        q("#sound-lab-number").textContent = `STATION 0${station + 1}`;
+        q("#sound-lab-heading").textContent = names[station];
+        q("#sound-lab-description").textContent = ["Discover the pattern. Listen, repeat and mark discovered.", "Use the guided rule to investigate the sound.", "Apply what you learned without the guide."][tab];
+        stations.forEach((button, i) => {
+            button.setAttribute("aria-pressed", String(i === station));
+            const complete = items.filter(card => card.dataset.labItem.startsWith(`${i}-`)).every(card => done[card.dataset.labItem]);
+            const star = button.querySelector(".sound-lab-star");
+            star.textContent = complete ? "★" : "☆";
+            star.setAttribute("aria-label", complete ? "Completed" : "Not completed");
+        });
+        tabs.forEach((button, i) => {
+            button.setAttribute("aria-pressed", String(i === tab));
+            const complete = items.filter(card => card.dataset.labItem.startsWith(`${station}-${i}-`)).every(card => done[card.dataset.labItem]);
+            button.textContent = ["Discover", "Experiment", "Challenge"][i] + (complete ? " ★" : "");
+        });
+        const complete = Boolean(done[item.dataset.labItem]);
+        item.querySelector(".lab-reveal").hidden = !complete && !item.querySelector(".lab-direct");
+        item.classList.toggle("lab-reviewed", complete);
+        item.querySelectorAll("[data-lab-choice]").forEach(button => {
+            button.disabled = complete;
+            button.classList.toggle("lab-correct", complete && button.dataset.labChoice === "true");
+        });
+        q("#sound-lab-previous").disabled = index === 0;
+        q("#sound-lab-next").disabled = !complete || (index === group().length - 1 && tab === 2);
+        q("#sound-lab-next").textContent = index === group().length - 1 && tab < 2 ? "Next tab →" : "Next →";
+        q("#sound-lab-status").textContent = `${index + 1} of ${group().length} · ${group().filter(card => done[card.dataset.labItem]).length} completed`;
+    }
+    function select(s, t) {
+        window.speechSynthesis?.cancel();
+        station = s;
+        tab = t;
+        index = Math.max(0, group().findIndex(card => !done[card.dataset.labItem]));
+        render();
+    }
+    function complete(item) {
+        done[item.dataset.labItem] = true;
+        save();
+        render();
+        item.querySelector(".lab-feedback").textContent = "Excellent! Discovery recorded.";
+    }
+    all("[data-lab-reveal]").forEach(button => button.addEventListener("click", () => complete(button.closest(".lab-item"))));
+    all("[data-lab-choice]").forEach(button => button.addEventListener("click", () => {
+        const item = button.closest(".lab-item");
+        if (button.dataset.labChoice === "true") {
+            complete(item);
+        } else {
+            item.querySelector(".lab-feedback").textContent = "Not quite. Listen again and try another answer.";
+        }
+    }));
+    let utterance;
+    all("[data-lab-audio]").forEach(button => button.addEventListener("click", () => {
+        const item = button.closest(".lab-item");
+        const feedback = item.querySelector(".lab-feedback");
+        const voice = window.speechSynthesis?.getVoices().find(v => v.lang.toLowerCase().startsWith("ru"));
+        if (!voice) {
+            feedback.textContent = "A Russian system voice is required. Install or enable one in your device settings.";
+            return;
+        }
+        speechSynthesis.cancel();
+        utterance = new SpeechSynthesisUtterance(item.dataset.word);
+        utterance.voice = voice;
+        utterance.lang = "ru-RU";
+        utterance.rate = button.dataset.labAudio === "slow" ? 0.65 : 0.9;
+        utterance.onerror = event => {
+            if (!["interrupted", "canceled"].includes(event.error)) feedback.textContent = "Audio could not play.";
+        };
+        speechSynthesis.speak(utterance);
+    }));
+    open.addEventListener("click", () => { render(); lab.showModal(); });
+    ["#sound-lab-close", "#sound-lab-back"].forEach(id => q(id).addEventListener("click", () => lab.close()));
+    stations.forEach((button, i) => button.addEventListener("click", () => select(i, 0)));
+    tabs.forEach((button, i) => button.addEventListener("click", () => select(station, i)));
+    q("#sound-lab-previous").addEventListener("click", () => { window.speechSynthesis?.cancel(); if (index > 0) index--; render(); });
+    q("#sound-lab-next").addEventListener("click", () => {
+        window.speechSynthesis?.cancel();
+        if (!done[current().dataset.labItem]) return;
+        if (index < group().length - 1) { index++; render(); }
+        else if (tab < 2) select(station, tab + 1);
+    });
+    q("#sound-lab-reset").addEventListener("click", () => {
+        if (!confirm("Reset this tab only?")) return;
+        items.filter(item => item.dataset.labItem.startsWith(`${station}-${tab}-`)).forEach(item => {
+            delete done[item.dataset.labItem];
+            item.querySelector(".lab-feedback").textContent = "";
+        });
+        save();
+        select(station, tab);
+    });
+    lab.addEventListener("close", () => { window.speechSynthesis?.cancel(); open.focus(); });
+    render();
+})();
+
+// USE activities — all controls and vocabulary hotspots are authored in HTML.
+(() => {
+    document.querySelectorAll('.use-workshop').forEach(root => {
+        const q = selector => root.querySelector(selector);
+        const all = selector => [...root.querySelectorAll(selector)];
+        const items = all('[data-use-item]');
+        const spelling = root.id === 'reading-1';
+        const storageKey = 'alphabet-use-v1-' + root.id;
+        let saved = {};
+        try {
+            saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+        } catch (error) {
+            saved = {};
+        }
+        let index = 0;
+        let active = 0;
+        let lensWord = '';
+        let utterance;
+        const current = () => items[index];
+        const state = () => saved[current().dataset.useItem] || (saved[current().dataset.useItem] = { values: [], done: false });
+        const required = items.filter(item => !spelling || item.dataset.group === '0');
+        function persist() {
+            try {
+                localStorage.setItem(storageKey, JSON.stringify(saved));
+            } catch (error) {
+                console.warn('USE progress could not be saved.', error);
+            }
+        }
+        function speak(text, slow) {
+            if (!window.speechSynthesis || !text) {
+                q('.use-feedback').textContent = 'Russian audio is unavailable.';
+                return;
+            }
+            const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('ru'));
+            if (!voice) {
+                q('.use-feedback').textContent = 'Install or enable a Russian speech voice in your browser or system.';
+                return;
+            }
+            speechSynthesis.cancel();
+            utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ru-RU';
+            utterance.voice = voice;
+            utterance.rate = slow ? 0.65 : 0.9;
+            utterance.onerror = event => {
+                if (!['canceled', 'interrupted'].includes(event.error)) {
+                    q('.use-feedback').textContent = 'Russian audio could not play.';
+                }
+            };
+            speechSynthesis.speak(utterance);
+        }
+        function render() {
+            const item = current();
+            const group = item.dataset.group;
+            const peers = items.filter(x => x.dataset.group === group);
+            items.forEach(x => { x.hidden = x !== item; });
+            all('[data-use-tab]').forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.useTab === group));
+            });
+            q('.use-counter').textContent = `Challenge ${peers.indexOf(item) + 1} of ${peers.length}`;
+            const s = state();
+            if (spelling && group === '1') {
+                const hints = [...item.querySelectorAll('[data-spelling-hint]')];
+                const count = Math.min(s.hints || 0, hints.length);
+                hints.forEach((hint, i) => {
+                    hint.hidden = i >= count;
+                });
+                const button = item.querySelector('[data-advanced-hint]');
+                button.disabled = count >= hints.length;
+                button.textContent = button.disabled ? 'All hints revealed' : `Reveal Hint ${count + 1}`;
+                item.querySelector('[data-hint-count]').textContent = `${count} of ${hints.length} hints used`;
+            }
+            const blanks = [...item.querySelectorAll('[data-letter-slot], [data-blank]')].filter(x => !x.dataset.fixed);
+            blanks.forEach((blank, i) => {
+                blank.textContent = s.values[i] || '___';
+                if (!spelling) {
+                    blank.setAttribute('aria-pressed', String(i === active));
+                }
+            });
+            item.querySelectorAll('[data-choice]').forEach(button => {
+                button.setAttribute('aria-pressed', String(s.values.includes(button.dataset.choice)));
+            });
+            const done = required.filter(x => saved[x.dataset.useItem]?.done).length;
+            q('.use-progress').textContent = `${done} of ${required.length} required challenges complete`;
+            q('.use-meter').max = required.length;
+            q('.use-meter').value = done;
+            const checkbox = q('.mark-complete');
+            if (checkbox.checked !== (done === required.length)) {
+                checkbox.checked = done === required.length;
+                checkbox.dispatchEvent(new Event('change'));
+            }
+            q('[data-use-prev]').disabled = index === 0;
+            q('[data-use-next]').disabled = index === items.length - 1 || !s.done;
+            q('.use-feedback').textContent = s.done ? '★ Отлично! Say it aloud.' : '';
+            persist();
+        }
+        function move(next) {
+            index = next;
+            active = 0;
+            lensWord = '';
+            if (!spelling) {
+                q('[data-lens]').textContent = 'Click any Russian word in the sentence.';
+            }
+            render();
+        }
+        all('.use-translation').forEach(x => { x.hidden = true; });
+        root.addEventListener('click', event => {
+            const button = event.target.closest('button');
+            if (!button || !root.contains(button)) return;
+            const d = button.dataset;
+            const item = current();
+            const s = state();
+            const answer = item.dataset.answer;
+            if ('useTab' in d) {
+                move(items.findIndex(x => x.dataset.group === d.useTab));
+            } else if ('usePrev' in d) {
+                move(Math.max(0, index - 1));
+            } else if ('useNext' in d) {
+                move(Math.min(items.length - 1, index + 1));
+            } else if ('useReset' in d) {
+                if (!confirm('Reset this challenge only?')) return;
+                delete saved[current().dataset.useItem];
+                active = 0;
+                const hint = item.querySelector('.use-hint');
+                if (hint) hint.textContent = '';
+                render();
+            } else if ('speak' in d || 'slow' in d) {
+                let text = item.dataset.audio;
+                if (!spelling && text.includes('___')) {
+                    s.values.forEach(value => { text = text.replace('___', value || '…'); });
+                    text = text.replaceAll('___', '…');
+                }
+                speak(text, 'slow' in d);
+            } else if ('advancedHint' in d && spelling && item.dataset.group === '1') {
+                const maximum = item.querySelectorAll('[data-spelling-hint]').length;
+                s.hints = Math.min((s.hints || 0) + 1, maximum);
+                render();
+            } else if ('hint' in d) {
+                item.querySelector('.use-hint').textContent = item.querySelector('.use-hint').dataset.meaning;
+                const missing = [...item.querySelectorAll('[data-letter-slot]')].filter(x => !x.dataset.fixed);
+                const i = missing.findIndex((x, k) => !s.values[k]);
+                if (i >= 0) s.values[i] = answer[Number(missing[i].dataset.letterSlot)];
+                render();
+            } else if ('key' in d && !s.done) {
+                const missing = [...item.querySelectorAll('[data-letter-slot]')].filter(x => !x.dataset.fixed);
+                if (d.key === 'Clear') s.values = [];
+                else if (d.key === 'Backspace') s.values.pop();
+                else if (s.values.length < missing.length) s.values.push(d.key);
+                render();
+            } else if ('blank' in d) {
+                active = Number(d.blank);
+                render();
+            } else if ('choice' in d && !s.done) {
+                s.values[active] = d.choice;
+                if (item.querySelectorAll('[data-blank]').length === 2) active = 1 - active;
+                render();
+            } else if ('reveal' in d) {
+                const translation = item.querySelector('.use-translation');
+                translation.hidden = !translation.hidden;
+                button.textContent = translation.hidden ? 'Reveal English' : 'Hide English';
+            } else if ('vocab' in d) {
+                lensWord = d.vocab;
+                q('[data-lens]').textContent = `${d.vocab} — ${d.meaning}`;
+                speak(lensWord, false);
+            } else if ('lensAudio' in d || 'lensSlow' in d) {
+                speak(lensWord, 'lensSlow' in d);
+            } else if ('useCheck' in d) {
+                let actual;
+                if (spelling) {
+                    let k = 0;
+                    actual = [...item.querySelectorAll('[data-letter-slot]')].map(x => x.dataset.fixed || s.values[k++] || '_').join('');
+                } else {
+                    actual = s.values.join('|');
+                }
+                s.done = actual === answer;
+                render();
+                if (!s.done) {
+                    q('.use-feedback').textContent = !spelling && answer.includes('|') ? answer.split('|').map((x, i) => `Connector ${i + 1}: ${s.values[i] === x ? 'Correct' : 'Try again'}`).join(' · ') : 'Not quite. Try again.';
+                }
+            }
+        });
+        render();
+    });
+})();
+
+/* USE Activity 3 — compositional sentence workshop */
+(() => {
+    const root = document.querySelector('#writing-1.sw');
+    if (!root) return;
+    const q = selector => root.querySelector(selector);
+    const all = selector => [...root.querySelectorAll(selector)];
+    const key = 'alphabet-sentence-workshop-v2';
+    let saved = { tab: 0, drafts: [[], [], []], collections: [[], [], []], guided: [0, 0, 0] };
+    try {
+        const previous = JSON.parse(localStorage.getItem(key));
+        if (previous && previous.drafts && previous.collections && previous.guided) saved = previous;
+    } catch (error) {
+        console.warn('Workshop progress could not be loaded.', error);
+    }
+    const guides = [
+    [
+        "Мама здесь.",
+        "Папа там.",
+        "Он там.",
+        "Она здесь."
+    ],
+    [
+        "Моя книга здесь.",
+        "Мой брат не там.",
+        "Мама и папа здесь.",
+        "Моя собака там."
+    ],
+    [
+        "Мой кот здесь, а моя собака там.",
+        "Моя мама и мой папа здесь.",
+        "Мой брат здесь, но моя сестра там.",
+        "Сегодня моя мама здесь, а мой папа там."
+    ]
+];
+    const prompts = [
+        [
+            "Mom is here!",
+            "Dad is there.",
+            "He is there.",
+            "She is here."
+        ],
+        [
+            "My book is here.",
+            "My brother is not there.",
+            "Mom and Dad are here.",
+            "My dog is there."
+        ],
+        [
+            "My cat is here, and my dog is there.",
+            "My mom and my dad are here.",
+            "My brother is here, but my sister is there.",
+            "Today my mom is here, and my dad is there."
+        ]
+    ];
+    const lastAccepted = ['', '', ''];
+    const limits = [[2, 2], [3, 5], [6, Infinity]];
+    const words = () => saved.drafts[saved.tab];
+    const feedback = message => { q('.sw-feedback').textContent = message; };
+    const genders = {
+        кот: 0, дом: 0, папа: 0, брат: 0, город: 0,
+        собака: 1, книга: 1, мама: 1, сестра: 1, школа: 1,
+        москва: 1, ручка: 1, сумка: 1, дверь: 1, окно: 2,
+        жук: 0, зонт: 0, хлеб: 0, цирк: 0, сыр: 0, щенок: 0, подъезд: 0, экран: 0,
+        жаба: 1, коза: 1, щётка: 1, юбка: 1,
+        яйцо: 2, ухо: 2, мыло: 2, эхо: 2
+    };
+    const possessives = [ ['мой', 'моя', 'моё'], ['наш', 'наша', 'наше'], ['твой', 'твоя', 'твоё'], ['ваш', 'ваша', 'ваше'] ];
+    const adjectives = [ ['хороший', 'хорошая', 'хорошее'], ['маленький', 'маленькая', 'маленькое'], ['большой', 'большая', 'большое'] ];
+    const modifiers = [...possessives, ...adjectives];
+    const pronouns = ['я', 'ты', 'вы', 'он', 'она', 'они', 'мы'];
+    const places = ['здесь', 'там'];
+    const times = ['сегодня', 'вчера', 'завтра'];
+    const conjunctions = ['и', 'а', 'но'];
+    function format(tokens) {
+        let result = tokens.map((word, index) => index && ['а', 'но'].includes(word) ? ', ' + word : (index ? ' ' : '') + word).join('');
+        return result ? result[0].toUpperCase() + result.slice(1) + '.' : '';
+    }
+    function validate(input) {
+        const tokens = input.map(word => word.toLowerCase());
+        if (tokens.length < 2) return { ok: false, message: 'Add more words to express a complete thought.' };
+        for (let i = 0; i < tokens.length - 1; i++) {
+            const group = modifiers.find(forms => forms.includes(tokens[i]));
+            if (!group) continue;
+            let j = i + 1;
+            while (j < tokens.length && modifiers.some(forms => forms.includes(tokens[j]))) j++;
+            if (Object.hasOwn(genders, tokens[j]) && group[genders[tokens[j]]] !== tokens[i]) {
+                return { ok: false, message: `Check agreement: use ${group[genders[tokens[j]]]} with ${tokens[j]}.` };
+            }
+        }
+        if (conjunctions.includes(tokens[0]) || conjunctions.includes(tokens.at(-1))) return { ok: false, message: 'A connector needs a thought or word on both sides.' };
+        // Parse noun phrases, coordinated subjects, predicates and time/place phrases.
+        // Unsupported constructions are not automatically declared incorrect.
+        function nounPhrase(part) {
+            if (part.length === 1 && (pronouns.includes(part[0]) || Object.hasOwn(genders, part[0]))) return true;
+            const noun = part.at(-1);
+            if (!Object.hasOwn(genders, noun)) return false;
+            const before = part.slice(0, -1);
+            return before.length > 0 && before.every(word => modifiers.some(forms => forms[genders[noun]] === word)) && new Set(before.map(word => modifiers.findIndex(forms => forms.includes(word)))).size === before.length && before.filter(word => possessives.some(forms => forms.includes(word))).length <= 1;
+        }
+        function subject(part) {
+            const groups = [[]];
+            for (const word of part) {
+                if (word === 'и') groups.push([]);
+                else groups.at(-1).push(word);
+            }
+            return groups.every(nounPhrase);
+        }
+        function predicate(part) {
+            const core = part[0] === 'не' ? part.slice(1) : part;
+            return (core.length === 1 && places.includes(core[0])) ||
+                (core.length === 2 && core[0] === 'вон' && core[1] === 'там');
+        }
+        function clause(part) {
+            if (!part.length) return false;
+            const core = part.filter(word => !times.includes(word));
+            if (core.length === 2 && core.some(word => ['можно', 'нельзя'].includes(word)) && core.some(word => places.includes(word))) return true;
+            if (core.length === 2 && core.some(word => places.includes(word)) && core.some(word => possessives.some(forms => forms.includes(word)))) return true;
+            if (core.length === 1 && ['можно', 'нельзя'].includes(core[0]) && core.length < part.length) return true;
+            for (let i = 1; i < core.length; i++) {
+                if ((subject(core.slice(0, i)) && predicate(core.slice(i))) || (predicate(core.slice(0, i)) && subject(core.slice(i)))) return true;
+                const left = core.slice(0, i);
+                const right = core.slice(i);
+                const noun = left.at(-1);
+                const gender = Object.hasOwn(genders, noun) ? genders[noun] : ({ он: 0, она: 1 })[noun];
+                const adj = right[0] === 'не' ? right.slice(1) : right;
+                if (subject(left) && adj.length === 1 && adjectives.some(forms => forms[gender] === adj[0])) return true;
+                const rightGender = genders[right.at(-1)] ?? ({ он: 0, она: 1 })[right.at(-1)];
+                if (subject(right) && left.length === 1 && adjectives.some(forms => forms[rightGender] === left[0])) return true;
+                if (subject(left) && right.length === 1 && possessives.some(forms => forms[gender] === right[0])) return true;
+                if (subject(right) && left.length === 1 && possessives.some(forms => forms[rightGender] === left[0])) return true;
+                if (left.length === 1 && pronouns.includes(left[0]) && nounPhrase(right) && Object.hasOwn(genders, right.at(-1))) return true;
+            }
+            return false;
+        }
+        const memo = new Map();
+        function sequence(start) {
+            if (memo.has(start)) return memo.get(start);
+            let valid = clause(tokens.slice(start));
+            for (let i = start + 1; !valid && i < tokens.length - 1; i++) {
+                if (conjunctions.includes(tokens[i]) && clause(tokens.slice(start, i)) && sequence(i + 1)) valid = true;
+            }
+            memo.set(start, valid);
+            return valid;
+        }
+        if (sequence(0)) return { ok: true, message: '★ Correct! Hear your sentence and say it aloud.' };
+        for (let i = 0; i < tokens.length - 2; i++) {
+            const group = possessives.find(forms => forms.includes(tokens[i]));
+            if (group && places.includes(tokens[i + 1]) && Object.hasOwn(genders, tokens[i + 2])) {
+                return { ok: false, message: `Review word order. Try keeping ${tokens[i]} ${tokens[i + 2]} together.` };
+            }
+        }
+        return { ok: false, uncertain: true, message: 'This construction is not recognized by the workshop yet. It may still be valid Russian. Try a different word order or a familiar sentence pattern.' };
+    }
+    function speak(text, slow) {
+        if (!text || !window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ru-RU';
+        utterance.rate = slow ? 0.65 : 0.95;
+        const voice = speechSynthesis.getVoices().find(item => item.lang.toLowerCase().startsWith('ru'));
+        if (voice) utterance.voice = voice;
+        speechSynthesis.speak(utterance);
+    }
+    function render() {
+        all('[data-sw-tab]').forEach((button, i) => {
+            button.setAttribute('aria-pressed', String(i === saved.tab));
+            q(`[data-sw-count="${i}"]`).textContent = `${saved.guided[i] + Math.min(4, saved.collections[i].length)}/8`;
+        });
+        const step = saved.guided[saved.tab];
+        const guided = step < 4;
+        q('.sw-guided').hidden = !guided;
+        const independentCount = saved.collections[saved.tab].length;
+        q('.sw-stage-title').textContent = guided
+            ? `Guided Challenge ${step + 1} of 4`
+            : independentCount < 4
+                ? `Your Turn — Sentence ${independentCount + 1} of 4`
+                : 'Tab complete — keep creating!';
+        const range = ['exactly 2 words', '3–5 words', '6 or more words (no maximum)'][saved.tab];
+        q('.sw-instruction').textContent = guided ? `Construct the English sentence below in Russian using ${range}.` : `You Are the Author! — Вы — автор! Construct your own different sentences using ${range}.` ;
+        q('.sw-example-text').textContent = guided ? prompts[saved.tab][step] : '';
+        q('.sw-word-count').textContent = `${words().length} words · Target: ${range}`;
+        const build = q('.sw-build');
+        build.replaceChildren();
+        words().forEach((word, i) => {
+            // These are learner-created sentence tokens, not authored navigation hotspots.
+            const token = document.createElement('span');
+            token.textContent = word;
+            token.draggable = true;
+            token.dataset.swIndex = i;
+            token.tabIndex = 0;
+            token.title = 'Drag to rearrange or click to remove';
+            build.append(token);
+        });
+        const collection = q('.sw-collection');
+        collection.replaceChildren();
+        saved.collections[saved.tab].forEach(sentence => {
+            const item = document.createElement('li');
+            item.textContent = sentence;
+            collection.append(item);
+        });
+        const count = saved.collections.reduce((sum, list, i) => sum + saved.guided[i] + Math.min(4, list.length), 0);
+        q('.sw-progress').textContent = `${'★'.repeat(count)}${'☆'.repeat(24 - count)} · ${count}/24 constructions`;
+        q('.sw-meter').value = count;
+        const checkbox = q('.mark-complete');
+        if (checkbox.checked !== (count === 24)) {
+            checkbox.checked = count === 24;
+            checkbox.dispatchEvent(new Event('change'));
+        }
+        q('[data-sw-action="prev"]').disabled = saved.tab === 0;
+        q('[data-sw-action="next"]').disabled = saved.tab === 2;
+        try {
+            localStorage.setItem(key, JSON.stringify(saved));
+        } catch (error) {
+            console.warn('Workshop progress could not be saved.', error);
+        }
+    }
+    function edit() {
+        feedback('');
+        render();
+    }
+    root.addEventListener('click', event => {
+        const token = event.target.closest('[data-sw-index]');
+        if (token) {
+            words().splice(Number(token.dataset.swIndex), 1);
+            edit();
+            return;
+        }
+        const button = event.target.closest('button');
+        if (!button) return;
+        const d = button.dataset;
+        if ('swWord' in d) {
+            words().push(d.swWord);
+            edit();
+        } else if ('swTab' in d) {
+            saved.tab = Number(d.swTab);
+            edit();
+        } else if (d.swAction === 'check') {
+            const [minimum, maximum] = limits[saved.tab];
+            if (words().length < minimum || words().length > maximum) {
+                feedback(`You have ${words().length} words. This tab requires ${minimum === maximum ? `exactly ${minimum}` : maximum === Infinity ? `at least ${minimum}` : `${minimum}–${maximum}`} words in Russian. Try again.`);
+                return;
+            }
+            const sentence = format(words());
+            const step = saved.guided[saved.tab];
+            if (step < 4) {
+                if (sentence.toLowerCase() !== guides[saved.tab][step].toLowerCase()) {
+                    feedback('Not quite. Check your Russian word choices and word order against the English meaning.');
+                    return;
+                }
+                lastAccepted[saved.tab] = sentence;
+                saved.guided[saved.tab]++;
+                saved.drafts[saved.tab] = [];
+                render();
+                speak(sentence, false);
+                feedback(`★ Correct! ${sentence} Say it aloud. ${step === 3 ? 'Now it is your turn to create four original sentences.' : 'The next guided challenge is ready.'}`);
+                return;
+            }
+            const result = validate(words());
+            if (result.ok) {
+                if (saved.collections.flat().includes(sentence) || guides.flat().includes(sentence)) {
+                    feedback('Correct! Now create a different sentence of your own.');
+                    return;
+                }
+                lastAccepted[saved.tab] = sentence;
+                saved.collections[saved.tab].push(sentence);
+                saved.drafts[saved.tab] = [];
+                render();
+                speak(sentence, false);
+            }
+            feedback(result.ok ? `★ Correct! ${sentence} Say it aloud. ${saved.collections[saved.tab].length === 4 ? 'Tab complete! Continue to the next tab or keep creating.' : 'Build your next original sentence.'}` : result.message);
+        } else if (['hear', 'slow'].includes(d.swAction)) {
+            speak(format(words()) || lastAccepted[saved.tab], d.swAction === 'slow');
+        } else if (d.swAction === 'undo') {
+            words().pop();
+            edit();
+        } else if (d.swAction === 'clear') {
+            saved.drafts[saved.tab] = [];
+            edit();
+        } else if (d.swAction === 'reset') {
+            if (!confirm('Reset this tab and its saved sentences?')) return;
+            saved.drafts[saved.tab] = [];
+            saved.collections[saved.tab] = [];
+            saved.guided[saved.tab] = 0;
+            edit();
+        } else if (['prev', 'next'].includes(d.swAction)) {
+            saved.tab = Math.max(0, Math.min(2, saved.tab + (d.swAction === 'next' ? 1 : -1)));
+            edit();
+        }
+    });
+    root.addEventListener('keydown', event => {
+        const token = event.target.closest('[data-sw-index]');
+        if (token && ['Enter', 'Delete', 'Backspace'].includes(event.key)) {
+            event.preventDefault();
+            words().splice(Number(token.dataset.swIndex), 1);
+            edit();
+        }
+    });
+    root.addEventListener('dragstart', event => {
+        const tile = event.target.closest('[data-sw-word], [data-sw-index]');
+        if (!tile) return;
+        event.dataTransfer.setData('application/x-workshop', JSON.stringify(tile.dataset));
+        event.dataTransfer.effectAllowed = 'copyMove';
+    });
+    const build = q('.sw-build');
+    build.addEventListener('dragover', event => event.preventDefault());
+    build.addEventListener('drop', event => {
+        event.preventDefault();
+        let data;
+        try {
+            data = JSON.parse(event.dataTransfer.getData('application/x-workshop'));
+        } catch (error) {
+            return;
+        }
+        const target = event.target.closest('[data-sw-index]');
+        let index = target ? Number(target.dataset.swIndex) : words().length;
+        if ('swIndex' in data) {
+            const old = Number(data.swIndex);
+            if (!Number.isInteger(old) || old < 0 || old >= words().length) return;
+            const word = words().splice(old, 1)[0];
+            if (old < index) index--;
+            words().splice(index, 0, word);
+        } else if (all('[data-sw-word]').some(button => button.dataset.swWord === data.swWord)) {
+            words().splice(index, 0, data.swWord);
+        }
+        edit();
+    });
+    render();
+})();
+
+// Lesson 6 — forgotten letters, using the Lesson 5 discovery controller.
+(() => {
+    const block = document.getElementById("lesson-6");
+    const tiles = [...block.querySelectorAll(".alphabet-tile")];
+    const panels = [...block.querySelectorAll(".alphabet-discovery")];
+    const progress = document.getElementById("alphabet-b6-discovery-progress");
+    const storageKey = "michaels-foundations-alphabet-block6-forgotten-repetitions-v1";
+    let repetitions = {};
+    let activeAudio = null;
+
+    try {
+        repetitions = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    } catch (error) {
+        repetitions = {};
+    }
+    if (!repetitions || typeof repetitions !== "object") {
+        repetitions = {};
+    }
+
+    function stopAudio() {
+        window.speechSynthesis?.cancel();
+        if (activeAudio) {
+            activeAudio.pause();
+            activeAudio = null;
+        }
+    }
+
+    function updateProgress() {
+        let completed = 0;
+        panels.forEach((panel, index) => {
+            const marks = Array.isArray(repetitions[index]) ? repetitions[index] : [];
+            const buttons = [...panel.querySelectorAll(".alphabet-repetitions button")];
+            buttons.forEach((button, position) => {
+                button.setAttribute("aria-pressed", String(marks.includes(position)));
+            });
+            const complete = buttons.every((button) => button.getAttribute("aria-pressed") === "true");
+            const star = tiles[index].querySelector(".alphabet-star");
+            star.textContent = complete ? "★" : "☆";
+            star.setAttribute("aria-label", complete ? "Completed" : "Not completed");
+            if (complete) {
+                completed += 1;
+            }
+        });
+        progress.textContent = `${completed} of ${tiles.length} letters discovered`;
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(repetitions));
+        } catch (error) {
+            console.warn("Letter progress could not be saved.", error);
+        }
+    }
+
+    function selectLetter(index) {
+        stopAudio();
+        panels.forEach((panel, position) => {
+            panel.hidden = position !== index;
+            tiles[position].setAttribute("aria-expanded", String(position === index));
+            panel.querySelector(".alphabet-audio-status").textContent = "";
+        });
+    }
+
+    tiles.forEach((tile, index) => {
+        tile.addEventListener("click", () => {
+            selectLetter(panels[index].hidden ? index : -1);
+        });
+    });
+
+    panels.forEach((panel, index) => {
+        const status = panel.querySelector(".alphabet-audio-status");
+        panel.querySelectorAll(".alphabet-close").forEach((button) => {
+            button.addEventListener("click", () => {
+                selectLetter(-1);
+                tiles[index].focus();
+            });
+        });
+        panel.querySelector(".alphabet-name").addEventListener("click", (event) => {
+            stopAudio();
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Russian speech synthesis is unavailable in this browser.";
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(event.currentTarget.dataset.name);
+            utterance.lang = "ru-RU";
+            utterance.rate = 0.85;
+            const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (voice) {
+                utterance.voice = voice;
+            }
+            utterance.onend = () => { status.textContent = "Ready to listen again."; };
+            utterance.onerror = () => { status.textContent = "Russian voice playback unavailable."; };
+            status.textContent = "Playing letter name…";
+            window.speechSynthesis.speak(utterance);
+        });
+        panel.querySelector(".alphabet-sound").addEventListener("click", (event) => {
+            stopAudio();
+            playAlphabetExamples(event.currentTarget.dataset.examples.split("|"), status);
+        });
+        panel.querySelectorAll(".alphabet-repetitions button").forEach((button, position) => {
+            button.addEventListener("click", () => {
+                const marks = new Set(Array.isArray(repetitions[index]) ? repetitions[index] : []);
+                if (marks.has(position)) {
+                    marks.delete(position);
+                } else {
+                    marks.add(position);
+                }
+                repetitions[index] = [...marks];
+                updateProgress();
+            });
+        });
+        panel.querySelector(".alphabet-reset").addEventListener("click", () => {
+            repetitions[index] = [];
+            updateProgress();
+        });
+    });
+    updateProgress();
+})();
+
+
+
+(() => {
+    const section = document.getElementById("lesson-6");
+    section.querySelectorAll(".forgotten-say").forEach((button) => {
+        button.addEventListener("click", () => {
+            const status = button.closest(".alphabet-discovery").querySelector(".alphabet-audio-status");
+            if (!("speechSynthesis" in window)) {
+                status.textContent = "Speech synthesis is unavailable.";
+                return;
+            }
+            const synthesis = window.speechSynthesis;
+            synthesis.cancel();
+            const voice = synthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("ru"));
+            if (!voice) {
+                status.textContent = "No Russian voice is available in this browser.";
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance(button.dataset.word);
+            utterance.lang = "ru-RU";
+            utterance.voice = voice;
+            utterance.rate = Number(button.dataset.rate);
+            status.textContent = "Listen and repeat aloud.";
+            utterance.onerror = () => {
+                status.textContent = "Word audio could not play.";
+            };
+            synthesis.speak(utterance);
+        });
+    });
+    section.querySelectorAll(".alphabet-word-reveal").forEach((button) => {
+        button.addEventListener("click", () => {
+            const meaning = document.getElementById(button.getAttribute("aria-controls"));
+            meaning.hidden = !meaning.hidden;
+            button.setAttribute("aria-expanded", String(!meaning.hidden));
+            button.textContent = meaning.hidden ? "Reveal English" : "Hide English";
+        });
+    });
 })();
