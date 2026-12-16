@@ -3578,3 +3578,850 @@ function playAlphabetExamples(examples, status) {
         });
     });
 })();
+
+// ============================================================
+// EXPLORE — DOOR I: THE ENCHANTED LIBRARY NAVIGATION
+// ============================================================
+(() => {
+    const doors = document.getElementById("alphabet-four-doors");
+    const library = document.getElementById("alphabet-library");
+    const entrance = document.getElementById("alphabet-door-one");
+    const screens = [...library.querySelectorAll(".alphabet-library-screen")];
+
+    function showLibraryScreen(targetId) {
+        const returningToDoors = targetId === doors.id;
+        doors.hidden = !returningToDoors;
+        library.hidden = returningToDoors;
+
+        screens.forEach((screen) => {
+            screen.hidden = screen.id !== targetId;
+        });
+
+        const target = returningToDoors ? doors : library;
+        setFoundationActiveStage("explore");
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+
+        if (returningToDoors) {
+            entrance.focus({ preventScroll: true });
+        } else {
+            const screen = document.getElementById(targetId);
+            screen.querySelector("button")?.focus({ preventScroll: true });
+        }
+    }
+
+    entrance.addEventListener("click", () => {
+        showLibraryScreen("alphabet-library-menu");
+    });
+
+    library.querySelectorAll("[data-library-target]").forEach((button) => {
+        button.addEventListener("click", () => {
+            showLibraryScreen(button.dataset.libraryTarget);
+        });
+    });
+
+    document.querySelector('.journey-rail a[href="#alphabet-four-doors"]').addEventListener("click", () => {
+        if (doors.hidden) {
+            showLibraryScreen(doors.id);
+        }
+    });
+})();
+
+
+// Door I — Fragmented Manuscript tabs. All controls are authored in HTML.
+(() => {
+    const screen = document.getElementById("alphabet-library-fragmented");
+    const tabs = [...screen.querySelectorAll(".manuscript-tabs [role=tab]")];
+
+    function selectTab(selected) {
+        tabs.forEach((tab) => {
+            const active = tab === selected;
+            tab.setAttribute("aria-selected", String(active));
+            tab.tabIndex = active ? 0 : -1;
+            document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+        });
+    }
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => selectTab(tab));
+        tab.addEventListener("keydown", (event) => {
+            let next = index;
+            if (event.key === "ArrowRight") {
+                next = (index + 1) % tabs.length;
+            } else if (event.key === "ArrowLeft") {
+                next = (index + tabs.length - 1) % tabs.length;
+            } else if (event.key === "Home") {
+                next = 0;
+            } else if (event.key === "End") {
+                next = tabs.length - 1;
+            } else {
+                return;
+            }
+            event.preventDefault();
+            selectTab(tabs[next]);
+            tabs[next].focus();
+        });
+    });
+})();
+
+// Door I — Restore the Words. All interactive controls exist in HTML.
+(() => {
+    const panel = document.getElementById("manuscript-panel-words");
+    const work = document.getElementById("mw-work");
+    const clues = [...panel.querySelectorAll(".mw-clue")];
+    const tiles = [...work.querySelectorAll(".mw-tile")];
+    const slots = [...work.querySelectorAll(".mw-slot")];
+    const feedback = document.getElementById("mw-feedback");
+    const key = "alphabet-manuscript-words-v1";
+    let done = new Set();
+    let index = 0;
+    let placed = [];
+    let letters = [];
+    let solved = false;
+    try {
+        done = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+    } catch (error) {
+        done = new Set();
+    }
+    function answer() {
+        return clues[index].dataset.answer.toUpperCase().replaceAll(" ", "");
+    }
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify([...done]));
+        } catch (error) {
+            console.warn("Manuscript progress could not be saved.", error);
+        }
+    }
+    function draw() {
+        tiles.forEach((tile, n) => {
+            tile.hidden = n >= letters.length;
+            tile.textContent = letters[n] || "";
+            tile.disabled = solved || placed.includes(n);
+        });
+        slots.forEach((slot, n) => {
+            slot.hidden = n >= letters.length;
+            slot.textContent = letters[placed[n]] || "";
+            slot.disabled = solved;
+        });
+        document.getElementById("mw-progress").textContent = `${index + 1}/6 · ${done.size}/6 restored${done.size === 6 ? " ★" : ""}`;
+        document.getElementById("mw-prev").disabled = index === 0;
+        document.getElementById("mw-next").disabled = !solved || index === clues.length - 1;
+    }
+    function start() {
+        clues.forEach((clue, n) => {
+            clue.hidden = n !== index;
+        });
+        letters = [...answer()];
+        for (let n = letters.length - 1; n > 0; n -= 1) {
+            const k = Math.floor(Math.random() * (n + 1));
+            [letters[n], letters[k]] = [letters[k], letters[n]];
+        }
+        if (letters.join("") === answer()) {
+            letters.push(letters.shift());
+        }
+        placed = Array(letters.length).fill(null);
+        solved = false;
+        feedback.textContent = "";
+        if (done.has(index)) {
+            [...answer()].forEach((letter, n) => {
+                placed[n] = letters.findIndex((value, k) => value === letter && !placed.includes(k));
+            });
+            check();
+        }
+        draw();
+    }
+    function check() {
+        if (placed.every((n) => n !== null)) {
+            if (placed.map((n) => letters[n]).join("") === answer()) {
+                solved = true;
+                done.add(index);
+                save();
+                const phrase = clues[index].dataset.answer;
+                feedback.textContent = `Correct! ${phrase} — ${phrase.split(" ")[0]} agrees with the ${clues[index].dataset.gender} noun. Say it aloud!`;
+            } else {
+                feedback.textContent = "Not quite. Click a placed letter to return it, then try again.";
+            }
+        } else {
+            feedback.textContent = "";
+        }
+        draw();
+    }
+    function place(tile, position) {
+        if (solved || placed.includes(tile) || position < 0 || position >= letters.length || tile >= letters.length) {
+            return;
+        }
+        placed[position] = tile;
+        check();
+    }
+    tiles.forEach((tile, n) => {
+        tile.addEventListener("click", () => place(n, placed.indexOf(null)));
+        tile.addEventListener("dragstart", (event) => {
+            event.dataTransfer.setData("text/manuscript-tile", String(n));
+        });
+    });
+    slots.forEach((slot, n) => {
+        slot.addEventListener("click", () => {
+            if (!solved) {
+                placed[n] = null;
+                check();
+            }
+        });
+        slot.addEventListener("dragover", (event) => event.preventDefault());
+        slot.addEventListener("drop", (event) => {
+            event.preventDefault();
+            const value = event.dataTransfer.getData("text/manuscript-tile");
+            if (/^[0-6]$/.test(value)) {
+                place(Number(value), n);
+            }
+        });
+    });
+    panel.querySelectorAll("[data-mw-audio]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!window.speechSynthesis) {
+                feedback.textContent = "Russian audio is unavailable in this browser.";
+                return;
+            }
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(clues[index].dataset.answer);
+            utterance.lang = "ru-RU";
+            utterance.rate = Number(button.dataset.mwAudio);
+            const voices = speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("ru"));
+            const voice = voices.find((voice) => /female|irina|svetlana|milena/i.test(voice.name)) || voices[0];
+            if (voice) {
+                utterance.voice = voice;
+            }
+            speechSynthesis.speak(utterance);
+        });
+    });
+    document.getElementById("mw-prev").addEventListener("click", () => {
+        if (index > 0) {
+            index -= 1;
+            start();
+        }
+    });
+    document.getElementById("mw-next").addEventListener("click", () => {
+        if (solved && index < clues.length - 1) {
+            index += 1;
+            start();
+        }
+    });
+    document.getElementById("mw-reset").addEventListener("click", () => {
+        if (window.confirm("Reset all six Restore the Words exercises?")) {
+            done.clear();
+            save();
+            index = 0;
+            start();
+        }
+    });
+    const observer = new MutationObserver(() => {
+        work.hidden = panel.hidden;
+    });
+    observer.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+    const first = clues.findIndex((clue, n) => !done.has(n));
+    index = first < 0 ? 0 : first;
+    start();
+})();
+
+// Door I — Restore the Phrases. All interactive controls exist in HTML.
+(() => {
+    const panel = document.getElementById("manuscript-panel-phrases");
+    const work = document.getElementById("mp-work");
+    const clues = [...panel.querySelectorAll(".mp-clue")];
+    const tiles = [...work.querySelectorAll(".mp-tile")];
+    const slots = [...work.querySelectorAll(".mp-slot")];
+    const feedback = document.getElementById("mp-feedback");
+    const key = "alphabet-manuscript-phrases-v1";
+    let done = new Set();
+    let index = 0;
+    let placed = [];
+    let letters = [];
+    let solved = false;
+    try {
+        done = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+    } catch (error) {
+        done = new Set();
+    }
+    function answer() {
+        return clues[index].dataset.answer.toUpperCase().replaceAll(" ", "");
+    }
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify([...done]));
+        } catch (error) {
+            console.warn("Manuscript progress could not be saved.", error);
+        }
+    }
+    function draw() {
+        tiles.forEach((tile, n) => {
+            tile.hidden = n >= letters.length;
+            tile.textContent = letters[n] || "";
+            tile.disabled = solved || placed.includes(n);
+        });
+        slots.forEach((slot, n) => {
+            slot.hidden = n >= letters.length;
+            const words = clues[index].dataset.answer.split(" ");
+            slot.classList.toggle("mp-gap", n === words[0].length || n === words[0].length + words[1].length);
+            slot.textContent = letters[placed[n]] || "";
+            slot.disabled = solved;
+        });
+        document.getElementById("mp-progress").textContent = `${index + 1}/6 · ${done.size}/6 restored${done.size === 6 ? " ★" : ""}`;
+        document.getElementById("mp-prev").disabled = index === 0;
+        document.getElementById("mp-next").disabled = !solved || index === clues.length - 1;
+    }
+    function start() {
+        clues.forEach((clue, n) => {
+            clue.hidden = n !== index;
+            clue.querySelectorAll("details").forEach((detail) => {
+                detail.open = false;
+            });
+            clue.dataset.hintLevel = "0";
+            clue.querySelector(".mp-spelling-output").textContent = "";
+            clue.querySelector(".mp-spelling").textContent = "Spelling hint";
+        });
+        letters = [...answer()];
+        for (let n = letters.length - 1; n > 0; n -= 1) {
+            const k = Math.floor(Math.random() * (n + 1));
+            [letters[n], letters[k]] = [letters[k], letters[n]];
+        }
+        if (letters.join("") === answer()) {
+            letters.push(letters.shift());
+        }
+        placed = Array(letters.length).fill(null);
+        solved = false;
+        feedback.textContent = "";
+        if (done.has(index)) {
+            [...answer()].forEach((letter, n) => {
+                placed[n] = letters.findIndex((value, k) => value === letter && !placed.includes(k));
+            });
+            check();
+        }
+        draw();
+    }
+    function check() {
+        if (placed.every((n) => n !== null)) {
+            if (placed.map((n) => letters[n]).join("") === answer()) {
+                solved = true;
+                done.add(index);
+                save();
+                const phrase = clues[index].dataset.answer;
+                feedback.textContent = `Correct! ${phrase} — The possessive and adjective agree with the ${clues[index].dataset.gender} noun. Say it aloud!`;
+            } else {
+                feedback.textContent = "Not quite. Click a placed letter to return it, then try again.";
+            }
+        } else {
+            feedback.textContent = "";
+        }
+        draw();
+    }
+    function place(tile, position) {
+        if (solved || placed.includes(tile) || position < 0 || position >= letters.length || tile < 0 || tile >= letters.length) {
+            return;
+        }
+        placed[position] = tile;
+        check();
+    }
+    tiles.forEach((tile, n) => {
+        tile.addEventListener("click", () => place(n, placed.indexOf(null)));
+        tile.addEventListener("dragstart", (event) => {
+            event.dataTransfer.setData("text/manuscript-phrase-tile", String(n));
+        });
+    });
+    slots.forEach((slot, n) => {
+        slot.addEventListener("click", () => {
+            if (!solved) {
+                placed[n] = null;
+                check();
+            }
+        });
+        slot.addEventListener("dragover", (event) => event.preventDefault());
+        slot.addEventListener("drop", (event) => {
+            event.preventDefault();
+            const value = event.dataTransfer.getData("text/manuscript-phrase-tile");
+            if (/^\d+$/.test(value)) {
+                place(Number(value), n);
+            }
+        });
+    });
+    clues.forEach((clue) => {
+        const details = [...clue.querySelectorAll("details")];
+        const output = clue.querySelector(".mp-spelling-output");
+        const button = clue.querySelector(".mp-spelling");
+        details.forEach((detail) => {
+            detail.addEventListener("toggle", () => {
+                if (detail.open) {
+                    details.forEach((other) => {
+                        if (other !== detail) {
+                            other.open = false;
+                        }
+                    });
+                    output.textContent = "";
+                }
+            });
+        });
+        button.addEventListener("click", () => {
+            details.forEach((detail) => {
+                detail.open = false;
+            });
+            const level = Number(clue.dataset.hintLevel || 0) % 3 + 1;
+            clue.dataset.hintLevel = String(level);
+            output.textContent = clue.dataset.answer.toUpperCase().split(" ").map((word) => {
+                return [...word].map((letter, n) => {
+                    const reveal = n === 0 || (level >= 2 && /[АЕЁИОУЫЭЮЯ]/.test(letter)) || (level >= 3 && n === word.length - 1);
+                    return reveal ? letter : "_";
+                }).join("");
+            }).join(" · ");
+            button.textContent = level === 3 ? "Spelling hint (start over)" : `More spelling help (${level}/3)`;
+        });
+    });
+    panel.querySelectorAll("[data-mp-audio]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!window.speechSynthesis) {
+                feedback.textContent = "Russian audio is unavailable in this browser.";
+                return;
+            }
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(button.dataset.mpWord || clues[index].dataset.answer);
+            utterance.lang = "ru-RU";
+            utterance.rate = Number(button.dataset.mpAudio);
+            const voices = speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("ru"));
+            const voice = voices.find((voice) => /female|irina|svetlana|milena/i.test(voice.name)) || voices[0];
+            if (voice) {
+                utterance.voice = voice;
+            }
+            speechSynthesis.speak(utterance);
+        });
+    });
+    document.getElementById("mp-prev").addEventListener("click", () => {
+        if (index > 0) {
+            index -= 1;
+            start();
+        }
+    });
+    document.getElementById("mp-next").addEventListener("click", () => {
+        if (solved && index < clues.length - 1) {
+            index += 1;
+            start();
+        }
+    });
+    document.getElementById("mp-reset").addEventListener("click", () => {
+        if (window.confirm("Reset all six Restore the Phrases exercises?")) {
+            done.clear();
+            save();
+            index = 0;
+            start();
+        }
+    });
+    const observer = new MutationObserver(() => {
+        work.hidden = panel.hidden;
+    });
+    observer.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+    const first = clues.findIndex((clue, n) => !done.has(n));
+    index = first < 0 ? 0 : first;
+    start();
+})();
+
+// Door I — Restore the Sentences. All interactive controls exist in HTML.
+(() => {
+    const panel = document.getElementById("manuscript-panel-sentences");
+    const work = document.getElementById("ms-work");
+    const clues = [...panel.querySelectorAll(".ms-clue")];
+    const tiles = [...work.querySelectorAll(".ms-tile")];
+    const slots = [...work.querySelectorAll(".ms-slot")];
+    const feedback = document.getElementById("ms-feedback");
+    const key = "alphabet-manuscript-sentences-v1";
+    let done = new Set();
+    let index = 0;
+    let placed = [];
+    let letters = [];
+    let solved = false;
+    try {
+        done = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+    } catch (error) {
+        done = new Set();
+    }
+    function answer() {
+        return clues[index].dataset.answer.toUpperCase().replace(/[^А-ЯЁ]/g, "");
+    }
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify([...done]));
+        } catch (error) {
+            console.warn("Manuscript progress could not be saved.", error);
+        }
+    }
+    function draw() {
+        tiles.forEach((tile, n) => {
+            tile.hidden = n >= letters.length;
+            tile.textContent = letters[n] || "";
+            tile.disabled = solved || placed.includes(n);
+        });
+        slots.forEach((slot, n) => {
+            slot.hidden = n >= letters.length;
+            const words = clues[index].dataset.answer.split(" ");
+            let boundary = 0;
+            const boundaries = words.slice(0, -1).map((word) => {
+                boundary += word.length;
+                return boundary;
+            });
+            slot.classList.toggle("ms-gap", boundaries.includes(n));
+            slot.textContent = letters[placed[n]] || "";
+            slot.disabled = solved;
+        });
+        document.getElementById("ms-progress").textContent = `${index + 1}/6 · ${done.size}/6 restored${done.size === 6 ? " ★" : ""}`;
+        document.getElementById("ms-prev").disabled = index === 0;
+        document.getElementById("ms-next").disabled = !solved || index === clues.length - 1;
+    }
+    function start() {
+        clues.forEach((clue, n) => {
+            clue.hidden = n !== index;
+            clue.querySelectorAll("details").forEach((detail) => {
+                detail.open = false;
+            });
+            clue.dataset.hintLevel = "0";
+            clue.querySelector(".ms-spelling-output").textContent = "";
+            clue.querySelector(".ms-spelling").textContent = "Spelling hint";
+        });
+        letters = [...answer()];
+        for (let n = letters.length - 1; n > 0; n -= 1) {
+            const k = Math.floor(Math.random() * (n + 1));
+            [letters[n], letters[k]] = [letters[k], letters[n]];
+        }
+        if (letters.join("") === answer()) {
+            letters.push(letters.shift());
+        }
+        placed = Array(letters.length).fill(null);
+        solved = false;
+        feedback.textContent = "";
+        if (done.has(index)) {
+            [...answer()].forEach((letter, n) => {
+                placed[n] = letters.findIndex((value, k) => value === letter && !placed.includes(k));
+            });
+            check();
+        }
+        draw();
+    }
+    function check() {
+        if (placed.every((n) => n !== null)) {
+            if (placed.map((n) => letters[n]).join("") === answer()) {
+                solved = true;
+                done.add(index);
+                save();
+                const phrase = clues[index].dataset.answer;
+                feedback.textContent = `Correct! ${phrase} — ${clues[index].dataset.grammar} Say it aloud!`;
+            } else {
+                feedback.textContent = "Not quite. Click a placed letter to return it, then try again.";
+            }
+        } else {
+            feedback.textContent = "";
+        }
+        draw();
+    }
+    function place(tile, position) {
+        if (solved || placed.includes(tile) || position < 0 || position >= letters.length || tile < 0 || tile >= letters.length) {
+            return;
+        }
+        placed[position] = tile;
+        check();
+    }
+    tiles.forEach((tile, n) => {
+        tile.addEventListener("click", () => place(n, placed.indexOf(null)));
+        tile.addEventListener("dragstart", (event) => {
+            event.dataTransfer.setData("text/manuscript-sentences-tile", String(n));
+        });
+    });
+    slots.forEach((slot, n) => {
+        slot.addEventListener("click", () => {
+            if (!solved) {
+                placed[n] = null;
+                check();
+            }
+        });
+        slot.addEventListener("dragover", (event) => event.preventDefault());
+        slot.addEventListener("drop", (event) => {
+            event.preventDefault();
+            const value = event.dataTransfer.getData("text/manuscript-sentences-tile");
+            if (/^\d+$/.test(value)) {
+                place(Number(value), n);
+            }
+        });
+    });
+    clues.forEach((clue) => {
+        const details = [...clue.querySelectorAll("details")];
+        const output = clue.querySelector(".ms-spelling-output");
+        const button = clue.querySelector(".ms-spelling");
+        details.forEach((detail) => {
+            detail.addEventListener("toggle", () => {
+                if (detail.open) {
+                    details.forEach((other) => {
+                        if (other !== detail) {
+                            other.open = false;
+                        }
+                    });
+                    output.textContent = "";
+                }
+            });
+        });
+        button.addEventListener("click", () => {
+            details.forEach((detail) => {
+                detail.open = false;
+            });
+            const level = Number(clue.dataset.hintLevel || 0) % 3 + 1;
+            clue.dataset.hintLevel = String(level);
+            output.textContent = clue.dataset.answer.toUpperCase().split(" ").map((word) => {
+                return [...word].map((letter, n) => {
+                    const reveal = n === 0 || (level >= 2 && /[АЕЁИОУЫЭЮЯ]/.test(letter)) || (level >= 3 && n === word.length - 1);
+                    return reveal || /[.?]/.test(letter) ? letter : "_";
+                }).join("");
+            }).join(" · ");
+            button.textContent = level === 3 ? "Spelling hint (start over)" : `More spelling help (${level}/3)`;
+        });
+    });
+    panel.querySelectorAll("[data-ms-audio]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!window.speechSynthesis) {
+                feedback.textContent = "Russian audio is unavailable in this browser.";
+                return;
+            }
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(button.dataset.msWord || clues[index].dataset.answer);
+            utterance.lang = "ru-RU";
+            utterance.rate = Number(button.dataset.msAudio);
+            const voices = speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("ru"));
+            const voice = voices.find((voice) => /female|irina|svetlana|milena/i.test(voice.name)) || voices[0];
+            if (voice) {
+                utterance.voice = voice;
+            }
+            speechSynthesis.speak(utterance);
+        });
+    });
+    document.getElementById("ms-prev").addEventListener("click", () => {
+        if (index > 0) {
+            index -= 1;
+            start();
+        }
+    });
+    document.getElementById("ms-next").addEventListener("click", () => {
+        if (solved && index < clues.length - 1) {
+            index += 1;
+            start();
+        }
+    });
+    document.getElementById("ms-reset").addEventListener("click", () => {
+        if (window.confirm("Reset all six Restore the Sentences exercises?")) {
+            done.clear();
+            save();
+            index = 0;
+            start();
+        }
+    });
+    const observer = new MutationObserver(() => {
+        work.hidden = panel.hidden;
+    });
+    observer.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+    const first = clues.findIndex((clue, n) => !done.has(n));
+    index = first < 0 ? 0 : first;
+    start();
+})();
+
+// Door I — Restore the Questions. All interactive controls exist in HTML.
+(() => {
+    const panel = document.getElementById("manuscript-panel-questions");
+    const work = document.getElementById("mq-work");
+    const clues = [...panel.querySelectorAll(".mq-clue")];
+    const tiles = [...work.querySelectorAll(".mq-tile")];
+    const slots = [...work.querySelectorAll(".mq-slot")];
+    const feedback = document.getElementById("mq-feedback");
+    const key = "alphabet-manuscript-questions-v1";
+    let done = new Set();
+    let index = 0;
+    let placed = [];
+    let letters = [];
+    let solved = false;
+    try {
+        done = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+    } catch (error) {
+        done = new Set();
+    }
+    function answer() {
+        return clues[index].dataset.answer.toUpperCase().replace(/[^А-ЯЁ]/g, "");
+    }
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify([...done]));
+        } catch (error) {
+            console.warn("Manuscript progress could not be saved.", error);
+        }
+    }
+    function draw() {
+        tiles.forEach((tile, n) => {
+            tile.hidden = n >= letters.length;
+            tile.textContent = letters[n] || "";
+            tile.disabled = solved || placed.includes(n);
+        });
+        slots.forEach((slot, n) => {
+            slot.hidden = n >= letters.length;
+            const words = clues[index].dataset.answer.split(" ");
+            let boundary = 0;
+            const boundaries = words.slice(0, -1).map((word) => {
+                boundary += word.length;
+                return boundary;
+            });
+            slot.classList.toggle("mq-gap", boundaries.includes(n));
+            slot.textContent = letters[placed[n]] || "";
+            slot.disabled = solved;
+        });
+        document.getElementById("mq-progress").textContent = `${index + 1}/6 · ${done.size}/6 restored${done.size === 6 ? " ★" : ""}`;
+        document.getElementById("mq-prev").disabled = index === 0;
+        document.getElementById("mq-next").disabled = !solved || index === clues.length - 1;
+    }
+    function start() {
+        clues.forEach((clue, n) => {
+            clue.hidden = n !== index;
+            clue.querySelectorAll("details").forEach((detail) => {
+                detail.open = false;
+            });
+            clue.dataset.hintLevel = "0";
+            clue.querySelector(".mq-spelling-output").textContent = "";
+            clue.querySelector(".mq-spelling").textContent = "Spelling hint";
+        });
+        letters = [...answer()];
+        for (let n = letters.length - 1; n > 0; n -= 1) {
+            const k = Math.floor(Math.random() * (n + 1));
+            [letters[n], letters[k]] = [letters[k], letters[n]];
+        }
+        if (letters.join("") === answer()) {
+            letters.push(letters.shift());
+        }
+        placed = Array(letters.length).fill(null);
+        solved = false;
+        feedback.textContent = "";
+        if (done.has(index)) {
+            [...answer()].forEach((letter, n) => {
+                placed[n] = letters.findIndex((value, k) => value === letter && !placed.includes(k));
+            });
+            check();
+        }
+        draw();
+    }
+    function check() {
+        if (placed.every((n) => n !== null)) {
+            if (placed.map((n) => letters[n]).join("") === answer()) {
+                solved = true;
+                done.add(index);
+                save();
+                const phrase = clues[index].dataset.answer;
+                feedback.textContent = `Correct! ${phrase} — ${clues[index].dataset.grammar} Say it aloud!`;
+            } else {
+                feedback.textContent = "Not quite. Click a placed letter to return it, then try again.";
+            }
+        } else {
+            feedback.textContent = "";
+        }
+        draw();
+    }
+    function place(tile, position) {
+        if (solved || placed.includes(tile) || position < 0 || position >= letters.length || tile < 0 || tile >= letters.length) {
+            return;
+        }
+        placed[position] = tile;
+        check();
+    }
+    tiles.forEach((tile, n) => {
+        tile.addEventListener("click", () => place(n, placed.indexOf(null)));
+        tile.addEventListener("dragstart", (event) => {
+            event.dataTransfer.setData("text/manuscript-questions-tile", String(n));
+        });
+    });
+    slots.forEach((slot, n) => {
+        slot.addEventListener("click", () => {
+            if (!solved) {
+                placed[n] = null;
+                check();
+            }
+        });
+        slot.addEventListener("dragover", (event) => event.preventDefault());
+        slot.addEventListener("drop", (event) => {
+            event.preventDefault();
+            const value = event.dataTransfer.getData("text/manuscript-questions-tile");
+            if (/^\d+$/.test(value)) {
+                place(Number(value), n);
+            }
+        });
+    });
+    clues.forEach((clue) => {
+        const details = [...clue.querySelectorAll("details")];
+        const output = clue.querySelector(".mq-spelling-output");
+        const button = clue.querySelector(".mq-spelling");
+        details.forEach((detail) => {
+            detail.addEventListener("toggle", () => {
+                if (detail.open) {
+                    details.forEach((other) => {
+                        if (other !== detail) {
+                            other.open = false;
+                        }
+                    });
+                    output.textContent = "";
+                }
+            });
+        });
+        button.addEventListener("click", () => {
+            details.forEach((detail) => {
+                detail.open = false;
+            });
+            const level = Number(clue.dataset.hintLevel || 0) % 3 + 1;
+            clue.dataset.hintLevel = String(level);
+            output.textContent = clue.dataset.answer.toUpperCase().split(" ").map((word) => {
+                return [...word].map((letter, n) => {
+                    const reveal = n === 0 || (level >= 2 && /[АЕЁИОУЫЭЮЯ]/.test(letter)) || (level >= 3 && n === word.length - 1);
+                    return reveal || /[.?]/.test(letter) ? letter : "_";
+                }).join("");
+            }).join(" · ");
+            button.textContent = level === 3 ? "Spelling hint (start over)" : `More spelling help (${level}/3)`;
+        });
+    });
+    panel.querySelectorAll("[data-mq-audio]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!window.speechSynthesis) {
+                feedback.textContent = "Russian audio is unavailable in this browser.";
+                return;
+            }
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(button.dataset.mqWord || clues[index].dataset.answer);
+            utterance.lang = "ru-RU";
+            utterance.rate = Number(button.dataset.mqAudio);
+            const voices = speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("ru"));
+            const voice = voices.find((voice) => /female|irina|svetlana|milena/i.test(voice.name)) || voices[0];
+            if (voice) {
+                utterance.voice = voice;
+            }
+            speechSynthesis.speak(utterance);
+        });
+    });
+    document.getElementById("mq-prev").addEventListener("click", () => {
+        if (index > 0) {
+            index -= 1;
+            start();
+        }
+    });
+    document.getElementById("mq-next").addEventListener("click", () => {
+        if (solved && index < clues.length - 1) {
+            index += 1;
+            start();
+        }
+    });
+    document.getElementById("mq-reset").addEventListener("click", () => {
+        if (window.confirm("Reset all six Restore the Questions exercises?")) {
+            done.clear();
+            save();
+            index = 0;
+            start();
+        }
+    });
+    const observer = new MutationObserver(() => {
+        work.hidden = panel.hidden;
+    });
+    observer.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+    const first = clues.findIndex((clue, n) => !done.has(n));
+    index = first < 0 ? 0 : first;
+    start();
+})();
