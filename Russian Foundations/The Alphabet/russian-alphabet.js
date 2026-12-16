@@ -30,6 +30,17 @@ function showPracticeCompletion(button, complete) {
     }
 }
 
+function isListeningRoomComplete() {
+    try {
+        return Array.from({ length: 6 }, (_, index) => index + 1).every((number) => {
+            const saved = JSON.parse(localStorage.getItem(`alphabet-listening-encounter-${number}-v1`) || "[]");
+            return Array.isArray(saved) && Array.from({ length: 10 }, (_, index) => index).every((index) => saved.includes(index));
+        });
+    } catch (error) {
+        return false;
+    }
+}
+
 function updateFoundationProgress() {
     const counts = {
         learn: { complete: 0, total: 0, id: "lesson-progress-count" },
@@ -41,12 +52,13 @@ function updateFoundationProgress() {
     document.querySelectorAll("[data-progress-item]").forEach((section) => {
         const phase = section.dataset.progressItem;
         const checkbox = section.querySelector(".mark-complete");
+        const complete = section.id === "listening-room" ? isListeningRoomComplete() : Boolean(checkbox?.checked);
 
         if (counts[phase]) {
             counts[phase].total += 1;
         }
 
-        if (checkbox && checkbox.checked && counts[phase]) {
+        if (complete && counts[phase]) {
             counts[phase].complete += 1;
         }
 
@@ -54,7 +66,7 @@ function updateFoundationProgress() {
         const check = railLink?.querySelector(".journey-check");
 
         if (check) {
-            check.textContent = checkbox?.checked ? "✓" : "";
+            check.textContent = complete ? "✓" : "";
         }
     });
 
@@ -138,491 +150,267 @@ if ("IntersectionObserver" in window) {
 
 
 // ==================================================
-// THE LISTENING ROOM — 6-ENCOUNTER LISTEN/BUILD/RESPOND VERSION
-// Replaces the old "Part A/B/C" Listening Room JS.
-// Wrapped in an IIFE to match this file's existing scoping convention.
-// NOTE 1: .feedback class renamed to .encounter-feedback throughout to
-// avoid colliding with the site-wide .feedback class used elsewhere.
-// NOTE 2 (2026-09-10 fix): scrollTo(top:0) calls changed to scroll the
-// .listening-room wrapper into view instead of the whole page — see
-// integration notes for why.
+// LISTENING ROOM — SIX ENCOUNTERS
 // ==================================================
 (() => {
-    // Content-free data placeholders: navigation and interactions remain testable.
-    // Replace these six objects with Russian Alphabet content later.
-    const encounters = Array.from({ length: 6 }, (_, index) => ({
-        primary: "",
-        variation: "",
-        catch: ["Content pending"],
-        meaningQuestion: `Encounter ${index + 1} — meaning activity pending`,
-        meaningChoices: ["Continue through the shell"],
-        meaningAnswer: 0,
-        inferQuestion: "Inference activity pending",
-        inferChoices: ["Continue through the shell"],
-        inferAnswer: 0,
-        respondQuestion: "Response activity pending",
-        respondChoices: ["Continue through the shell"],
-        respondAnswer: 0,
-        support: "Russian Alphabet listening content will be added here.",
-        transcript: "Content pending."
-    }));
+    const room = document.getElementById("listening-room");
+    const get = (id) => document.getElementById(id);
+    const allTasks = [...room.querySelectorAll(".lr-task")];
+    let encounter = 0;
+    let tasks = allTasks.filter((task) => !task.dataset.encounter);
+    let key = "alphabet-listening-encounter-1-v1";
+    let done = new Set();
+    let index = 0;
+    let audioPlayback = 0;
+    let preparedTask = null;
+    let displayedTask = null;
+    try {
+        const saved = JSON.parse(localStorage.getItem(key) || "[]");
+        done = new Set(saved.filter((n) => Number.isInteger(n) && n >= 0 && n < tasks.length));
+    } catch (error) {
+        done = new Set();
+    }
 
-    const moves = [
-        {
-            label: "HEAR",
-            prompt: "Listen once. Do not try to catch every word.",
-            purpose: "First, listen for the overall shape of the message."
-        },
-        {
-            label: "CATCH",
-            prompt: "What did your ears catch?",
-            purpose: "Recognize familiar Russian without requiring the whole sentence."
-        },
-        {
-            label: "LISTEN AGAIN",
-            prompt: "Listen again with a purpose.",
-            purpose: "This time, listen for familiar sounds and words."
-        },
-        {
-            label: "BUILD MEANING",
-            prompt: "Put the pieces together.",
-            purpose: "Use what you understood to decide what the message means."
-        },
-        {
-            label: "INFER",
-            prompt: "Listen for what changed.",
-            purpose: "The Russian changed naturally. Follow the meaning, not a memorized sentence."
-        },
-        {
-            label: "RESPOND",
-            prompt: "Respond to what you understood.",
-            purpose: "Use the meaning you built to choose the response that fits."
+    function save() {
+        try {
+            localStorage.setItem(key, JSON.stringify([...done]));
+        } catch (error) {
+            console.warn("Listening progress could not be saved.", error);
         }
-    ];
+        updateFoundationProgress();
+    }
 
-    const el = {
-        room: document.querySelector(".listening-room"),
-        landing: document.getElementById("landingScreen"),
-        experience: document.getElementById("experienceScreen"),
-        completion: document.getElementById("completionScreen"),
-        enter: document.getElementById("enterButton"),
-        listen: document.getElementById("listenButton"),
-        slower: document.getElementById("slowerButton"),
-        audioStatus: document.getElementById("audioStatus"),
-
-        navigator: document.getElementById("encounterNavigator"),
-        navigatorButtons: [...document.querySelectorAll(".encounter-nav-button")],
-        navigatorStatus: document.getElementById("encounterNavigatorStatus"),
-        moveLabel: document.getElementById("moveLabel"),
-        movePrompt: document.getElementById("movePrompt"),
-        movePurpose: document.getElementById("movePurpose"),
-        catchPanel: document.getElementById("catchPanel"),
-        catchGrid: document.getElementById("catchGrid"),
-        catchContinue: document.getElementById("catchContinueButton"),
-        meaningPanel: document.getElementById("meaningPanel"),
-        meaningQuestion: document.getElementById("meaningQuestion"),
-        meaningChoices: document.getElementById("meaningChoices"),
-        meaningFeedback: document.getElementById("meaningFeedback"),
-        inferPanel: document.getElementById("inferPanel"),
-        inferQuestion: document.getElementById("inferQuestion"),
-        inferChoices: document.getElementById("inferChoices"),
-        inferFeedback: document.getElementById("inferFeedback"),
-        respondPanel: document.getElementById("respondPanel"),
-        respondQuestion: document.getElementById("respondQuestion"),
-        respondChoices: document.getElementById("respondChoices"),
-        respondFeedback: document.getElementById("respondFeedback"),
-        supportPanel: document.getElementById("supportPanel"),
-        supportText: document.getElementById("supportText"),
-        supportButton: document.getElementById("supportButton"),
-        revealTranscript: document.getElementById("revealTranscriptButton"),
-        transcript: document.getElementById("transcriptText"),
-        nextMove: document.getElementById("nextMoveButton"),
-        nextEncounter: document.getElementById("nextEncounterButton"),
-        reset: document.getElementById("resetButton"),
-        restart: document.getElementById("restartButton")
-    };
-
-    let encounterIndex = 0;
-    let moveIndex = 0;
-    let lastSpokenText = "";
-    let lastRate = 0.86;
-
-    // Completion belongs to individual encounters, not to their position
-    // in a forced sequence. A learner may jump around freely; an encounter
-    // is earned only after its final RESPOND choice is completed successfully.
-    const completedEncounters = new Set();
-
-    function updateEncounterNavigator() {
-        el.navigatorButtons.forEach((button) => {
-            const index = Number(button.dataset.encounterIndex);
-            const isCurrent = index === encounterIndex;
-            const isComplete = completedEncounters.has(index);
-            const state = button.querySelector(".encounter-nav-button__state");
-
-            button.classList.toggle("encounter-nav-button--current", isCurrent);
-            button.classList.toggle("encounter-nav-button--complete", isComplete);
-
-            if (isCurrent) {
-                button.setAttribute("aria-current", "step");
-            } else {
-                button.removeAttribute("aria-current");
-            }
-
-            if (state) {
-                if (isCurrent && isComplete) {
-                    state.textContent = "✓ Complete • You are here";
-                } else if (isCurrent) {
-                    state.textContent = "You are here";
-                } else if (isComplete) {
-                    state.textContent = "✓ Complete";
-                } else {
-                    state.textContent = "Open";
-                }
-            }
+    function render() {
+        allTasks.forEach((task) => {
+            task.hidden = true;
         });
-
-        if (el.navigatorStatus) {
-            el.navigatorStatus.textContent =
-                `You are in Encounter ${encounterIndex + 1}. Completed: ${completedEncounters.size} of ${encounters.length}.`;
-        }
-    }
-
-    function jumpToEncounter(index) {
-        if (index < 0 || index >= encounters.length) {
-            return;
-        }
-
-        window.speechSynthesis?.cancel();
-        encounterIndex = index;
-
-        // Version 1 rule: if a learner leaves an unfinished encounter midway,
-        // returning to it restarts that encounter at HEAR rather than preserving
-        // every internal Listening Move state.
-        moveIndex = 0;
-        renderMove();
-    }
-
-    function markCurrentEncounterComplete() {
-        completedEncounters.add(encounterIndex);
-        updateEncounterNavigator();
-
-        el.nextMove.hidden = true;
-        el.nextEncounter.hidden = false;
-        el.nextEncounter.textContent =
-            completedEncounters.size === encounters.length
-                ? "Finish Listening Room"
-                : "Next Encounter";
-    }
-
-    function nextRecommendedEncounterIndex() {
-        // Keep the normal recommended forward path when possible. If the learner
-        // is at Encounter 6 but earlier encounters remain unfinished, wrap to the
-        // first unfinished encounter instead of falsely completing the Room.
-        for (let offset = 1; offset <= encounters.length; offset += 1) {
-            const candidate = (encounterIndex + offset) % encounters.length;
-            if (!completedEncounters.has(candidate)) {
-                return candidate;
-            }
-        }
-
-        return null;
-    }
-
-    function speak(text, rate = 0.86) {
-        if (!("speechSynthesis" in window)) {
-            el.audioStatus.textContent = "Speech synthesis is not available in this browser.";
-            return;
-        }
-
-        window.speechSynthesis.cancel();
-
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "ru-RU";
-        utterance.rate = rate;
-
-        const voices = window.speechSynthesis.getVoices();
-        const russianVoice = voices.find((voice) => voice.lang && voice.lang.toLowerCase().startsWith("ru"));
-        if (russianVoice) {
-            utterance.voice = russianVoice;
-        }
-
-        utterance.onstart = () => {
-            el.audioStatus.textContent = "Listening...";
-        };
-
-        utterance.onend = () => {
-            el.audioStatus.textContent = "Ready to listen again.";
-        };
-
-        utterance.onerror = () => {
-            el.audioStatus.textContent = "The browser could not play this Russian audio.";
-        };
-
-        lastSpokenText = text;
-        lastRate = rate;
-        if (text && text.trim()) {
-            window.speechSynthesis.speak(utterance);
-        } else {
-            el.audioStatus.textContent = "Audio content pending.";
-        }
-    }
-
-    function clearPanels() {
-        [
-            el.catchPanel,
-            el.meaningPanel,
-            el.inferPanel,
-            el.respondPanel,
-            el.supportPanel
-        ].forEach((panel) => {
-            panel.hidden = true;
-        });
-
-        el.slower.hidden = true;
-        el.supportButton.hidden = true;
-        el.nextMove.hidden = true;
-        el.nextEncounter.hidden = true;
-
-        el.meaningFeedback.textContent = "";
-        el.meaningFeedback.className = "encounter-feedback";
-        el.inferFeedback.textContent = "";
-        el.inferFeedback.className = "encounter-feedback";
-        el.respondFeedback.textContent = "";
-        el.respondFeedback.className = "encounter-feedback";
-    }
-
-    function makeChoiceButtons(
-        container,
-        choices,
-        answerIndex,
-        feedbackEl,
-        successText,
-        acceptAny = false,
-        onSuccess = null,
-        showNextMove = true
-    ) {
-        container.innerHTML = "";
-
-        choices.forEach((choice, index) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "choice-button";
-            button.textContent = choice;
-
-            button.addEventListener("click", () => {
-                if (acceptAny || index === answerIndex) {
-                    feedbackEl.textContent = successText;
-                    feedbackEl.className = "encounter-feedback encounter-feedback--success";
-                    [...container.querySelectorAll("button")].forEach((item) => {
-                        item.disabled = true;
+        tasks.forEach((task, n) => {
+            task.hidden = n !== index;
+            if (done.has(n)) {
+                task.querySelectorAll(".lr-question").forEach((question) => {
+                    question.dataset.solved = "true";
+                    question.querySelectorAll("button").forEach((button) => {
+                        button.disabled = true;
+                        button.classList.toggle("lr-correct", button.dataset.correct === "true");
                     });
-                    if (showNextMove) {
-                        el.nextMove.hidden = false;
-                    }
+                    question.querySelector("[role=status]").textContent = "Correct!";
+                });
+            }
+            task.querySelector(".lr-reveal").hidden = !done.has(n);
+        });
+        get("moveLabel").textContent = `Encounter ${encounter + 1} · Exercise ${index + 1} of ${tasks.length}`;
+        get("encounterNavigatorStatus").textContent = `${done.size} of ${tasks.length} exercises completed.`;
+        room.querySelector(`[data-encounter-index="${encounter}"] .encounter-nav-button__state`).textContent =
+            done.size === tasks.length ? "★ Complete" : done.size ? "In progress" : "Not started";
+        room.querySelector(`[data-encounter-index="${encounter}"]`).dataset.earnedStar = String(done.size === tasks.length);
+        get("movePrompt").textContent = tasks[index].dataset.spelling ? "Listen — Spell — Understand!" : "Listen and Understand";
+        room.querySelector(".encounter-purpose").textContent = tasks[index].dataset.spelling
+            ? "I am going to spell a Russian word. Listen carefully and write down each letter as it is said."
+            : "Listen as often as you need. Answer both questions correctly to continue.";
+        const activeTask = tasks[index];
+        if (displayedTask !== activeTask) {
+            preparedTask = null;
+            displayedTask = activeTask;
+            get("audioStatus").textContent = "Ready when you are.";
+        }
+        const spelling = Boolean(activeTask.dataset.spelling);
+        const prepared = preparedTask === activeTask;
+        get("lrPreparation").hidden = !spelling;
+        get("lrPrepareInstructions").hidden = !spelling || !prepared;
+        if (spelling) {
+            const letterCount = activeTask.dataset.spelling.split("|").length;
+            const numberWords = ["zero", "one", "two", "three", "four", "five", "six", "seven"];
+            get("lrLetterCount").textContent = `This word contains ${numberWords[letterCount] || letterCount} letters.`;
+            get("lrLetterBoxes").querySelectorAll("span").forEach((box, position) => {
+                box.hidden = position >= letterCount;
+            });
+        }
+        get("lrPrepareButton").setAttribute("aria-expanded", String(prepared));
+        get("lrPrepareButton").classList.toggle("lr-awaiting-preparation", spelling && !prepared);
+        get("listenButton").disabled = spelling && !prepared;
+        get("slowerButton").disabled = spelling && !prepared;
+        if (spelling && !prepared) {
+            get("audioStatus").textContent = "Press This First! to prepare.";
+        }
+        get("lrPrevious").disabled = index === 0;
+        get("nextMoveButton").disabled = !done.has(index);
+        get("nextMoveButton").textContent = index === tasks.length - 1 ? "Return to Landing" : "Next";
+    }
 
-                    if (onSuccess) {
-                        onSuccess();
-                    }
-                } else {
-                    feedbackEl.textContent = "Not quite. Listen again and use what you do understand.";
-                    feedbackEl.className = "encounter-feedback encounter-feedback--try";
+    get("lrPrepareButton").addEventListener("click", () => {
+        preparedTask = tasks[index];
+        get("audioStatus").textContent = "Ready when you are.";
+        render();
+    });
+
+    function speak(rate, wholeWord = false) {
+        if (!wholeWord && tasks[index].dataset.spelling && preparedTask !== tasks[index]) {
+            return;
+        }
+        if (!window.speechSynthesis) {
+            get("audioStatus").textContent = "Audio is unavailable in this browser.";
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const task = tasks[index];
+        const parts = !wholeWord && task.dataset.spelling
+            ? task.dataset.spelling.split("|")
+            : [task.dataset.russian];
+        const voices = speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("ru"));
+        const voice = voices.find((v) => /female|irina|svetlana|milena/i.test(v.name)) || voices[0];
+        const playback = ++audioPlayback;
+        parts.forEach((part, position) => {
+            const utterance = new SpeechSynthesisUtterance(part);
+            utterance.lang = "ru-RU";
+            utterance.rate = rate;
+            if (voice) {
+                utterance.voice = voice;
+            }
+            utterance.onstart = () => {
+                if (playback === audioPlayback) {
+                    get("audioStatus").textContent = "Listening…";
                 }
-            });
-
-            container.appendChild(button);
-        });
-    }
-
-    function renderCatch(encounter) {
-        el.catchGrid.innerHTML = "";
-
-        encounter.catch.forEach((word) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "catch-chip";
-            button.textContent = word;
-            button.setAttribute("aria-pressed", "false");
-
-            button.addEventListener("click", () => {
-                const pressed = button.getAttribute("aria-pressed") === "true";
-                button.setAttribute("aria-pressed", String(!pressed));
-            });
-
-            el.catchGrid.appendChild(button);
-        });
-    }
-
-    function renderMove() {
-        const encounter = encounters[encounterIndex];
-        const move = moves[moveIndex];
-
-        clearPanels();
-
-        updateEncounterNavigator();
-        el.moveLabel.textContent = move.label;
-        el.movePrompt.textContent = move.prompt;
-        el.movePurpose.textContent = move.purpose;
-        el.audioStatus.textContent = "Ready when you are.";
-
-        if (moveIndex === 0) {
-            el.listen.onclick = () => speak(encounter.primary, 0.86);
-            el.nextMove.hidden = false;
-        }
-
-        if (moveIndex === 1) {
-            renderCatch(encounter);
-            el.catchPanel.hidden = false;
-            el.listen.onclick = () => speak(encounter.primary, 0.86);
-            el.catchContinue.onclick = () => {
-                moveIndex += 1;
-                renderMove();
             };
-        }
-
-        if (moveIndex === 2) {
-            el.listen.onclick = () => speak(encounter.primary, 0.86);
-            el.slower.hidden = false;
-            el.slower.onclick = () => speak(encounter.primary, 0.68);
-            el.supportButton.hidden = false;
-            el.nextMove.hidden = false;
-        }
-
-        if (moveIndex === 3) {
-            el.meaningPanel.hidden = false;
-            el.meaningQuestion.textContent = encounter.meaningQuestion;
-            makeChoiceButtons(
-                el.meaningChoices,
-                encounter.meaningChoices,
-                encounter.meaningAnswer,
-                el.meaningFeedback,
-                "Yes. You followed the meaning."
-            );
-            el.listen.onclick = () => speak(encounter.primary, 0.86);
-            el.supportButton.hidden = false;
-        }
-
-        if (moveIndex === 4) {
-            el.inferPanel.hidden = false;
-            el.inferQuestion.textContent = encounter.inferQuestion;
-            makeChoiceButtons(
-                el.inferChoices,
-                encounter.inferChoices,
-                encounter.inferAnswer,
-                el.inferFeedback,
-                "Exactly. You followed the change without needing the original wording."
-            );
-            el.listen.onclick = () => speak(encounter.variation, 0.86);
-            el.slower.hidden = false;
-            el.slower.onclick = () => speak(encounter.variation, 0.68);
-            el.supportButton.hidden = false;
-        }
-
-        if (moveIndex === 5) {
-            el.respondPanel.hidden = false;
-            el.respondQuestion.textContent = encounter.respondQuestion;
-            makeChoiceButtons(
-                el.respondChoices,
-                encounter.respondChoices,
-                encounter.respondAnswer,
-                el.respondFeedback,
-                "Well done. You responded to what you understood.",
-                Boolean(encounter.respondAcceptsAny),
-                markCurrentEncounterComplete,
-                false
-            );
-            el.listen.onclick = () => speak(encounter.variation, 0.86);
-            el.supportButton.hidden = false;
-        }
-
-        el.supportText.textContent = encounter.support;
-        el.transcript.textContent = encounter.transcript;
-        el.transcript.hidden = true;
-
-        if (moveIndex === 5) {
-            el.nextMove.hidden = true;
-        }
+            utterance.onend = () => {
+                if (playback === audioPlayback && position === parts.length - 1) {
+                    get("audioStatus").textContent = "Listen again whenever you need.";
+                }
+            };
+            utterance.onerror = () => {
+                if (playback === audioPlayback) {
+                    get("audioStatus").textContent = "Audio interrupted. Press Listen to try again.";
+                }
+            };
+            speechSynthesis.speak(utterance);
+        });
     }
 
-    function advanceMove() {
-        if (moveIndex < moves.length - 1) {
-            moveIndex += 1;
-            renderMove();
-            return;
-        }
-
-        el.nextEncounter.hidden = false;
-    }
-
-
-    function showCompletion() {
+    function landing() {
         window.speechSynthesis?.cancel();
-        el.landing.hidden = true;
-        el.experience.hidden = true;
-        el.completion.hidden = false;
-        el.room?.scrollIntoView({ behavior: "smooth", block: "start" });
+        preparedTask = null;
+        displayedTask = null;
+        get("experienceScreen").hidden = true;
+        get("landingScreen").hidden = false;
+        get("enterButton").textContent = done.size === tasks.length ? `★ Encounter ${encounter + 1} complete — Review` : "Enter the Listening Room";
+        room.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    function resetRoom() {
-        window.speechSynthesis?.cancel();
-        completedEncounters.clear();
-        encounterIndex = 0;
-        moveIndex = 0;
-        updateEncounterNavigator();
-        el.completion.hidden = true;
-        el.landing.hidden = false;
-        el.experience.hidden = true;
-        el.room?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    el.enter.addEventListener("click", () => {
-        el.landing.hidden = true;
-        el.completion.hidden = true;
-        el.experience.hidden = false;
-        completedEncounters.clear();
-        encounterIndex = 0;
-        moveIndex = 0;
-        renderMove();
-        el.room?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-
-    el.nextMove.addEventListener("click", advanceMove);
-
-    el.nextEncounter.addEventListener("click", () => {
-        if (completedEncounters.size === encounters.length) {
-            showCompletion();
-            return;
-        }
-
-        const nextIndex = nextRecommendedEncounterIndex();
-        if (nextIndex !== null) {
-            jumpToEncounter(nextIndex);
-        }
-    });
-
-    el.navigatorButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-            jumpToEncounter(Number(button.dataset.encounterIndex));
+    allTasks.forEach((task) => {
+        const n = Number(task.dataset.task);
+        task.querySelector(".lr-word-audio")?.addEventListener("click", () => speak(0.95, true));
+        task.querySelectorAll(".lr-question").forEach((question) => {
+            question.querySelectorAll("button").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const feedback = question.querySelector("[role=status]");
+                    if (button.dataset.correct !== "true") {
+                        feedback.textContent = "Not quite. Listen again and try once more.";
+                        return;
+                    }
+                    question.dataset.solved = "true";
+                    button.classList.add("lr-correct");
+                    question.querySelectorAll("button").forEach((choice) => {
+                        choice.disabled = true;
+                    });
+                    feedback.textContent = "Correct!";
+                    if ([...task.querySelectorAll(".lr-question")].every((q) => q.dataset.solved === "true")) {
+                        done.add(n);
+                        save();
+                        render();
+                    }
+                });
+            });
         });
     });
 
-    el.supportButton.addEventListener("click", () => {
-        el.supportPanel.hidden = false;
+    get("enterButton").addEventListener("click", () => {
+        index = tasks.findIndex((task, n) => !done.has(n));
+        if (index < 0) {
+            index = 0;
+        }
+        get("landingScreen").hidden = true;
+        get("experienceScreen").hidden = false;
+        render();
+        room.scrollIntoView({ behavior: "smooth", block: "start" });
     });
-
-    el.revealTranscript.addEventListener("click", () => {
-        el.transcript.hidden = false;
-    });
-
-    el.reset.addEventListener("click", resetRoom);
-    el.restart.addEventListener("click", resetRoom);
-
-    el.slower.addEventListener("click", () => {
-        if (lastSpokenText) {
-            speak(lastSpokenText, 0.68);
+    get("listenButton").addEventListener("click", () => speak(0.95));
+    get("slowerButton").addEventListener("click", () => speak(0.65));
+    get("lrBack").addEventListener("click", landing);
+    get("lrPrevious").addEventListener("click", () => {
+        if (index > 0) {
+            window.speechSynthesis?.cancel();
+            index -= 1;
+            render();
         }
     });
+    get("nextMoveButton").addEventListener("click", () => {
+        if (!done.has(index)) {
+            return;
+        }
+        window.speechSynthesis?.cancel();
+        if (index === tasks.length - 1) {
+            landing();
+        } else {
+            index += 1;
+            render();
+        }
+    });
+    function selectEncounter(number) {
+        window.speechSynthesis?.cancel();
+        preparedTask = null;
+        displayedTask = null;
+        encounter = number;
+        tasks = allTasks.filter((task) => Number(task.dataset.encounter || 0) === encounter);
+        key = `alphabet-listening-encounter-${encounter + 1}-v1`;
+        try {
+            done = new Set(JSON.parse(localStorage.getItem(key) || "[]").filter((n) => Number.isInteger(n) && n >= 0 && n < tasks.length));
+        } catch (error) {
+            done = new Set();
+        }
+        index = tasks.findIndex((task, n) => !done.has(n));
+        if (index < 0) {
+            index = 0;
+        }
+        get("audioStatus").textContent = "Ready when you are.";
+        render();
+    }
+
+    room.querySelectorAll(".encounter-nav-button:not(:disabled)").forEach((button) => {
+        const number = Number(button.dataset.encounterIndex);
+        try {
+            const saved = JSON.parse(localStorage.getItem(`alphabet-listening-encounter-${number + 1}-v1`) || "[]");
+            button.dataset.earnedStar = String(saved.length === 10);
+            button.querySelector(".encounter-nav-button__state").textContent = saved.length === 10 ? "★ Complete" : saved.length ? "In progress" : "Not started";
+        } catch (error) {
+            button.querySelector(".encounter-nav-button__state").textContent = "Not started";
+        }
+        button.addEventListener("click", () => selectEncounter(number));
+    });
+    get("resetButton").addEventListener("click", () => {
+        if (!window.confirm(`Reset all ten exercises in Encounter ${encounter + 1}?`)) {
+            return;
+        }
+        window.speechSynthesis?.cancel();
+        preparedTask = null;
+        displayedTask = null;
+        done.clear();
+        save();
+        tasks.forEach((task) => {
+            task.querySelectorAll(".lr-question").forEach((question) => {
+                delete question.dataset.solved;
+                question.querySelector("[role=status]").textContent = "";
+                question.querySelectorAll("button").forEach((button) => {
+                    button.disabled = false;
+                    button.classList.remove("lr-correct");
+                });
+            });
+        });
+        index = 0;
+        render();
+    });
+    render();
 })();
 // END THE LISTENING ROOM
+
 
 
 // ============================================================

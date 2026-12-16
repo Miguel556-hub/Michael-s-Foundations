@@ -192,7 +192,7 @@
       <div>
         Use:
         <span id="use-progress-count">
-          0/3
+          0/4
         </span>
       </div>
     </div>
@@ -16594,7 +16594,7 @@
   <label class="completion"><input class="mark-complete" data-completion="writing-1" type="checkbox" disabled> Mark Complete — finish 24 constructions</label>
 </section>
       <!-- LISTENING ROOM — end of USE -->
-      <article class="use-variation listening-room" id="listening-room">
+      <article class="use-variation listening-room" data-progress-item="use" id="listening-room">
         <!-- ==================================================
                THE LISTENING ROOM — 6-ENCOUNTER LISTEN/BUILD/RESPOND VERSION
                Replaces the old Part A/B/C Listening Room (removed during
@@ -16665,7 +16665,7 @@
                     Choose your path
                   </strong>
                   <span>
-                    Recommended: 1 → 2 → 3 → 4 → 5 → 6. You may jump around or return anytime.
+                    Choose any of the six encounters.
                   </span>
                 </div>
                 <div class="encounter-navigator__buttons" role="list">
@@ -16682,7 +16682,7 @@
                       2
                     </span>
                     <span class="encounter-nav-button__state">
-                      Open
+                      Not started
                     </span>
                   </button>
                   <button class="encounter-nav-button" data-encounter-index="2" role="listitem" type="button">
@@ -16690,7 +16690,7 @@
                       3
                     </span>
                     <span class="encounter-nav-button__state">
-                      Open
+                      Not started
                     </span>
                   </button>
                   <button class="encounter-nav-button" data-encounter-index="3" role="listitem" type="button">
@@ -16698,7 +16698,7 @@
                       4
                     </span>
                     <span class="encounter-nav-button__state">
-                      Open
+                      Not started
                     </span>
                   </button>
                   <button class="encounter-nav-button" data-encounter-index="4" role="listitem" type="button">
@@ -16706,7 +16706,7 @@
                       5
                     </span>
                     <span class="encounter-nav-button__state">
-                      Open
+                      Not started
                     </span>
                   </button>
                   <button class="encounter-nav-button" data-encounter-index="5" role="listitem" type="button">
@@ -16714,7 +16714,7 @@
                       6
                     </span>
                     <span class="encounter-nav-button__state">
-                      Open
+                      Not started
                     </span>
                   </button>
                 </div>
@@ -16722,108 +16722,1687 @@
                 </p>
               </nav>
               <!-- END LISTENING ROOM — ENCOUNTER NAVIGATOR -->
-              <section aria-labelledby="movePrompt" class="encounter-card">
-                <p class="encounter-move" id="moveLabel">
-                  HEAR
-                </p>
-                <h3 id="movePrompt">
-                  Listen once. Do not try to catch every word.
-                </h3>
-                <p class="encounter-purpose" id="movePurpose">
-                  First, listen for the overall shape of the message.
-                </p>
-                <div class="audio-row">
-                  <button class="room-button room-button--primary" id="listenButton" type="button">
-                    ▶ Listen
-                  </button>
-                  <button class="room-button room-button--secondary" hidden="" id="slowerButton" type="button">
-                    Say It Slower
-                  </button>
-                  <p aria-live="polite" class="audio-status" id="audioStatus" role="status">
-                    Ready when you are.
-                  </p>
+              <section class="encounter-card" aria-labelledby="movePrompt">
+                <p class="encounter-move" id="moveLabel">Encounter 1 · Exercise 1 of 10</p>
+                <h3 id="movePrompt">Listen and Understand</h3>
+                <p class="encounter-purpose">Listen as often as you need. Answer both questions correctly to continue.</p>
+                <div id="lrPreparation" hidden>
+                  <button type="button" class="room-button room-button--primary lr-prepare-button" id="lrPrepareButton" aria-expanded="false" aria-controls="lrPrepareInstructions">Press This First!</button>
+                  <div id="lrPrepareInstructions" class="lr-prepare-instructions" hidden>
+                    <p><strong>Get your pencil and paper ready!</strong></p>
+                    <p>This time, you will hear individual Russian letter names, not a sentence. Together, the letters spell a Russian word you have already learned.</p>
+                    <p id="lrLetterCount" class="lr-letter-count"></p>
+                    <div id="lrLetterBoxes" class="lr-letter-boxes" aria-hidden="true">
+                      <span hidden>?</span>
+                      <span hidden>?</span>
+                      <span hidden>?</span>
+                      <span hidden>?</span>
+                      <span hidden>?</span>
+                      <span hidden>?</span>
+                      <span hidden>?</span>
+                    </div>
+                    <p>Write down each letter as you hear it, put the letters together, and then answer both questions.</p>
+                    <p><strong>When you are ready, press Listen or Listen Slowly.</strong> You may listen as often as you need.</p>
+                  </div>
                 </div>
-                <!-- Catch Panel -->
-                <section aria-labelledby="catchTitle" class="response-panel" hidden="" id="catchPanel">
-                  <h4 id="catchTitle">
-                    What did you catch?
-                  </h4>
-                  <p>
-                    Select anything you remember hearing. You do not need the whole sentence.
-                  </p>
-                  <div class="chip-grid" id="catchGrid">
+                <div class="audio-row">
+                  <button class="room-button room-button--primary" id="listenButton" type="button">▶ Listen</button>
+                  <button class="room-button room-button--secondary" id="slowerButton" type="button">Listen Slowly</button>
+                  <p class="audio-status" id="audioStatus" role="status">Ready when you are.</p>
+                </div>
+                <section class="lr-task" data-task="0" data-russian="Я здесь, а ты там." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Where is the speaker?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">There</button>
+                        <button type="button" class="choice-button" data-correct="true">Here</button>
+                        <button type="button" class="choice-button" data-correct="false">Over there</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Where is the listener?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                        <button type="button" class="choice-button" data-correct="false">Here</button>
+                        <button type="button" class="choice-button" data-correct="true">There</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
                   </div>
-                  <button class="room-button room-button--primary" id="catchContinueButton" type="button">
-                    Continue
-                  </button>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Я здесь, а ты там.</p>
+                    <p>I am here, and you are there.</p>
+                  </aside>
                 </section>
-                <!-- End Catch Panel -->
-                <!-- Meaning Panel -->
-                <section aria-labelledby="meaningTitle" class="response-panel" hidden="" id="meaningPanel">
-                  <h4 id="meaningTitle">
-                    Build the meaning
-                  </h4>
-                  <p id="meaningQuestion">
-                  </p>
-                  <div class="choice-grid" id="meaningChoices">
+                <section class="lr-task" data-task="1" data-russian="Мой дом маленький, а твой большой." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Whose house is small?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">The listener&#x27;s</button>
+                        <button type="button" class="choice-button" data-correct="false">Neither</button>
+                        <button type="button" class="choice-button" data-correct="true">The speaker&#x27;s</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Whose house is big?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">The speaker&#x27;s</button>
+                        <button type="button" class="choice-button" data-correct="false">Neither</button>
+                        <button type="button" class="choice-button" data-correct="true">The listener&#x27;s</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
                   </div>
-                  <p aria-live="polite" class="feedback" id="meaningFeedback" role="status">
-                  </p>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Мой дом маленький, а твой большой.</p>
+                    <p>My house is small, and yours is big.</p>
+                  </aside>
                 </section>
-                <!-- End Meaning Panel -->
-                <!-- Infer Panel -->
-                <section aria-labelledby="inferTitle" class="response-panel" hidden="" id="inferPanel">
-                  <h4 id="inferTitle">
-                    Listen for the change
-                  </h4>
-                  <p id="inferQuestion">
-                  </p>
-                  <div class="choice-grid" id="inferChoices">
+                <section class="lr-task" data-task="2" data-russian="Моя мама здесь, а папа вон там." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Who is here?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Dad</button>
+                        <button type="button" class="choice-button" data-correct="true">Mom</button>
+                        <button type="button" class="choice-button" data-correct="false">Brother</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Who is over there?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Dad</button>
+                        <button type="button" class="choice-button" data-correct="false">Mom</button>
+                        <button type="button" class="choice-button" data-correct="false">Sister</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
                   </div>
-                  <p aria-live="polite" class="feedback" id="inferFeedback" role="status">
-                  </p>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Моя мама здесь, а папа вон там.</p>
+                    <p>My mom is here, and Dad is over there.</p>
+                  </aside>
                 </section>
-                <!-- End Infer Panel -->
-                <!-- Respond Panel -->
-                <section aria-labelledby="respondTitle" class="response-panel" hidden="" id="respondPanel">
-                  <h4 id="respondTitle">
-                    Respond to what you understood
-                  </h4>
-                  <p id="respondQuestion">
-                  </p>
-                  <div class="choice-grid" id="respondChoices">
+                <section class="lr-task" data-task="3" data-russian="Это мой кот, а это твоя собака." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Which animal belongs to the speaker?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Dog</button>
+                        <button type="button" class="choice-button" data-correct="false">Neither</button>
+                        <button type="button" class="choice-button" data-correct="true">Cat</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Which animal belongs to the listener?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Cat</button>
+                        <button type="button" class="choice-button" data-correct="false">Neither</button>
+                        <button type="button" class="choice-button" data-correct="true">Dog</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
                   </div>
-                  <p aria-live="polite" class="feedback" id="respondFeedback" role="status">
-                  </p>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Это мой кот, а это твоя собака.</p>
+                    <p>This is my cat, and this is your dog.</p>
+                  </aside>
                 </section>
-                <!-- End Respond Panel -->
-                <!-- Progressive Support -->
-                <aside aria-labelledby="supportTitle" class="support-panel" hidden="" id="supportPanel">
-                  <h4 id="supportTitle">
-                    Need a little support?
-                  </h4>
-                  <p id="supportText">
-                  </p>
-                  <button class="room-button room-button--secondary" id="revealTranscriptButton" type="button">
-                    Reveal Russian transcript
-                  </button>
-                  <p class="transcript" hidden="" id="transcriptText">
-                  </p>
-                </aside>
-                <!-- End Progressive Support -->
+                <section class="lr-task" data-task="4" data-russian="Моя книга здесь, а твоя там." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Where is the speaker&#x27;s book?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">There</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                        <button type="button" class="choice-button" data-correct="true">Here</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Where is the listener&#x27;s book?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Here</button>
+                        <button type="button" class="choice-button" data-correct="true">There</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Моя книга здесь, а твоя там.</p>
+                    <p>My book is here, and yours is there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-task="5" data-russian="Это мой брат, а это моя сестра." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Who is introduced first?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Brother</button>
+                        <button type="button" class="choice-button" data-correct="false">Sister</button>
+                        <button type="button" class="choice-button" data-correct="false">Father</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Who is introduced second?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Mother</button>
+                        <button type="button" class="choice-button" data-correct="false">Brother</button>
+                        <button type="button" class="choice-button" data-correct="true">Sister</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Это мой брат, а это моя сестра.</p>
+                    <p>This is my brother, and this is my sister.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-task="6" data-russian="Это моя ручка, но это не моя сумка." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What belongs to the speaker?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Pen</button>
+                        <button type="button" class="choice-button" data-correct="false">Bag</button>
+                        <button type="button" class="choice-button" data-correct="false">Book</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What does not belong to the speaker?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Pen</button>
+                        <button type="button" class="choice-button" data-correct="false">House</button>
+                        <button type="button" class="choice-button" data-correct="true">Bag</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Это моя ручка, но это не моя сумка.</p>
+                    <p>This is my pen, but this is not my bag.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-task="7" data-russian="Наш дом здесь, а ваш там." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Where is our house?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Here</button>
+                        <button type="button" class="choice-button" data-correct="false">There</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Where is your house?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">There</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                        <button type="button" class="choice-button" data-correct="false">Here</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Наш дом здесь, а ваш там.</p>
+                    <p>Our house is here, and yours is there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-task="8" data-russian="Моя собака большая, а мой кот маленький." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Which animal is big?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Cat</button>
+                        <button type="button" class="choice-button" data-correct="false">Neither</button>
+                        <button type="button" class="choice-button" data-correct="true">Dog</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Which animal is small?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Neither</button>
+                        <button type="button" class="choice-button" data-correct="true">Cat</button>
+                        <button type="button" class="choice-button" data-correct="false">Dog</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Моя собака большая, а мой кот маленький.</p>
+                    <p>My dog is big, and my cat is small.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-task="9" data-russian="Это моя книга, но это не моё окно." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is the speaker&#x27;s?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Bag</button>
+                        <button type="button" class="choice-button" data-correct="false">Window</button>
+                        <button type="button" class="choice-button" data-correct="true">Book</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is not the speaker&#x27;s?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Pen</button>
+                        <button type="button" class="choice-button" data-correct="false">Book</button>
+                        <button type="button" class="choice-button" data-correct="true">Window</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Это моя книга, но это не моё окно.</p>
+                    <p>This is my book, but this is not my window.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="1" data-task="0" data-russian="Вот моя книга, а вон там твоя сумка." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is here?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">My book</button>
+                        <button type="button" class="choice-button" data-correct="false">Your bag</button>
+                        <button type="button" class="choice-button" data-correct="false">My pen</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Whose bag is over there?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Mine</button>
+                        <button type="button" class="choice-button" data-correct="true">Yours</button>
+                        <button type="button" class="choice-button" data-correct="false">Ours</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Вот моя книга, а вон там твоя сумка.</p>
+                    <p>Here is my book, and over there is your bag.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="1" data-task="1" data-russian="Сегодня я здесь, а ты там." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. When?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Yesterday</button>
+                        <button type="button" class="choice-button" data-correct="false">Tomorrow</button>
+                        <button type="button" class="choice-button" data-correct="true">Today</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Where is the listener?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Here</button>
+                        <button type="button" class="choice-button" data-correct="true">There</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Сегодня я здесь, а ты там.</p>
+                    <p>Today I am here, and you are there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="1" data-task="2" data-russian="КНИГА" data-spelling="ка|эн|и|гэ|а" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">School</button>
+                        <button type="button" class="choice-button" data-correct="true">Book</button>
+                        <button type="button" class="choice-button" data-correct="false">House</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Masculine</button>
+                        <button type="button" class="choice-button" data-correct="true">Feminine</button>
+                        <button type="button" class="choice-button" data-correct="false">Neuter</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">КНИГА</p>
+                    <p>Book (feminine).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="1" data-task="3" data-russian="Вот мой сыр, а это твой хлеб." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What belongs to the speaker?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Bread</button>
+                        <button type="button" class="choice-button" data-correct="true">Cheese</button>
+                        <button type="button" class="choice-button" data-correct="false">Milk</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What belongs to the listener?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Bread</button>
+                        <button type="button" class="choice-button" data-correct="false">Cheese</button>
+                        <button type="button" class="choice-button" data-correct="false">A book</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Вот мой сыр, а это твой хлеб.</p>
+                    <p>Here is my cheese, and this is your bread.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="1" data-task="4" data-russian="Нет, это не моя юбка. Это твоя юбка." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What object is mentioned?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">A bag</button>
+                        <button type="button" class="choice-button" data-correct="false">A brush</button>
+                        <button type="button" class="choice-button" data-correct="true">A skirt</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Whose is it?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">The listener’s</button>
+                        <button type="button" class="choice-button" data-correct="false">The speaker’s</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Нет, это не моя юбка. Это твоя юбка.</p>
+                    <p>No, this is not my skirt. This is your skirt.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="1" data-task="5" data-russian="Мой щенок маленький, а твоя собака большая." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Which animal is small?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Dog</button>
+                        <button type="button" class="choice-button" data-correct="true">Puppy</button>
+                        <button type="button" class="choice-button" data-correct="false">Cat</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Whose dog is big?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Mine</button>
+                        <button type="button" class="choice-button" data-correct="false">Ours</button>
+                        <button type="button" class="choice-button" data-correct="true">Yours</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Мой щенок маленький, а твоя собака большая.</p>
+                    <p>My puppy is small, and your dog is big.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="1" data-task="6" data-russian="ДВЕРЬ" data-spelling="дэ|вэ|е|эр|мягкий знак" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Window</button>
+                        <button type="button" class="choice-button" data-correct="true">Door</button>
+                        <button type="button" class="choice-button" data-correct="false">House</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Neuter</button>
+                        <button type="button" class="choice-button" data-correct="false">Masculine</button>
+                        <button type="button" class="choice-button" data-correct="true">Feminine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">ДВЕРЬ</p>
+                    <p>Door (feminine).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="1" data-task="7" data-russian="Что это? Это наше окно." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is the object?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Window</button>
+                        <button type="button" class="choice-button" data-correct="false">Door</button>
+                        <button type="button" class="choice-button" data-correct="false">Screen</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Whose is it?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Yours</button>
+                        <button type="button" class="choice-button" data-correct="true">Ours</button>
+                        <button type="button" class="choice-button" data-correct="false">Mine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Что это? Это наше окно.</p>
+                    <p>What is this? This is our window.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="1" data-task="8" data-russian="Моя ручка здесь, а твоя щётка вон там." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is here?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Brush</button>
+                        <button type="button" class="choice-button" data-correct="false">Bag</button>
+                        <button type="button" class="choice-button" data-correct="true">Pen</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Where is your brush?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Over there</button>
+                        <button type="button" class="choice-button" data-correct="false">Here</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Моя ручка здесь, а твоя щётка вон там.</p>
+                    <p>My pen is here, and your brush is over there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="1" data-task="9" data-russian="Да, это мой брат, но это не моя сестра." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Who is identified as the speaker’s relative?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Sister</button>
+                        <button type="button" class="choice-button" data-correct="true">Brother</button>
+                        <button type="button" class="choice-button" data-correct="false">Father</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Is the other person the speaker’s sister?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Yes</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                        <button type="button" class="choice-button" data-correct="true">No</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Да, это мой брат, но это не моя сестра.</p>
+                    <p>Yes, this is my brother, but this is not my sister.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="2" data-task="0" data-russian="Вот мой стол, а вон там твоя книга." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is here?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">My table</button>
+                        <button type="button" class="choice-button" data-correct="false">My bag</button>
+                        <button type="button" class="choice-button" data-correct="false">My book</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Whose book is over there?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">The listener’s</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                        <button type="button" class="choice-button" data-correct="false">The speaker’s</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Вот мой стол, а вон там твоя книга.</p>
+                    <p>Here is my table, and over there is your book.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="2" data-task="1" data-russian="Это наша школа, а это ваш дом." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What belongs to us?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">City</button>
+                        <button type="button" class="choice-button" data-correct="true">School</button>
+                        <button type="button" class="choice-button" data-correct="false">House</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What belongs to you?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Book</button>
+                        <button type="button" class="choice-button" data-correct="true">House</button>
+                        <button type="button" class="choice-button" data-correct="false">School</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Это наша школа, а это ваш дом.</p>
+                    <p>This is our school, and this is your house.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="2" data-task="2" data-russian="ЖУК" data-spelling="жэ|у|ка" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Beetle</button>
+                        <button type="button" class="choice-button" data-correct="false">Hedgehog</button>
+                        <button type="button" class="choice-button" data-correct="false">Fly</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its grammatical gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Feminine</button>
+                        <button type="button" class="choice-button" data-correct="false">Neuter</button>
+                        <button type="button" class="choice-button" data-correct="true">Masculine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">ЖУК</p>
+                    <p>Beetle (masculine).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="2" data-task="3" data-russian="Где моя сумка? Вот она." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is the speaker looking for?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Book</button>
+                        <button type="button" class="choice-button" data-correct="false">Pen</button>
+                        <button type="button" class="choice-button" data-correct="true">Bag</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What does the speaker say after asking where the bag is?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Here it is.</button>
+                        <button type="button" class="choice-button" data-correct="false">It is not mine.</button>
+                        <button type="button" class="choice-button" data-correct="false">It is over there.</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Где моя сумка? Вот она.</p>
+                    <p>Where is my bag? Here it is.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="2" data-task="4" data-russian="Сегодня я здесь, а завтра я там." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. When will the speaker be there?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Today</button>
+                        <button type="button" class="choice-button" data-correct="true">Tomorrow</button>
+                        <button type="button" class="choice-button" data-correct="false">Yesterday</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Where is the speaker today?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Here</button>
+                        <button type="button" class="choice-button" data-correct="false">There</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Сегодня я здесь, а завтра я там.</p>
+                    <p>Today I am here, and tomorrow I will be there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="2" data-task="5" data-russian="Это не мой телефон, а твой." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What object is mentioned?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Screen</button>
+                        <button type="button" class="choice-button" data-correct="false">Pen</button>
+                        <button type="button" class="choice-button" data-correct="true">Phone</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Whose is it?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">The listener’s</button>
+                        <button type="button" class="choice-button" data-correct="false">The speaker’s</button>
+                        <button type="button" class="choice-button" data-correct="false">Neither</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Это не мой телефон, а твой.</p>
+                    <p>This is not my phone, but yours.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="2" data-task="6" data-russian="Вот моя коза, а это твоя овца." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Which animal is mine?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Sheep</button>
+                        <button type="button" class="choice-button" data-correct="false">Dog</button>
+                        <button type="button" class="choice-button" data-correct="true">Goat</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Which animal is yours?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Goat</button>
+                        <button type="button" class="choice-button" data-correct="true">Sheep</button>
+                        <button type="button" class="choice-button" data-correct="false">Cat</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Вот моя коза, а это твоя овца.</p>
+                    <p>Here is my goat, and this is your sheep.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="2" data-task="7" data-russian="ЯЙЦО" data-spelling="я|и краткое|цэ|о" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Egg</button>
+                        <button type="button" class="choice-button" data-correct="false">Bread</button>
+                        <button type="button" class="choice-button" data-correct="false">Milk</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its grammatical gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Neuter</button>
+                        <button type="button" class="choice-button" data-correct="false">Masculine</button>
+                        <button type="button" class="choice-button" data-correct="false">Feminine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">ЯЙЦО</p>
+                    <p>Egg (neuter).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="2" data-task="8" data-russian="Как дела? Всё хорошо." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is asked?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Whose book it is</button>
+                        <button type="button" class="choice-button" data-correct="false">Where the house is</button>
+                        <button type="button" class="choice-button" data-correct="true">How things are</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. How are things?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Fine</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                        <button type="button" class="choice-button" data-correct="false">Bad</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Как дела? Всё хорошо.</p>
+                    <p>How are things? Everything is fine.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="2" data-task="9" data-russian="Моё окно маленькое, а ваше большое." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Which window is small?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Both</button>
+                        <button type="button" class="choice-button" data-correct="true">Mine</button>
+                        <button type="button" class="choice-button" data-correct="false">Yours</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Which window is big?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Yours</button>
+                        <button type="button" class="choice-button" data-correct="false">Neither</button>
+                        <button type="button" class="choice-button" data-correct="false">Mine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Моё окно маленькое, а ваше большое.</p>
+                    <p>My window is small, and yours is big.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="3" data-task="0" data-russian="Ну, вот наш город, а вон там Москва." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is here?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Our school</button>
+                        <button type="button" class="choice-button" data-correct="true">Our city</button>
+                        <button type="button" class="choice-button" data-correct="false">Moscow</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is over there?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Moscow</button>
+                        <button type="button" class="choice-button" data-correct="false">Our city</button>
+                        <button type="button" class="choice-button" data-correct="false">Our house</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Ну, вот наш город, а вон там Москва.</p>
+                    <p>Well, here is our city, and Moscow is over there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="3" data-task="1" data-russian="ЩЁТКА" data-spelling="ща|ё|тэ|ка|а" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Pen</button>
+                        <button type="button" class="choice-button" data-correct="true">Brush</button>
+                        <button type="button" class="choice-button" data-correct="false">Bag</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its grammatical gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Neuter</button>
+                        <button type="button" class="choice-button" data-correct="true">Feminine</button>
+                        <button type="button" class="choice-button" data-correct="false">Masculine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">ЩЁТКА</p>
+                    <p>Brush (feminine).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="3" data-task="2" data-russian="Мой экран большой, а твой маленький." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is big?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">My phone</button>
+                        <button type="button" class="choice-button" data-correct="false">Your screen</button>
+                        <button type="button" class="choice-button" data-correct="true">My screen</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is small?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Both screens</button>
+                        <button type="button" class="choice-button" data-correct="false">My screen</button>
+                        <button type="button" class="choice-button" data-correct="true">Your screen</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Мой экран большой, а твой маленький.</p>
+                    <p>My screen is big, and yours is small.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="3" data-task="3" data-russian="Кто это? Это наш друг." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is being asked?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">What day it is</button>
+                        <button type="button" class="choice-button" data-correct="false">Where this is</button>
+                        <button type="button" class="choice-button" data-correct="true">Who this is</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Who is identified?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Our friend</button>
+                        <button type="button" class="choice-button" data-correct="false">Our father</button>
+                        <button type="button" class="choice-button" data-correct="false">Our brother</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Кто это? Это наш друг.</p>
+                    <p>Who is this? This is our friend.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="3" data-task="4" data-russian="ХЛЕБ" data-spelling="ха|эль|е|бэ" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Bread</button>
+                        <button type="button" class="choice-button" data-correct="false">Milk</button>
+                        <button type="button" class="choice-button" data-correct="false">Cheese</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its grammatical gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Feminine</button>
+                        <button type="button" class="choice-button" data-correct="false">Neuter</button>
+                        <button type="button" class="choice-button" data-correct="true">Masculine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">ХЛЕБ</p>
+                    <p>Bread (masculine).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="3" data-task="5" data-russian="Здесь молоко и сыр, а там хлеб." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What two things are here?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Milk and cheese</button>
+                        <button type="button" class="choice-button" data-correct="false">Bread and cheese</button>
+                        <button type="button" class="choice-button" data-correct="false">Milk and bread</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is there?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Milk</button>
+                        <button type="button" class="choice-button" data-correct="true">Bread</button>
+                        <button type="button" class="choice-button" data-correct="false">Cheese</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Здесь молоко и сыр, а там хлеб.</p>
+                    <p>Milk and cheese are here, and bread is there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="3" data-task="6" data-russian="Это моя рыба, но это не моя щука." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is mine?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">The fish</button>
+                        <button type="button" class="choice-button" data-correct="false">Both</button>
+                        <button type="button" class="choice-button" data-correct="false">The pike</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Is the pike mine?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                        <button type="button" class="choice-button" data-correct="false">Yes</button>
+                        <button type="button" class="choice-button" data-correct="true">No</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Это моя рыба, но это не моя щука.</p>
+                    <p>This is my fish, but this is not my pike.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="3" data-task="7" data-russian="ЮБКА" data-spelling="ю|бэ|ка|а" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Cloak</button>
+                        <button type="button" class="choice-button" data-correct="true">Skirt</button>
+                        <button type="button" class="choice-button" data-correct="false">Bag</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its grammatical gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Neuter</button>
+                        <button type="button" class="choice-button" data-correct="true">Feminine</button>
+                        <button type="button" class="choice-button" data-correct="false">Masculine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">ЮБКА</p>
+                    <p>Skirt (feminine).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="3" data-task="8" data-russian="Сегодня наш папа здесь, а мама там." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Who is here?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Brother</button>
+                        <button type="button" class="choice-button" data-correct="true">Father</button>
+                        <button type="button" class="choice-button" data-correct="false">Mother</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. When?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Yesterday</button>
+                        <button type="button" class="choice-button" data-correct="false">Tomorrow</button>
+                        <button type="button" class="choice-button" data-correct="true">Today</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Сегодня наш папа здесь, а мама там.</p>
+                    <p>Today our father is here, and mother is there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="3" data-task="9" data-russian="Нет, это не моё мыло. Вот моё мыло." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What object is discussed?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Soap</button>
+                        <button type="button" class="choice-button" data-correct="false">Milk</button>
+                        <button type="button" class="choice-button" data-correct="false">Brush</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Is the first soap mine?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Yes</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                        <button type="button" class="choice-button" data-correct="true">No</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Нет, это не моё мыло. Вот моё мыло.</p>
+                    <p>No, this is not my soap. Here is my soap.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="4" data-task="0" data-russian="Вот наш подъезд, а вон там ваш подъезд." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is here?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Our entrance</button>
+                        <button type="button" class="choice-button" data-correct="false">Your entrance</button>
+                        <button type="button" class="choice-button" data-correct="false">Our window</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Where is your entrance?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Over there</button>
+                        <button type="button" class="choice-button" data-correct="false">Here</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Вот наш подъезд, а вон там ваш подъезд.</p>
+                    <p>Here is our building entrance, and yours is over there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="4" data-task="1" data-russian="ЭКРАН" data-spelling="э|ка|эр|а|эн" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Window</button>
+                        <button type="button" class="choice-button" data-correct="true">Screen</button>
+                        <button type="button" class="choice-button" data-correct="false">Phone</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its grammatical gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Neuter</button>
+                        <button type="button" class="choice-button" data-correct="false">Feminine</button>
+                        <button type="button" class="choice-button" data-correct="true">Masculine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">ЭКРАН</p>
+                    <p>Screen (masculine).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="4" data-task="2" data-russian="Это моя жена, а это мой брат." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Who is identified first?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Sister</button>
+                        <button type="button" class="choice-button" data-correct="false">Mother</button>
+                        <button type="button" class="choice-button" data-correct="true">Wife</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Who is identified second?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Father</button>
+                        <button type="button" class="choice-button" data-correct="true">Brother</button>
+                        <button type="button" class="choice-button" data-correct="false">Friend</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Это моя жена, а это мой брат.</p>
+                    <p>This is my wife, and this is my brother.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="4" data-task="3" data-russian="Мой нож здесь, но твоя ручка там." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is here?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Your pen</button>
+                        <button type="button" class="choice-button" data-correct="false">My pen</button>
+                        <button type="button" class="choice-button" data-correct="true">My knife</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Whose pen is there?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Ours</button>
+                        <button type="button" class="choice-button" data-correct="true">Yours</button>
+                        <button type="button" class="choice-button" data-correct="false">Mine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Мой нож здесь, но твоя ручка там.</p>
+                    <p>My knife is here, but your pen is there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="4" data-task="4" data-russian="ПЛАЩ" data-spelling="пэ|эль|а|ща" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Skirt</button>
+                        <button type="button" class="choice-button" data-correct="false">Brush</button>
+                        <button type="button" class="choice-button" data-correct="true">Cloak</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its grammatical gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Neuter</button>
+                        <button type="button" class="choice-button" data-correct="true">Masculine</button>
+                        <button type="button" class="choice-button" data-correct="false">Feminine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">ПЛАЩ</p>
+                    <p>Cloak (masculine).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="4" data-task="5" data-russian="Что это? Это эхо." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What kind of question is asked?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">What this is</button>
+                        <button type="button" class="choice-button" data-correct="false">Who this is</button>
+                        <button type="button" class="choice-button" data-correct="false">Where this is</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is identified?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Screen</button>
+                        <button type="button" class="choice-button" data-correct="false">Choir</button>
+                        <button type="button" class="choice-button" data-correct="true">Echo</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Что это? Это эхо.</p>
+                    <p>What is this? This is an echo.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="4" data-task="6" data-russian="Вот мой щенок, а вон там твой ёж." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Which animal is here?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Hedgehog</button>
+                        <button type="button" class="choice-button" data-correct="true">Puppy</button>
+                        <button type="button" class="choice-button" data-correct="false">Cat</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Whose hedgehog is over there?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Mine</button>
+                        <button type="button" class="choice-button" data-correct="false">Ours</button>
+                        <button type="button" class="choice-button" data-correct="true">Yours</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Вот мой щенок, а вон там твой ёж.</p>
+                    <p>Here is my puppy, and over there is your hedgehog.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="4" data-task="7" data-russian="МЫЛО" data-spelling="эм|ы|эль|о" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Milk</button>
+                        <button type="button" class="choice-button" data-correct="false">Egg</button>
+                        <button type="button" class="choice-button" data-correct="true">Soap</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its grammatical gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Masculine</button>
+                        <button type="button" class="choice-button" data-correct="true">Neuter</button>
+                        <button type="button" class="choice-button" data-correct="false">Feminine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">МЫЛО</p>
+                    <p>Soap (neuter).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="4" data-task="8" data-russian="Да, это наша семья, а это ваш друг." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Whose family is identified?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Ours</button>
+                        <button type="button" class="choice-button" data-correct="false">Neither</button>
+                        <button type="button" class="choice-button" data-correct="false">Yours</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Who is identified second?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Your brother</button>
+                        <button type="button" class="choice-button" data-correct="true">Your friend</button>
+                        <button type="button" class="choice-button" data-correct="false">Our friend</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Да, это наша семья, а это ваш друг.</p>
+                    <p>Yes, this is our family, and this is your friend.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="4" data-task="9" data-russian="Моя школа здесь, а твой дом вон там." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What belongs to the speaker?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">School</button>
+                        <button type="button" class="choice-button" data-correct="false">City</button>
+                        <button type="button" class="choice-button" data-correct="false">House</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Where is the listener’s house?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Over there</button>
+                        <button type="button" class="choice-button" data-correct="false">Here</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Моя школа здесь, а твой дом вон там.</p>
+                    <p>My school is here, and your house is over there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="5" data-task="0" data-russian="Ну, где твоя книга? Вот она, а моя там." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Whose book is here?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Yours</button>
+                        <button type="button" class="choice-button" data-correct="false">Ours</button>
+                        <button type="button" class="choice-button" data-correct="false">Mine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Where is my book?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Here</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                        <button type="button" class="choice-button" data-correct="true">There</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Ну, где твоя книга? Вот она, а моя там.</p>
+                    <p>Well, where is your book? Here it is, and mine is there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="5" data-task="1" data-russian="ПОДЪЕЗД" data-spelling="пэ|о|дэ|твёрдый знак|е|зэ|дэ" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Screen</button>
+                        <button type="button" class="choice-button" data-correct="false">Circus</button>
+                        <button type="button" class="choice-button" data-correct="true">Building entrance</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its grammatical gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Masculine</button>
+                        <button type="button" class="choice-button" data-correct="false">Neuter</button>
+                        <button type="button" class="choice-button" data-correct="false">Feminine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">ПОДЪЕЗД</p>
+                    <p>Building entrance (masculine).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="5" data-task="2" data-russian="Это наш цирк, а вон там ваша школа." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What belongs to us?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Circus</button>
+                        <button type="button" class="choice-button" data-correct="false">School</button>
+                        <button type="button" class="choice-button" data-correct="false">House</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is over there?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Our circus</button>
+                        <button type="button" class="choice-button" data-correct="false">Our school</button>
+                        <button type="button" class="choice-button" data-correct="true">Your school</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Это наш цирк, а вон там ваша школа.</p>
+                    <p>This is our circus, and your school is over there.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="5" data-task="3" data-russian="ЩЕНОК" data-spelling="ща|е|эн|о|ка" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Hedgehog</button>
+                        <button type="button" class="choice-button" data-correct="false">Pike</button>
+                        <button type="button" class="choice-button" data-correct="true">Puppy</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its grammatical gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Feminine</button>
+                        <button type="button" class="choice-button" data-correct="true">Masculine</button>
+                        <button type="button" class="choice-button" data-correct="false">Neuter</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">ЩЕНОК</p>
+                    <p>Puppy (masculine).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="5" data-task="4" data-russian="Моя юла маленькая, а твой экран большой." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is small?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">My screen</button>
+                        <button type="button" class="choice-button" data-correct="true">My spinning top</button>
+                        <button type="button" class="choice-button" data-correct="false">Your screen</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is big?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Your screen</button>
+                        <button type="button" class="choice-button" data-correct="false">Both</button>
+                        <button type="button" class="choice-button" data-correct="false">My spinning top</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Моя юла маленькая, а твой экран большой.</p>
+                    <p>My spinning top is small, and your screen is big.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="5" data-task="5" data-russian="Сегодня ты здесь, а завтра мы здесь." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Who is here today?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">They</button>
+                        <button type="button" class="choice-button" data-correct="false">We</button>
+                        <button type="button" class="choice-button" data-correct="true">You</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Who will be here tomorrow?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">You</button>
+                        <button type="button" class="choice-button" data-correct="false">They</button>
+                        <button type="button" class="choice-button" data-correct="true">We</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Сегодня ты здесь, а завтра мы здесь.</p>
+                    <p>Today you are here, and tomorrow we will be here.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="5" data-task="6" data-russian="ОБЪЁМ" data-spelling="о|бэ|твёрдый знак|ё|эм" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Echo</button>
+                        <button type="button" class="choice-button" data-correct="false">Price</button>
+                        <button type="button" class="choice-button" data-correct="true">Volume</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its grammatical gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Neuter</button>
+                        <button type="button" class="choice-button" data-correct="true">Masculine</button>
+                        <button type="button" class="choice-button" data-correct="false">Feminine</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">ОБЪЁМ</p>
+                    <p>Volume (masculine).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="5" data-task="7" data-russian="Это твоё лицо? Да, это моё лицо." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What is being discussed?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Tooth</button>
+                        <button type="button" class="choice-button" data-correct="true">Face</button>
+                        <button type="button" class="choice-button" data-correct="false">Ear</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is the response?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">Yes</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                        <button type="button" class="choice-button" data-correct="false">No</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Это твоё лицо? Да, это моё лицо.</p>
+                    <p>Is this your face? Yes, this is my face.</p>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="5" data-task="8" data-russian="УХО" data-spelling="у|ха|о" hidden>
+                  <p class="lr-spelling-instruction">Write each letter on paper as you hear its Russian name. Then answer both questions.</p>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. What word was spelled?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Tooth</button>
+                        <button type="button" class="choice-button" data-correct="false">Face</button>
+                        <button type="button" class="choice-button" data-correct="true">Ear</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. What is its grammatical gender?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Feminine</button>
+                        <button type="button" class="choice-button" data-correct="false">Masculine</button>
+                        <button type="button" class="choice-button" data-correct="true">Neuter</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">УХО</p>
+                    <p>Ear (neuter).</p>
+                    <button type="button" class="room-button room-button--secondary lr-word-audio">Hear the whole word</button>
+                  </aside>
+                </section>
+                <section class="lr-task" data-encounter="5" data-task="9" data-russian="Вот наша книга и наша ручка, но это не наша сумка." hidden>
+                  <div class="lr-questions">
+                    <section class="response-panel lr-question">
+                      <h4>1. Which two objects are ours?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="false">Book and bag</button>
+                        <button type="button" class="choice-button" data-correct="false">Pen and bag</button>
+                        <button type="button" class="choice-button" data-correct="true">Book and pen</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                    <section class="response-panel lr-question">
+                      <h4>2. Is the bag ours?</h4>
+                      <div class="choice-grid">
+                        <button type="button" class="choice-button" data-correct="true">No</button>
+                        <button type="button" class="choice-button" data-correct="false">Not stated</button>
+                        <button type="button" class="choice-button" data-correct="false">Yes</button>
+                      </div>
+                      <p class="encounter-feedback" role="status"></p>
+                    </section>
+                  </div>
+                  <aside class="support-panel lr-reveal" hidden>
+                    <h4>Well done! Say it aloud.</h4>
+                    <p class="transcript" lang="ru">Вот наша книга и наша ручка, но это не наша сумка.</p>
+                    <p>Here are our book and pen, but this is not our bag.</p>
+                  </aside>
+                </section>
                 <footer class="encounter-controls">
-                  <button class="room-button room-button--secondary" hidden="" id="supportButton" type="button">
-                    Give Me a Clue
-                  </button>
-                  <button class="room-button room-button--primary" hidden="" id="nextMoveButton" type="button">
-                    Next Listening Move
-                  </button>
-                  <button class="room-button room-button--primary" hidden="" id="nextEncounterButton" type="button">
-                    Next Encounter
-                  </button>
-                  <button class="room-button room-button--secondary" id="resetButton" type="button">
-                    Reset Listening Room
-                  </button>
+                  <button class="room-button room-button--secondary" id="lrBack" type="button">Return to Landing</button>
+                  <button class="room-button room-button--secondary" id="lrPrevious" type="button">Previous</button>
+                  <button class="room-button room-button--secondary" id="resetButton" type="button">Reset Encounter</button>
+                  <button class="room-button room-button--primary" id="nextMoveButton" type="button" disabled>Next</button>
                 </footer>
               </section>
             </div>
@@ -16843,10 +18422,10 @@
                 Look what you understood.
               </h2>
               <p class="completion-copy">
-                You explored the six Encounter screens. Russian Alphabet listening content will be added later.
+                You explored the six listening encounters.
               </p>
               <p class="room-tagline">
-                The Listening Room structure is ready for future lessons.
+                Keep listening and reviewing whenever you need.
               </p>
               <button class="room-button room-button--primary" id="restartButton" type="button">
                 Listen Again

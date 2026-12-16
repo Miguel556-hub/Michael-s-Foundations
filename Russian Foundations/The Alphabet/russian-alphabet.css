@@ -5343,3 +5343,182 @@ h1 {
         grid-template-columns: 1fr;
     }
 }
+
+/* Listening Room — Encounter 1 only */
+#listening-room {
+    max-width: 1380px;
+}
+#listening-room .lr-questions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+#listening-room .lr-question .choice-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+}
+#listening-room .lr-question .lr-correct {
+    background: #e3f2e4;
+    color: #20542d;
+    border-color: #39804a;
+    opacity: 1;
+}
+#listening-room .lr-reveal .transcript {
+    font-size: 1.5rem;
+}
+#listening-room [hidden] {
+    display: none !important;
+}
+#listening-room button:disabled {
+    cursor: default;
+}
+@media (max-width: 800px) {
+    #listening-room .lr-questions {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Listening Room — audio alignment, readable hover and card containment */
+#listening-room #experienceScreen .audio-status {
+    flex: 0 1 auto;
+    margin: 0;
+    color: #fff;
+}
+
+#listening-room #experienceScreen .encounter-card {
+    flex: 0 0 auto;
+    min-height: min-content;
+    padding-bottom: clamp(1.4rem, 2.6vw, 2.4rem);
+}
+
+#listening-room #experienceScreen .room-content--experience > * {
+    flex-shrink: 0;
+}
+
+#listening-room button:not(:disabled):hover {
+    background: #344b65;
+    color: #fff;
+    border-color: #8198b1;
+}
+
+#listening-room .room-button--primary:not(:disabled):hover {
+    background: #ffda91;
+    color: #182131;
+    border-color: #ffda91;
+}
+
+#listening-room .lr-question .choice-button:disabled:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+}
+
+#listening-room .lr-question .lr-correct:disabled:hover {
+    background: #e3f2e4;
+    color: #20542d;
+    border-color: #39804a;
+}
+
+#listening-room .encounter-nav-button:disabled:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: none;
+}
+
+/* Listening Room — spelling challenge instructions */
+#listening-room .lr-spelling-instruction {
+    margin: 0.5rem 0;
+    color: #fff;
+    font-weight: 600;
+}
+#listening-room .lr-word-audio {
+    margin-top: 0.5rem;
+}
+
+
+/* Listening Room — spelling preparation only */
+#listening-room #lrPreparation {
+    margin: 0 0 1rem;
+}
+
+#listening-room #lrPreparation[hidden],
+#listening-room #lrPrepareInstructions[hidden] {
+    display: none;
+}
+
+#listening-room .lr-prepare-button {
+    background: linear-gradient(180deg, #ffe5a5, #d9a74e);
+    color: #302314;
+    border: 1px solid #ffe2a0;
+    box-shadow: 0 3px 8px #0005;
+}
+
+#listening-room .lr-awaiting-preparation {
+    animation: lr-prepare-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes lr-prepare-pulse {
+    50% {
+        box-shadow: 0 0 14px #ffda91aa;
+    }
+}
+
+#listening-room .lr-prepare-instructions {
+    margin-top: 0.8rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid #d9a74e;
+    border-radius: 12px;
+    background: #fff3d6;
+    color: #302314;
+}
+
+#listening-room .lr-prepare-instructions p {
+    margin: 0.3rem 0;
+}
+
+#listening-room .audio-row button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #listening-room .lr-awaiting-preparation {
+        animation: none;
+    }
+}
+
+/* Listening Room — earned completion stars only */
+#listening-room .encounter-nav-button[data-earned-star="true"] .encounter-nav-button__state {
+    color: #ffda75;
+    font-size: 0.95rem;
+    font-weight: 900;
+    text-shadow: 1px 1px 1px #151b24, -1px -1px 1px #151b24;
+}
+
+
+/* Listening Room — spelling length scaffold */
+#listening-room .lr-letter-count {
+    font-weight: 800;
+}
+
+#listening-room .lr-letter-boxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.5rem 0;
+}
+
+#listening-room .lr-letter-boxes span {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid #b38a43;
+    border-radius: 6px;
+    background: #fffaf0;
+    color: #302314;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+#listening-room .lr-letter-boxes span[hidden] {
+    display: none;
+}
