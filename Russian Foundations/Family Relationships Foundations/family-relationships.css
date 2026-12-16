@@ -34918,3 +34918,127 @@ body.laboratory-pattern-open {
         margin: 0 0 0.5rem 1rem;
     }
 }
+
+
+/* ============================================================
+   EXPLORE — REUSABLE FOUR DOORS INTRODUCTION
+   ============================================================ */
+.four-doors-intro {
+    background: #101b2c;
+    color: #f5e9d1;
+    border-radius: 14px;
+    padding: 8px;
+    margin: 0 0 16px;
+    box-shadow: 0 5px 16px #0003;
+    font-family: Georgia, 'Times New Roman', serif;
+    text-align: center;
+}
+
+.four-doors-intro__inner {
+    border: 1px solid #a98a4d;
+    border-radius: 9px;
+    padding: 16px 24px 10px;
+}
+
+.four-doors-intro__layout {
+    display: grid;
+    grid-template-columns: minmax(140px, 25%) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+}
+
+.four-doors-intro__identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.four-doors-intro__emblem {
+    display: block;
+    width: min(100%, 172px);
+    height: auto;
+}
+
+.four-doors-intro__brand {
+    margin: 0;
+    color: #d6b66f;
+    font-size: clamp(10px, 1vw, 14px);
+    letter-spacing: .1em;
+}
+
+.four-doors-intro__copy h2 {
+    margin: 0;
+    color: #f1d28c;
+    font-size: clamp(25px, 3vw, 42px);
+    line-height: 1.1;
+    letter-spacing: .055em;
+    text-shadow: 0 2px 3px #0009;
+}
+
+.four-doors-intro__copy p {
+    margin: 6px 0;
+    font-size: clamp(14px, 1.2vw, 18px);
+    line-height: 1.4;
+}
+
+.four-doors-intro__copy .four-doors-intro__subtitle {
+    font-style: italic;
+    font-size: clamp(16px, 1.4vw, 21px);
+}
+
+.four-doors-intro__rule {
+    height: 1px;
+    background: #8e7549;
+    margin: 9px 0;
+}
+
+.four-doors-intro__copy .four-doors-intro__motto {
+    color: #d6b66f;
+    font-style: italic;
+}
+
+.four-doors-intro__invitation {
+    border-top: 1px solid #8e7549;
+    margin: 12px 0 0;
+    padding-top: 9px;
+    color: #f1d28c;
+    font-size: clamp(18px, 1.7vw, 25px);
+    font-weight: bold;
+}
+
+@media (max-width: 760px) {
+    .four-doors-intro__inner {
+        padding: 14px;
+    }
+
+    .four-doors-intro__layout {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .four-doors-intro__emblem {
+        width: 120px;
+    }
+}
+
+
+/* Keep the introduction separate from the positioned hallway scene. */
+.four-doors-intro {
+    width: min(1600px, calc(100% - 48px));
+    margin: 30px auto 16px;
+}
+
+.four-doors-intro + #explore-hallway.explore-hallway {
+    margin-top: 0;
+}
+
+.four-doors-intro:has(+ #explore-hallway[hidden]) {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .four-doors-intro {
+        width: calc(100% - 24px);
+    }
+}
