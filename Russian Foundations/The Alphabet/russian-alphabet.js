@@ -4425,3 +4425,674 @@ function playAlphabetExamples(examples, status) {
     index = first < 0 ? 0 : first;
     start();
 })();
+
+
+// Door I — independent learning center shell navigation.
+(() => {
+    document.querySelectorAll(".library-center").forEach((screen) => {
+        const tabs = [...screen.querySelectorAll(".center-tabs [role=tab]")];
+
+        function selectTab(selected) {
+            tabs.forEach((tab) => {
+                const active = tab === selected;
+                tab.setAttribute("aria-selected", String(active));
+                tab.tabIndex = active ? 0 : -1;
+                document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+            });
+        }
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener("click", () => selectTab(tab));
+            tab.addEventListener("keydown", (event) => {
+                let next = index;
+                if (event.key === "ArrowRight") {
+                    next = (index + 1) % tabs.length;
+                } else if (event.key === "ArrowLeft") {
+                    next = (index + tabs.length - 1) % tabs.length;
+                } else if (event.key === "Home") {
+                    next = 0;
+                } else if (event.key === "End") {
+                    next = tabs.length - 1;
+                } else {
+                    return;
+                }
+                event.preventDefault();
+                selectTab(tabs[next]);
+                tabs[next].focus();
+            });
+        });
+    });
+})();
+
+// Forgotten Words — all controls are authored in HTML.
+(() => {
+    const root = document.getElementById("alphabet-library-forgotten");
+    const screens = [...root.querySelectorAll(".fw-exercise")];
+    const tiles = [...root.querySelectorAll(".fw-tile")];
+    const storageKey = "alphabet-forgotten-words-v1";
+    let saved = {};
+    let active = null;
+    let index = 0;
+    try {
+        saved = JSON.parse(localStorage.getItem(storageKey) || "{}") || {};
+    } catch (error) {
+        saved = {};
+    }
+    // Exercise 4 has a new vocabulary set; migrate its old index-based progress once.
+    if (saved.missingWordRevision !== 2) {
+        delete saved["0-3"];
+        saved.missingWordRevision = 2;
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(saved));
+        } catch (error) {
+            console.warn("Missing Word progress migration could not be saved.", error);
+        }
+    }
+    if (saved.masteryRevision !== 1) {
+        delete saved["0-5"];
+        saved.masteryRevision = 1;
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(saved));
+        } catch (error) {
+            console.warn("Mastery migration could not be saved.", error);
+        }
+    }
+    // New discovery activities replace the old Tab 2 questions.
+    if (saved.recoverRevision !== 1) {
+        for (let n = 0; n < 6; n += 1) {
+            delete saved[`1-${n}`];
+            delete saved[`2-${n}`];
+        }
+        saved.recoverRevision = 1;
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(saved));
+        } catch (error) {
+            console.warn("Discovery progress migration could not be saved.", error);
+        }
+    }
+    if (saved.dualDiscoveryRevision !== 1) {
+        delete saved["1-0"];
+        saved.dualDiscoveryRevision = 1;
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(saved));
+        } catch (error) {
+            console.warn("Dual discovery progress could not be saved.", error);
+        }
+    }
+    if (saved.rwTeachingRevision !== 1) {
+        for (let n = 1; n <= 5; n += 1) delete saved[`1-${n}`];
+        saved.rwTeachingRevision = 1;
+        try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (error) { console.warn(error); }
+    }
+    // Expanded assessments: retire only the three changed exercise records.
+    if (saved.rwExpandedRevision !== 1) {
+        for (let n = 2; n <= 4; n += 1) {
+            delete saved[`1-${n}`];
+        }
+        saved.rwExpandedRevision = 1;
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(saved));
+        } catch (error) {
+            console.warn("Expanded discovery progress could not be saved.", error);
+        }
+    }
+    if (saved.shortStoryRevision !== 1) {
+        delete saved["1-5"];
+        saved.shortStoryRevision = 1;
+        try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (error) { console.warn(error); }
+    }
+    const story = root.querySelector(".story-discovery");
+    const spreads = [...story.querySelectorAll(".story-spread")];
+    let storyPage = -1;
+    function storySpeak(text, rate = 0.95) {
+        if (!window.speechSynthesis) return;
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ru-RU";
+        utterance.rate = rate;
+        const voices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("ru"));
+        const voice = voices.find(v => /female|irina|svetlana|milena/i.test(v.name)) || voices[0];
+        if (voice) utterance.voice = voice;
+        speechSynthesis.speak(utterance);
+    }
+    function renderStory() {
+        const answered = saved["1-5"] || [];
+        story.querySelector(".story-landing").hidden = storyPage !== -1;
+        story.querySelector(".story-reader").hidden = storyPage === -1;
+        story.querySelector(".story-progress").textContent = `Pages ${storyPage * 2 + 1}–${storyPage * 2 + 2} · ${answered.length} of 14 questions answered`;
+        spreads.forEach((spread, i) => {
+            spread.hidden = i !== storyPage;
+            spread.querySelectorAll(".story-question").forEach(question => {
+                const solved = answered.includes(Number(question.dataset.storyQuestion));
+                question.querySelectorAll("button").forEach(button => {
+                    button.disabled = solved;
+                    button.classList.toggle("story-correct", solved && button.dataset.storyCorrect === "true");
+                });
+                question.querySelector(".story-feedback").textContent = solved ? "Correct!" : "";
+            });
+            const next = spread.querySelector("[data-story-next]");
+            next.disabled = !answered.includes(i * 2) || !answered.includes(i * 2 + 1);
+            next.textContent = i === 6 ? "Finish Story" : "Next Page";
+        });
+    }
+    story.querySelector(".story-open").addEventListener("click", () => {
+        storyPage = 0;
+        renderStory();
+    });
+    story.querySelectorAll(".story-word").forEach(button => {
+        button.addEventListener("click", () => {
+            const spread = button.closest(".story-spread");
+            const panel = spread ? spread.querySelector(".story-note") : story.querySelector(".story-intro-note");
+            panel.replaceChildren();
+            const heading = document.createElement("h3");
+            heading.textContent = button.dataset.word;
+            const meaning = document.createElement("strong");
+            meaning.textContent = button.dataset.meaning;
+            const note = document.createElement("p");
+            // Color every Russian word or expression without injecting HTML.
+            const parts = button.dataset.note.split(/([А-Яа-яЁё]+(?:[ -][А-Яа-яЁё]+)*|-[А-Яа-яЁё]+)/g);
+            parts.forEach((part) => {
+                if (!part) return;
+                if (/[А-Яа-яЁё]/.test(part)) {
+                    const russian = document.createElement("span");
+                    russian.className = "story-russian-gold";
+                    russian.lang = "ru";
+                    russian.textContent = part;
+                    note.append(russian);
+                } else {
+                    note.append(document.createTextNode(part));
+                }
+            });
+            panel.append(heading, meaning, note);
+            story.querySelectorAll(".story-word").forEach(word => word.classList.toggle("story-selected", word === button));
+            storySpeak(button.dataset.word);
+        });
+    });
+    spreads.forEach((spread, i) => {
+        spread.querySelectorAll("[data-story-rate]").forEach(button => {
+            button.addEventListener("click", () => storySpeak(spread.dataset.audio, Number(button.dataset.storyRate)));
+        });
+        spread.querySelector("[data-story-prev]").addEventListener("click", () => {
+            window.speechSynthesis?.cancel();
+            storyPage = i - 1;
+            renderStory();
+        });
+        spread.querySelector("[data-story-next]").addEventListener("click", () => {
+            window.speechSynthesis?.cancel();
+            if (i === 6) close();
+            else { storyPage = i + 1; renderStory(); }
+        });
+        spread.querySelector("[data-story-reset]").addEventListener("click", () => {
+            if (!window.confirm("Reset all fourteen story questions?")) return;
+            saved["1-5"] = [];
+            persist();
+            storyPage = -1;
+            renderStory();
+        });
+        spread.querySelectorAll("[data-story-correct]").forEach(button => {
+            button.addEventListener("click", () => {
+                const question = button.closest(".story-question");
+                if (button.dataset.storyCorrect !== "true") {
+                    question.querySelector(".story-feedback").textContent = "Not quite. Read again and try once more.";
+                    return;
+                }
+                saved["1-5"] = [...new Set([...(saved["1-5"] || []), Number(question.dataset.storyQuestion)])];
+                persist();
+                renderStory();
+            });
+        });
+    });
+    const dualScreen = root.querySelector(".dual-exercise");
+    let dualIntro = true;
+    dualScreen.querySelector(".dual-start").addEventListener("click", () => {
+        dualIntro = false;
+        render();
+    });
+    dualScreen.querySelectorAll(".dual-word").forEach((button) => {
+        button.addEventListener("click", () => {
+            button.closest(".fw-task").querySelector(".dual-word-info").textContent = `${button.dataset.word} — ${button.dataset.meaning}`;
+            if (!window.speechSynthesis) return;
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(button.dataset.word);
+            utterance.lang = "ru-RU";
+            const voices = speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("ru"));
+            const voice = voices.find((item) => /female|irina|svetlana|milena/i.test(item.name)) || voices[0];
+            if (voice) utterance.voice = voice;
+            speechSynthesis.speak(utterance);
+        });
+    });
+    let masterySelected = null;
+    const tasks = () => [...active.querySelectorAll(".fw-task")];
+    const done = () => saved[active.dataset.fwScreen] || [];
+    const normalize = (value) => value.toLowerCase().trim().replace(/ё/g, "е").replace(/[.!?]/g, "").replace(/\s+/g, " ");
+    function updateStars() {
+        tiles.forEach((tile) => {
+            const screen = screens.find((item) => item.dataset.fwScreen === tile.dataset.fwOpen);
+            const total = screen === story ? 14 : screen.dataset.fwScreen === "0-5" ? 20 : screen.querySelectorAll(".fw-task").length;
+            const complete = (saved[tile.dataset.fwOpen] || []).length === total;
+            const star = tile.querySelector(".fw-star");
+            star.textContent = complete ? "★" : "☆";
+            star.classList.toggle("earned", complete);
+            star.setAttribute("aria-label", complete ? "Completed" : "Not completed");
+        });
+    }
+    function persist() {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(saved));
+        } catch (error) {
+            console.warn("Forgotten Words progress could not be saved.", error);
+        }
+        updateStars();
+    }
+    function render() {
+        if (active === story) {
+            renderStory();
+            return;
+        }
+        const list = tasks();
+        if (active === dualScreen) {
+            active.querySelector(".dual-intro").hidden = !dualIntro;
+            active.querySelector(".fw-progress").hidden = dualIntro;
+            active.querySelector(".fw-nav").hidden = dualIntro;
+            if (dualIntro) {
+                list.forEach((task) => { task.hidden = true; });
+                return;
+            }
+        }
+        if (active.dataset.fwScreen === "0-5") {
+            masterySelected = null;
+            list.forEach((task, n) => {
+                task.hidden = n !== index;
+                task.querySelectorAll(".fw-mastery-pair").forEach((button) => {
+                    button.disabled = done().includes(Number(button.dataset.pair));
+                    button.setAttribute("aria-pressed", "false");
+                });
+                task.querySelector(".fw-feedback").textContent = "Select a Russian word.";
+            });
+            const roundDone = done().filter((id) => Math.floor(id / 10) === index).length;
+            active.querySelector(".fw-progress").textContent = `Round ${index + 1} of 2 · ${roundDone} of 10 matched · ${done().length} of 20 total`;
+            active.querySelector(".fw-prev").disabled = index === 0;
+            active.querySelector(".fw-next").disabled = roundDone !== 10;
+            active.querySelector(".fw-next").textContent = index === 1 ? "Return to Book" : "Next";
+            if (roundDone === 10) {
+                list[index].querySelector(".fw-feedback").textContent = done().length === 20 ? "Excellent! Vocabulary Mastery complete!" : "Excellent! Round complete.";
+            }
+            return;
+        }
+        list.forEach((task, n) => {
+            task.hidden = n !== index;
+            const solved = done().includes(n);
+            task.querySelector(".fw-feedback").textContent = task.dataset.rwTeach ? "" : solved ? "Correct! " + task.dataset.reveal + " — say it aloud." : "";
+            task.querySelectorAll(".fw-choice, .fw-check, .fw-letter, .fw-key, .fw-clear, .fw-input").forEach((control) => {
+                control.disabled = solved || (control.classList.contains("fw-letter") && control.dataset.used === "true");
+            });
+        });
+        if (active.dataset.fwScreen === "0-1") {
+            active.querySelectorAll("[data-fw-collected]").forEach((slot) => {
+                const matched = done().includes(Number(slot.dataset.fwCollected));
+                slot.querySelector(".fw-collected-word").hidden = !matched;
+                slot.querySelector(".fw-collection-placeholder").hidden = matched;
+            });
+            active.querySelector(".fw-collection-count").textContent = `${done().length} of 6`;
+        }
+        active.querySelector(".fw-progress").textContent = `${active === dualScreen ? "Discovery" : "Question"} ${index + 1} of ${list.length} · ${done().length} completed`;
+        active.querySelector(".fw-prev").disabled = index === 0 && active !== dualScreen;
+        if (active.classList.contains("rw-revised")) {
+            active.querySelector(".fw-progress").textContent = index < 6 ? `Discovery ${index + 1} of 6` : `Question ${index - 5} of ${list.length - 6} · ${done().filter(n => n >= 6).length} answered`;
+        }
+        active.querySelector(".fw-next").disabled = !list[index].dataset.rwTeach && !done().includes(index);
+        active.querySelector(".fw-next").textContent = index === list.length - 1 ? "Return to Book" : "Next";
+    }
+    function close() {
+        if (!active) return;
+        window.speechSynthesis?.cancel();
+        const tile = tiles.find((item) => item.dataset.fwOpen === active.dataset.fwScreen);
+        active.hidden = true;
+        active = null;
+        tile?.focus();
+    }
+    function check(task, value) {
+        if (normalize(value) !== normalize(task.dataset.answer)) {
+            task.querySelector(".fw-feedback").textContent = "Not quite. Try again or use a hint.";
+            return;
+        }
+        saved[active.dataset.fwScreen] = [...new Set([...done(), index])];
+        persist();
+        render();
+    }
+    tiles.forEach((tile) => {
+        tile.addEventListener("click", () => {
+            active = screens.find((screen) => screen.dataset.fwScreen === tile.dataset.fwOpen);
+            if (active === story) storyPage = -1;
+            index = tasks().findIndex((task, n) => !done().includes(n));
+            if (active.dataset.fwScreen === "0-5") {
+                index = done().filter((id) => id < 10).length === 10 && done().length < 20 ? 1 : 0;
+            }
+            if (index < 0) index = 0;
+            if (active === dualScreen) dualIntro = true;
+            active.hidden = false;
+            render();
+            active.querySelector(".fw-close").focus();
+        });
+    });
+    root.querySelectorAll(".fw-collected-word").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!window.speechSynthesis) return;
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(button.dataset.word);
+            utterance.lang = "ru-RU";
+            utterance.rate = 0.95;
+            const voices = speechSynthesis.getVoices().filter((voice) => voice.lang.startsWith("ru"));
+            const voice = voices.find((item) => /female|irina|svetlana|milena/i.test(item.name)) || voices[0];
+            if (voice) utterance.voice = voice;
+            speechSynthesis.speak(utterance);
+        });
+    });
+    screens.forEach((screen) => {
+        screen.querySelector(".fw-close").addEventListener("click", close);
+        if (screen === story) return;
+        screen.querySelector(".fw-prev").addEventListener("click", () => {
+            window.speechSynthesis?.cancel();
+            if (active === dualScreen && index === 0) dualIntro = true;
+            else index -= 1;
+            render();
+        });
+        screen.querySelector(".fw-next").addEventListener("click", () => {
+            window.speechSynthesis?.cancel();
+            if (tasks()[index].dataset.rwTeach) {
+                saved[active.dataset.fwScreen] = [...new Set([...done(), index])];
+                persist();
+            }
+            if (index === tasks().length - 1) close();
+            else {
+                index += 1;
+                render();
+            }
+        });
+        screen.querySelector(".fw-reset").addEventListener("click", () => {
+            if (!window.confirm("Reset only this exercise?")) return;
+            saved[screen.dataset.fwScreen] = [];
+            tasks().forEach((task) => {
+                task.dataset.hints = "0";
+                task.querySelector(".fw-hint-text").textContent = "";
+                const input = task.querySelector(".fw-input");
+                if (input) input.value = "";
+                task.querySelector(".fw-clear")?.click();
+                const assembled = task.querySelector(".fw-assembled");
+                if (assembled) {
+                    if (assembled.querySelector(".fw-answer-slot")) {
+                        assembled.querySelectorAll(".fw-answer-slot").forEach((slot) => { slot.textContent = ""; });
+                    } else {
+                        assembled.textContent = "";
+                    }
+                }
+                task.querySelectorAll(".fw-letter").forEach((letter) => {
+                    delete letter.dataset.used;
+                });
+            });
+            index = 0;
+            persist();
+            render();
+        });
+        screen.querySelectorAll(".fw-task").forEach((task) => {
+            if (screen.dataset.fwScreen === "0-5") {
+                task.querySelectorAll(".fw-mastery-pair").forEach((button) => {
+                    button.addEventListener("click", () => {
+                        const id = Number(button.dataset.pair);
+                        const feedback = task.querySelector(".fw-feedback");
+                        if (button.dataset.side === "0") {
+                            if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+                                window.speechSynthesis.cancel();
+                                const utterance = new SpeechSynthesisUtterance(button.textContent.trim());
+                                utterance.lang = "ru-RU";
+                                utterance.rate = 0.95;
+                                const voices = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("ru"));
+                                const voice = voices.find((item) => /female|irina|svetlana|milena/i.test(item.name)) || voices[0];
+                                if (voice) {
+                                    utterance.voice = voice;
+                                }
+                                window.speechSynthesis.speak(utterance);
+                            }
+                            masterySelected = id;
+                            task.querySelectorAll("[data-side='0']").forEach((choice) => {
+                                choice.setAttribute("aria-pressed", String(choice === button));
+                            });
+                            feedback.textContent = "Now select its English meaning.";
+                        } else if (masterySelected === id) {
+                            saved["0-5"] = [...new Set([...done(), id])];
+                            persist();
+                            render();
+                            if (!active.querySelector(".fw-next").disabled) return;
+                            feedback.textContent = "Correct! Select another word.";
+                        } else {
+                            feedback.textContent = masterySelected === null ? "Select a Russian word first." : "Not quite. Try another meaning.";
+                        }
+                    });
+                });
+                return;
+            }
+            task.querySelectorAll(".rw-word").forEach((button) => {
+                button.addEventListener("click", () => {
+                    task.querySelector(".rw-info").textContent = `${button.dataset.word} — ${button.dataset.meaning}`;
+                    if (!window.speechSynthesis) return;
+                    speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(button.dataset.word);
+                    utterance.lang = "ru-RU";
+                    const voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith("ru"));
+                    const voice = voices.find(v => /female|irina|svetlana|milena/i.test(v.name)) || voices[0];
+                    if (voice) utterance.voice = voice;
+                    speechSynthesis.speak(utterance);
+                });
+            });
+            const input = task.querySelector(".fw-input");
+            const assembled = task.querySelector(".fw-assembled");
+            task.querySelectorAll(".fw-choice").forEach((button) => {
+                button.addEventListener("click", () => {
+                    if (screen.classList.contains("recover-exercise") && /[а-яё]/i.test(button.textContent) && window.speechSynthesis) {
+                        speechSynthesis.cancel();
+                        const utterance = new SpeechSynthesisUtterance(button.textContent.trim());
+                        utterance.lang = "ru-RU";
+                        const voices = speechSynthesis.getVoices().filter((voice) => voice.lang.startsWith("ru"));
+                        const voice = voices.find((item) => /female|irina|svetlana|milena/i.test(item.name)) || voices[0];
+                        if (voice) utterance.voice = voice;
+                        speechSynthesis.speak(utterance);
+                    }
+                    check(task, button.dataset.answer);
+                });
+            });
+            task.querySelectorAll(".fw-letter").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const slots = assembled.querySelectorAll(".fw-answer-slot");
+                    if (slots.length) {
+                        const emptySlot = Array.from(slots).find((slot) => !slot.textContent);
+                        if (!emptySlot) return;
+                        emptySlot.textContent = button.textContent.trim();
+                    } else {
+                        assembled.textContent += button.textContent;
+                    }
+                    button.dataset.used = "true";
+                    button.disabled = true;
+                });
+            });
+            task.querySelector(".fw-clear")?.addEventListener("click", () => {
+                const slots = assembled.querySelectorAll(".fw-answer-slot");
+                if (slots.length) {
+                    slots.forEach((slot) => {
+                        slot.textContent = "";
+                    });
+                } else {
+                    assembled.textContent = "";
+                }
+                task.querySelectorAll(".fw-letter").forEach((button) => {
+                    delete button.dataset.used;
+                    button.disabled = false;
+                });
+            });
+            task.querySelectorAll(".fw-key").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const key = button.dataset.key || button.textContent;
+                    input.value = key === "back" ? input.value.slice(0, -1) : input.value + key;
+                });
+            });
+            task.querySelector(".fw-check")?.addEventListener("click", () => check(task, input ? input.value : assembled.querySelector(".fw-answer-slot") ? Array.from(assembled.querySelectorAll(".fw-answer-slot"), (slot) => slot.textContent).join("") : assembled.textContent));
+            input?.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") check(task, input.value);
+            });
+            task.querySelector(".fw-hint").addEventListener("click", () => {
+                if (task.dataset.recoverHint) {
+                    const level = Math.min(2, Number(task.dataset.hints || 0) + 1);
+                    task.dataset.hints = String(level);
+                    task.querySelector(".fw-hint-text").textContent = level === 1 ? task.dataset.recoverHint : task.dataset.reveal;
+                    return;
+                }
+                const level = Math.min(3, Number(task.dataset.hints || 0) + 1);
+                task.dataset.hints = String(level);
+                const answer = task.dataset.answer;
+                task.querySelector(".fw-hint-text").textContent = answer.split(" ").map((word) => [...word].map((letter, n) => n === 0 || (level >= 2 && /[аеёиоуыэюяaeiou]/i.test(letter)) || (level >= 3 && n === word.length - 1) ? letter : "＿").join(" ")).join(" / ");
+            });
+            task.querySelectorAll(".fw-audio").forEach((button) => {
+                button.addEventListener("click", () => {
+                    if (!window.speechSynthesis) {
+                        task.querySelector(".fw-feedback").textContent = "Audio unavailable in this browser.";
+                        return;
+                    }
+                    speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(task.dataset.audio);
+                    utterance.lang = "ru-RU";
+                    utterance.rate = Number(button.dataset.rate);
+                    const voices = speechSynthesis.getVoices().filter((voice) => voice.lang.startsWith("ru"));
+                    const voice = voices.find((item) => /female|irina|svetlana|milena/i.test(item.name)) || voices[0];
+                    if (voice) utterance.voice = voice;
+                    speechSynthesis.speak(utterance);
+                });
+            });
+        });
+    });
+    root.querySelectorAll(".center-panel").forEach((panel) => {
+        const help = panel.querySelector(".fw-help");
+        const details = panel.querySelector(".fw-help-panel");
+        function toggle(open) {
+            details.hidden = !open;
+            help.setAttribute("aria-expanded", String(open));
+        }
+        help.addEventListener("click", () => toggle(details.hidden));
+        panel.querySelector(".fw-help-close").addEventListener("click", () => toggle(false));
+        const tab = Number(panel.id.slice(-1));
+        panel.querySelectorAll("[data-center-action]").forEach((button) => {
+            const action = button.dataset.centerAction;
+            button.disabled = action === "previous" ? tab === 0 : action === "next" ? tab === 1 : false;
+            button.addEventListener("click", () => {
+                if (action === "reset") {
+                    if (!window.confirm("Reset all six exercises in this tab?")) return;
+                    screens.filter((screen) => screen.dataset.fwScreen.startsWith(tab + "-")).forEach((screen) => {
+                        delete saved[screen.dataset.fwScreen];
+                        screen.querySelectorAll(".fw-task").forEach((task) => {
+                            task.dataset.hints = "0";
+                            task.querySelector(".fw-hint-text").textContent = "";
+                            const input = task.querySelector(".fw-input");
+                            if (input) input.value = "";
+                            const assembled = task.querySelector(".fw-assembled");
+                            if (assembled) {
+                    if (assembled.querySelector(".fw-answer-slot")) {
+                        assembled.querySelectorAll(".fw-answer-slot").forEach((slot) => { slot.textContent = ""; });
+                    } else {
+                        assembled.textContent = "";
+                    }
+                }
+                            task.querySelectorAll(".fw-letter").forEach((letter) => delete letter.dataset.used);
+                        });
+                    });
+                    persist();
+                } else {
+                    document.getElementById("forgotten-tab-" + (tab + (action === "next" ? 1 : -1))).click();
+                }
+            });
+        });
+    });
+    root.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && active) close();
+    });
+    updateStars();
+})();
+
+// Door II and III — preview navigation. Controls are authored in HTML.
+(() => {
+    const doors = document.getElementById("alphabet-four-doors");
+    const previews = [...document.querySelectorAll(".alphabet-door-preview")];
+    let entrance = null;
+
+    function closePreviews() {
+        previews.forEach((preview) => {
+            preview.hidden = true;
+        });
+        doors.hidden = false;
+    }
+
+    document.querySelectorAll(".alphabet-preview-entrance").forEach((button) => {
+        button.addEventListener("click", () => {
+            entrance = button;
+            const target = document.getElementById(button.getAttribute("aria-controls"));
+            previews.forEach((preview) => {
+                preview.hidden = preview !== target;
+            });
+            doors.hidden = true;
+            setFoundationActiveStage("explore");
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+            target.querySelector("[data-preview-return]").focus({ preventScroll: true });
+        });
+    });
+
+    previews.forEach((preview) => {
+        preview.querySelector("[data-preview-return]").addEventListener("click", () => {
+            closePreviews();
+            doors.scrollIntoView({ behavior: "smooth", block: "start" });
+            entrance?.focus({ preventScroll: true });
+        });
+    });
+
+    document.querySelector('.journey-rail a[href="#alphabet-four-doors"]').addEventListener("click", () => {
+        if (previews.some((preview) => !preview.hidden)) {
+            closePreviews();
+        }
+    });
+})();
+
+// DOOR IV — Landing and two discovery placeholders.
+(() => {
+    const doors = document.getElementById("alphabet-four-doors");
+    const area = document.getElementById("alphabet-door-four-area");
+    const entrance = document.getElementById("alphabet-door-four");
+    const screens = [...area.querySelectorAll(".door-four-screen")];
+
+    function show(targetId) {
+        const returning = targetId === doors.id;
+        area.hidden = returning;
+        doors.hidden = !returning;
+        screens.forEach((screen) => {
+            screen.hidden = screen.id !== targetId;
+        });
+        setFoundationActiveStage("explore");
+        const target = returning ? doors : area;
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (returning) {
+            entrance.focus({ preventScroll: true });
+        } else {
+            document.getElementById(targetId).querySelector("button")?.focus({ preventScroll: true });
+        }
+    }
+
+    entrance.addEventListener("click", () => show("door-four-menu"));
+    area.querySelectorAll("[data-door-four-target]").forEach((button) => {
+        button.addEventListener("click", () => show(button.dataset.doorFourTarget));
+    });
+    area.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && document.getElementById("door-four-menu").hidden) {
+            show("door-four-menu");
+        }
+    });
+    document.querySelector('.journey-rail a[href="#alphabet-four-doors"]').addEventListener("click", () => {
+        if (!area.hidden) {
+            show(doors.id);
+        }
+    });
+})();

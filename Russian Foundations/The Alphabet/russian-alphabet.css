@@ -6742,3 +6742,2241 @@ h1 {
     font-weight: bold;
     overflow-wrap: anywhere;
 }
+
+#alphabet-library-forgotten {
+    --center-light: #426da9;
+    --center-dark: #0d1d39;
+}
+
+#alphabet-library-whispering {
+    --center-light: #5ca486;
+    --center-dark: #103b30;
+}
+
+#alphabet-library-quill {
+    --center-light: #9d75c5;
+    --center-dark: #332044;
+}
+
+/* Door I — flexible learning center shells, scoped to the three new screens. */
+.library-center .alphabet-library-activity-title {
+    left: 2%;
+    top: 4%;
+    width: 39%;
+    height: 23%;
+}
+
+.library-center .center-instructions {
+    left: 2.2%;
+    top: 33.3%;
+    width: 38%;
+    bottom: 4.5%;
+    padding: 3.5% 1.4% 1.2%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border-color: #e9b74c;
+    border-radius: 16px;
+    overflow: auto;
+}
+
+.library-center .manuscript-card h3,
+.library-center .manuscript-seal,
+.library-center .center-return,
+.library-center .center-return:hover,
+.library-center .center-tabs button,
+.library-center .center-tabs button:hover {
+    background: linear-gradient(var(--center-light), var(--center-dark));
+}
+
+.library-center .center-return {
+    width: 90%;
+    font-size: clamp(10px, 1.45cqw, 24px);
+}
+
+.library-center .center-tab-area {
+    position: absolute;
+    left: 41.7%;
+    top: 6.8%;
+    width: 56%;
+    bottom: 4.5%;
+    display: flex;
+    flex-direction: column;
+}
+
+.library-center .center-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    height: 9%;
+    flex-shrink: 0;
+}
+
+.library-center .center-tabs button[aria-selected="true"] {
+    background: linear-gradient(#fff1c4, #e9b961);
+    color: #401809;
+}
+
+.library-center .center-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3%;
+}
+
+.library-center .center-panel[hidden] {
+    display: none;
+}
+
+.library-center .center-clue,
+.library-center .center-workspace {
+    border: 2px solid #e9b74c;
+    background: rgba(12, 9, 12, .78);
+    color: #fff0c9;
+    padding: 3%;
+    font-family: Georgia, serif;
+    font-size: clamp(11px, 1.5cqw, 24px);
+}
+
+.library-center .center-clue {
+    border-radius: 0 0 14px 14px;
+    min-height: 22%;
+}
+
+.library-center .center-clue h3,
+.library-center .center-clue p {
+    margin: 0 0 0.3em;
+}
+
+.library-center .center-workspace {
+    flex: 1;
+    border-radius: 14px;
+    background: linear-gradient(145deg, var(--center-dark), rgba(12, 9, 12, .85));
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+}
+
+.library-center .center-workspace span {
+    color: #e9b74c;
+    font-size: 2em;
+}
+
+
+/* Door I — navigation reserved for the nine new activity panels. */
+.library-center .center-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2%;
+    flex-shrink: 0;
+}
+
+.library-center .center-navigation button {
+    background: linear-gradient(var(--center-light), var(--center-dark));
+    border: 2px solid #e9b74c;
+    color: #fff5df;
+    border-radius: 18px;
+    font-family: Georgia, serif;
+    font-size: clamp(9px, 1.1cqw, 18px);
+    padding: 1% 3%;
+    box-shadow: inset 0 1px 3px #ffe4a6, 0 3px 4px #0007;
+    white-space: nowrap;
+}
+
+.library-center .center-navigation button:disabled {
+    cursor: default;
+}
+
+/* Door I — The Forgotten Words: book and mission shell only. */
+#alphabet-library-forgotten .alphabet-library-activity-title {
+    left: 2.2%;
+    top: 4%;
+    width: 35.5%;
+    height: 23%;
+}
+
+#alphabet-library-forgotten .center-instructions {
+    width: 37.5%;
+    bottom: 6.5%;
+    overflow: hidden;
+}
+
+#alphabet-library-forgotten .manuscript-card {
+    font-size: clamp(8px, 1.22cqw, 20px);
+    line-height: 1.12;
+}
+
+#alphabet-library-forgotten .manuscript-card h3 {
+    font-size: clamp(9px, 1.5cqw, 24px);
+}
+
+#alphabet-library-forgotten .manuscript-card p {
+    margin: 5% 6%;
+}
+
+#alphabet-library-forgotten .forgotten-challenges {
+    list-style: none;
+    margin: 5% 6% 0;
+    padding: 0;
+}
+
+#alphabet-library-forgotten .forgotten-challenges li {
+    display: grid;
+    grid-template-columns: 1.65em minmax(0, 1fr);
+    align-items: start;
+    gap: .4em;
+    margin-bottom: .45em;
+    text-align: left;
+}
+
+#alphabet-library-forgotten .forgotten-challenges li span {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 2px solid #e9b74c;
+    border-radius: 50%;
+    background: linear-gradient(var(--center-light), var(--center-dark));
+    color: #fff0c9;
+    box-shadow: 0 2px 3px #0005;
+}
+
+#alphabet-library-forgotten .manuscript-ornament {
+    margin: 5% 0;
+}
+
+#alphabet-library-forgotten .center-tab-area {
+    left: 39.2%;
+    top: 5.5%;
+    width: 56.5%;
+    bottom: 1.8%;
+}
+
+#alphabet-library-forgotten .center-panel {
+    gap: 0;
+}
+
+#alphabet-library-forgotten .center-clue {
+    min-height: 21%;
+    flex-shrink: 0;
+}
+
+#alphabet-library-forgotten .forgotten-book {
+    position: relative;
+    display: block;
+    flex: 1;
+    min-height: 0;
+    margin: -1% -4% 0 4%;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+#alphabet-library-forgotten .forgotten-book img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+}
+
+#alphabet-library-forgotten .forgotten-book-content {
+    position: absolute;
+    inset: 18% 29% 30% 20%;
+}
+
+#alphabet-library-forgotten .center-navigation {
+    position: relative;
+    z-index: 2;
+    padding-top: .5%;
+    margin-bottom: -3.5%;
+    padding-left: 9%;
+}
+
+/* Forgotten Words — independent exercise screens */
+#alphabet-library-forgotten .forgotten-book-content {
+    inset: 17% 25% 25% 15%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+#alphabet-library-forgotten .fw-tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 5px;
+    font-size: clamp(10px, 1vw, 16px);
+    line-height: 1.15;
+    color: #40230f;
+    background: linear-gradient(#fff0c9, #cda55d);
+    border: 2px solid #f5d38a;
+    box-shadow: 0 4px 6px #0008, inset 0 1px 3px #fff;
+}
+.fw-number {
+    border-radius: 50%;
+    background: #70283b;
+    color: #fff2d2;
+    padding: 3px 7px;
+}
+.fw-star {
+    color: #795010;
+    font-size: 1.3em;
+}
+.fw-star.earned {
+    color: #ffdc62;
+    text-shadow: 0 1px 3px #583600;
+}
+#alphabet-library-forgotten .center-clue {
+    position: relative;
+}
+.fw-help {
+    float: right;
+}
+.fw-help-panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 8;
+    width: min(100%, 480px);
+    padding: 14px;
+    background: #10243e;
+    color: #fff0cd;
+    border: 2px solid #d7b66c;
+    border-radius: 8px;
+}
+#alphabet-library-forgotten .fw-exercise {
+    position: absolute;
+    inset: 2%;
+    z-index: 12;
+    overflow: auto;
+    padding: clamp(12px, 2vw, 30px);
+    background: radial-gradient(ellipse at top, #243c60, #081426 75%);
+    color: #fff0cd;
+    border: 3px double #d6b46d;
+    border-radius: 12px;
+    text-align: center;
+}
+#alphabet-library-forgotten [hidden] {
+    display: none !important;
+}
+.fw-exercise header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #b99a5a;
+}
+.fw-exercise h2 {
+    margin: 0;
+    color: #f6d995;
+}
+.fw-exercise button, .fw-help, .fw-help-close {
+    background: linear-gradient(#36567e, #122742);
+    color: #fff1cf;
+    border: 1px solid #d6b46d;
+    box-shadow: 0 2px 4px #0006;
+}
+.fw-exercise button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+.fw-exercise .fw-close {
+    font-size: 32px;
+    line-height: 1;
+    min-width: 48px;
+    min-height: 48px;
+}
+.fw-task h3 {
+    font-size: clamp(18px, 2vw, 28px);
+    margin: 8px 0;
+    color: #fff0cd;
+}
+.fw-options, .fw-support, .fw-nav, .fw-keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px auto;
+}
+.fw-keyboard {
+    flex-basis: 100%;
+    max-width: 650px;
+}
+.fw-keyboard button {
+    padding: 4px 9px;
+}
+.fw-choice img, .fw-recall-image {
+    width: 110px;
+    height: 90px;
+    object-fit: contain;
+}
+.fw-recall-image {
+    width: 180px;
+    height: 125px;
+}
+.fw-input, .fw-assembled {
+    padding: 8px;
+    min-width: 180px;
+    font-size: 20px;
+    border: 1px solid #d6b46d;
+    border-radius: 6px;
+    background: #fff7e4;
+    color: #172235;
+}
+.fw-feedback, .fw-hint-text {
+    min-height: 1.4em;
+    margin: 5px;
+    color: #ffdc8b;
+}
+.fw-exercise .fw-next:not(:disabled) {
+    background: linear-gradient(#ffe6a3, #c79946);
+    color: #30200d;
+}
+
+/* Forgotten Words only — ornate parchment exercise tiles */
+#alphabet-library-forgotten .forgotten-book-content {
+    gap: clamp(10px, 1.3vw, 22px);
+    container-type: inline-size;
+}
+#alphabet-library-forgotten .fw-tile {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) minmax(0, .8fr);
+    align-items: center;
+    justify-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 13% 5% 5%;
+    border: 4px ridge #e8b84d;
+    border-radius: 9px 3px 9px 3px;
+    background: radial-gradient(ellipse at 50% 35%, #fff5cf 10%, #f5d68c 72%, #c88b30 100%);
+    box-shadow: 0 4px 0 #78501b, 0 7px 9px #000b, inset 0 0 0 2px #87551e, inset 0 0 0 4px #ffe9a1;
+    transition: transform .15s ease, filter .15s ease;
+    overflow: visible;
+}
+#alphabet-library-forgotten .fw-tile:hover,
+#alphabet-library-forgotten .fw-tile:focus-visible {
+    background: radial-gradient(ellipse at 50% 35%, #fff9df, #f5d68c 72%, #c88b30);
+    transform: translateY(-2px);
+}
+#alphabet-library-forgotten .fw-tile .fw-number {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -45%);
+    display: grid;
+    place-items: center;
+    width: clamp(22px, 7cqw, 42px);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 3px ridge #e9bb64;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 20%, #b33b2b, #6e1018 75%);
+    color: #fff4d7;
+    font: bold clamp(14px, 4.5cqw, 25px)/1 Georgia, serif;
+    text-shadow: 0 2px 2px #31070a;
+    box-shadow: 0 3px 4px #0009;
+    z-index: 1;
+}
+#alphabet-library-forgotten .fw-tile .fw-tile-title {
+    color: #241b13;
+    font: bold clamp(10px, 4.1cqw, 22px)/1.05 Georgia, serif;
+    text-shadow: none;
+    overflow-wrap: normal;
+    text-align: center;
+    max-width: 100%;
+}
+#alphabet-library-forgotten .fw-tile .fw-tile-icon {
+    color: #332719;
+    width: 44%;
+    height: 100%;
+    max-height: 48px;
+    min-height: 0;
+    filter: drop-shadow(0 1px 0 #fff4d2);
+}
+#alphabet-library-forgotten .fw-tile .fw-star {
+    position: absolute;
+    right: 3px;
+    bottom: 0;
+    color: #79501b;
+    font-size: clamp(12px, 4cqw, 24px);
+    line-height: 1;
+    visibility: hidden;
+}
+#alphabet-library-forgotten .fw-tile .fw-star.earned {
+    visibility: visible;
+    color: #ffda54;
+    -webkit-text-stroke: 1px #70410c;
+    text-shadow: 0 2px 3px #4b280b;
+}
+#alphabet-library-forgotten .fw-help:hover,
+#alphabet-library-forgotten .fw-help:focus-visible {
+    background: linear-gradient(#304b70, #08172e);
+    color: #ffe4a2;
+    border-color: #efc36d;
+    box-shadow: 0 2px 5px #0008, inset 0 0 0 1px #d6b46d;
+}
+
+
+/* Forgotten Words — matching navigation hover, on all three tabs and exercise screens. */
+#alphabet-library-forgotten .center-navigation button:not(:disabled):hover,
+#alphabet-library-forgotten .center-navigation button:not(:disabled):focus-visible,
+#alphabet-library-forgotten .fw-nav button:not(:disabled):hover,
+#alphabet-library-forgotten .fw-nav button:not(:disabled):focus-visible {
+    background: linear-gradient(#304b70, #08172e);
+    color: #ffe4a2;
+    border-color: #efc36d;
+    box-shadow: 0 2px 5px #0008, inset 0 0 0 1px #d6b46d;
+}
+
+/* Retain the gold Next cue when the learner can advance. */
+#alphabet-library-forgotten .fw-nav .fw-next:not(:disabled):hover,
+#alphabet-library-forgotten .fw-nav .fw-next:not(:disabled):focus-visible {
+    background: linear-gradient(#fff2c5, #d9ac57);
+    color: #30200d;
+    border-color: #ffe4a2;
+}
+
+/* Word Recognition only — compact three-column exercise window. */
+#alphabet-library-forgotten .fw-exercise[data-fw-screen="0-0"] {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(820px, 96%);
+    height: auto;
+    max-height: 96%;
+    padding: 14px 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px;
+    column-gap: 14px;
+    align-items: center;
+    box-shadow: 0 10px 35px #000b;
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] > header,
+#alphabet-library-forgotten [data-fw-screen="0-0"] > p {
+    grid-column: 1 / -1;
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] > p {
+    margin: 4px 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-task {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px;
+    gap: 6px 12px;
+    align-items: center;
+    min-width: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-task h3,
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-hint-text,
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-feedback {
+    grid-column: 1 / -1;
+    margin: 2px 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
+    margin: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-choice {
+    min-height: 52px;
+    padding: 6px;
+    background: linear-gradient(#fff0c9, #d9b56c);
+    color: #30200d;
+    overflow-wrap: anywhere;
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-choice:not(:disabled):hover {
+    background: linear-gradient(#fff8e1, #e9c987);
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-support,
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-nav {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-nav {
+    position: relative;
+    border-left: 0;
+    padding-left: 20px;
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-nav::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: -8px;
+    bottom: -8px;
+    width: 3px;
+    background: linear-gradient(transparent, #a77b36 12%, #ffe5a0 50%, #a77b36 88%, transparent);
+    border-radius: 50%;
+    pointer-events: none;
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-nav::after {
+    content: "❖";
+    position: absolute;
+    left: 5.5px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: #f4d58a;
+    font-size: 16px;
+    line-height: 1;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-support button,
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-nav button {
+    padding: 6px 8px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+#alphabet-library-forgotten [data-fw-screen="0-0"] .fw-support button:hover {
+    background: linear-gradient(#304b70, #08172e);
+    color: #ffe4a2;
+}
+@media (max-width: 650px) {
+    #alphabet-library-forgotten .fw-exercise[data-fw-screen="0-0"],
+    #alphabet-library-forgotten [data-fw-screen="0-0"] .fw-task {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-0"] .fw-support,
+    #alphabet-library-forgotten [data-fw-screen="0-0"] .fw-nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-0"] .fw-nav {
+        border-left: 0;
+        border-top: 1px solid #c5a15b;
+        padding: 8px 0 0;
+    }
+}
+
+@media (max-width: 650px) {
+    #alphabet-library-forgotten [data-fw-screen="0-0"] .fw-nav::before,
+    #alphabet-library-forgotten [data-fw-screen="0-0"] .fw-nav::after {
+        display: none;
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-0"] .fw-nav button {
+        white-space: normal;
+    }
+}
+
+/* Picture Match only — compact three-column exercise window. */
+#alphabet-library-forgotten .fw-exercise[data-fw-screen="0-1"] {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(960px, 96%);
+    height: auto;
+    max-height: 96%;
+    padding: 14px 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px;
+    column-gap: 14px;
+    align-items: center;
+    box-shadow: 0 10px 35px #000b;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] > header,
+#alphabet-library-forgotten [data-fw-screen="0-1"] > p {
+    grid-column: 1 / -1;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] > p {
+    margin: 4px 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-task {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px;
+    gap: 6px 12px;
+    align-items: center;
+    min-width: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-task h3,
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-hint-text,
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-feedback {
+    grid-column: 1 / -1;
+    margin: 2px 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
+    margin: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-choice {
+    min-height: 52px;
+    padding: 6px;
+    background: linear-gradient(#fff0c9, #d9b56c);
+    color: #30200d;
+    overflow-wrap: anywhere;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-choice:not(:disabled):hover {
+    background: linear-gradient(#fff8e1, #e9c987);
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-support,
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-nav {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-nav {
+    position: relative;
+    border-left: 0;
+    padding-left: 20px;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-nav::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: -8px;
+    bottom: -8px;
+    width: 3px;
+    background: linear-gradient(transparent, #a77b36 12%, #ffe5a0 50%, #a77b36 88%, transparent);
+    border-radius: 50%;
+    pointer-events: none;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-nav::after {
+    content: "❖";
+    position: absolute;
+    left: 5.5px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: #f4d58a;
+    font-size: 16px;
+    line-height: 1;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-support button,
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-nav button {
+    padding: 6px 8px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-support button:hover {
+    background: linear-gradient(#304b70, #08172e);
+    color: #ffe4a2;
+}
+@media (max-width: 650px) {
+    #alphabet-library-forgotten .fw-exercise[data-fw-screen="0-1"],
+    #alphabet-library-forgotten [data-fw-screen="0-1"] .fw-task {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-1"] .fw-support,
+    #alphabet-library-forgotten [data-fw-screen="0-1"] .fw-nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-1"] .fw-nav {
+        border-left: 0;
+        border-top: 1px solid #c5a15b;
+        padding: 8px 0 0;
+    }
+}
+
+@media (max-width: 650px) {
+    #alphabet-library-forgotten [data-fw-screen="0-1"] .fw-nav::before,
+    #alphabet-library-forgotten [data-fw-screen="0-1"] .fw-nav::after {
+        display: none;
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-1"] .fw-nav button {
+        white-space: normal;
+    }
+}
+
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-choice img {
+    width: min(100%, 138px);
+    height: 113px;
+    display: block;
+    margin: auto;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-choice {
+    padding: 5px;
+    min-width: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-collection {
+    grid-column: 1 / -1;
+    border-top: 1px solid #c5a15b;
+    margin-top: 8px;
+    padding-top: 6px;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-collection h3 {
+    margin: 4px 0 8px;
+    font-size: 16px;
+    color: #f6d995;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-collection-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-collection-slot {
+    min-height: 112px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #a98a4d;
+    border-radius: 6px;
+    background: #14243b;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-collected-word {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 4px;
+    gap: 2px;
+    border: 0;
+    font-size: 14px;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-collected-word img {
+    width: 100%;
+    height: 65px;
+    object-fit: contain;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-collected-word span {
+    font-size: 12px;
+}
+#alphabet-library-forgotten [data-fw-screen="0-1"] .fw-collected-word:hover {
+    background: linear-gradient(#304b70, #08172e);
+    color: #ffe4a2;
+}
+@media (max-width: 650px) {
+    #alphabet-library-forgotten [data-fw-screen="0-1"] .fw-collection-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Sound & Select only — compact three-column exercise window. */
+#alphabet-library-forgotten .fw-exercise[data-fw-screen="0-2"] {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(820px, 96%);
+    height: auto;
+    max-height: 96%;
+    padding: 14px 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px;
+    column-gap: 14px;
+    align-items: center;
+    box-shadow: 0 10px 35px #000b;
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] > header,
+#alphabet-library-forgotten [data-fw-screen="0-2"] > p {
+    grid-column: 1 / -1;
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] > p {
+    margin: 4px 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-task {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px;
+    gap: 6px 12px;
+    align-items: center;
+    min-width: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-task h3,
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-hint-text,
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-feedback {
+    grid-column: 1 / -1;
+    margin: 2px 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
+    margin: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-choice {
+    min-height: 52px;
+    padding: 6px;
+    background: linear-gradient(#fff0c9, #d9b56c);
+    color: #30200d;
+    overflow-wrap: anywhere;
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-choice:not(:disabled):hover {
+    background: linear-gradient(#fff8e1, #e9c987);
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-support,
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-nav {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-nav {
+    position: relative;
+    border-left: 0;
+    padding-left: 20px;
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-nav::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: -8px;
+    bottom: -8px;
+    width: 3px;
+    background: linear-gradient(transparent, #a77b36 12%, #ffe5a0 50%, #a77b36 88%, transparent);
+    border-radius: 50%;
+    pointer-events: none;
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-nav::after {
+    content: "❖";
+    position: absolute;
+    left: 5.5px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: #f4d58a;
+    font-size: 16px;
+    line-height: 1;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-support button,
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-nav button {
+    padding: 6px 8px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+#alphabet-library-forgotten [data-fw-screen="0-2"] .fw-support button:hover {
+    background: linear-gradient(#304b70, #08172e);
+    color: #ffe4a2;
+}
+@media (max-width: 650px) {
+    #alphabet-library-forgotten .fw-exercise[data-fw-screen="0-2"],
+    #alphabet-library-forgotten [data-fw-screen="0-2"] .fw-task {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-2"] .fw-support,
+    #alphabet-library-forgotten [data-fw-screen="0-2"] .fw-nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-2"] .fw-nav {
+        border-left: 0;
+        border-top: 1px solid #c5a15b;
+        padding: 8px 0 0;
+    }
+}
+
+@media (max-width: 650px) {
+    #alphabet-library-forgotten [data-fw-screen="0-2"] .fw-nav::before,
+    #alphabet-library-forgotten [data-fw-screen="0-2"] .fw-nav::after {
+        display: none;
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-2"] .fw-nav button {
+        white-space: normal;
+    }
+}
+
+
+/* The Missing Word only — compact three-column exercise window. */
+#alphabet-library-forgotten .fw-exercise[data-fw-screen="0-3"] {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(820px, 96%);
+    height: auto;
+    max-height: 96%;
+    padding: 14px 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px;
+    column-gap: 14px;
+    align-items: center;
+    box-shadow: 0 10px 35px #000b;
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] > header,
+#alphabet-library-forgotten [data-fw-screen="0-3"] > p {
+    grid-column: 1 / -1;
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] > p {
+    margin: 4px 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-task {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px;
+    gap: 6px 12px;
+    align-items: center;
+    min-width: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-task h3,
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-hint-text,
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-feedback {
+    grid-column: 1 / -1;
+    margin: 2px 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
+    margin: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-choice {
+    min-height: 52px;
+    padding: 6px;
+    background: linear-gradient(#fff0c9, #d9b56c);
+    color: #30200d;
+    overflow-wrap: anywhere;
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-choice:not(:disabled):hover {
+    background: linear-gradient(#fff8e1, #e9c987);
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-support,
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-nav {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-nav {
+    position: relative;
+    border-left: 0;
+    padding-left: 20px;
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-nav::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: -8px;
+    bottom: -8px;
+    width: 3px;
+    background: linear-gradient(transparent, #a77b36 12%, #ffe5a0 50%, #a77b36 88%, transparent);
+    border-radius: 50%;
+    pointer-events: none;
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-nav::after {
+    content: "❖";
+    position: absolute;
+    left: 5.5px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: #f4d58a;
+    font-size: 16px;
+    line-height: 1;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-support button,
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-nav button {
+    padding: 6px 8px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+#alphabet-library-forgotten [data-fw-screen="0-3"] .fw-support button:hover {
+    background: linear-gradient(#304b70, #08172e);
+    color: #ffe4a2;
+}
+@media (max-width: 650px) {
+    #alphabet-library-forgotten .fw-exercise[data-fw-screen="0-3"],
+    #alphabet-library-forgotten [data-fw-screen="0-3"] .fw-task {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-3"] .fw-support,
+    #alphabet-library-forgotten [data-fw-screen="0-3"] .fw-nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-3"] .fw-nav {
+        border-left: 0;
+        border-top: 1px solid #c5a15b;
+        padding: 8px 0 0;
+    }
+}
+
+@media (max-width: 650px) {
+    #alphabet-library-forgotten [data-fw-screen="0-3"] .fw-nav::before,
+    #alphabet-library-forgotten [data-fw-screen="0-3"] .fw-nav::after {
+        display: none;
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-3"] .fw-nav button {
+        white-space: normal;
+    }
+}
+
+
+/* Word Builder only — compact three-column exercise window. */
+#alphabet-library-forgotten .fw-exercise[data-fw-screen="0-4"] {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(900px, 96%);
+    height: auto;
+    max-height: 96%;
+    padding: 14px 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px;
+    column-gap: 14px;
+    align-items: center;
+    box-shadow: 0 10px 35px #000b;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] > header,
+#alphabet-library-forgotten [data-fw-screen="0-4"] > p {
+    grid-column: 1 / -1;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] > p {
+    margin: 4px 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-task {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px;
+    gap: 6px 12px;
+    align-items: center;
+    min-width: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-task h3,
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-hint-text,
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-feedback {
+    grid-column: 1 / -1;
+    margin: 2px 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    width: 100%;
+    margin: 0;
+    align-items: center;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-answer-label {
+    flex-basis: 100%;
+    color: #f6d995;
+    font-weight: bold;
+    margin: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-assembled {
+    flex-basis: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 48px;
+    background: #081426;
+    color: #fff0cd;
+    font-size: 25px;
+    letter-spacing: 3px;
+    box-shadow: inset 0 2px 6px #0008;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-assembled:empty::before {
+    content: "Select letters below";
+    color: #c8b78e;
+    font-size: 14px;
+    letter-spacing: normal;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-letter {
+    min-width: 38px;
+    min-height: 40px;
+    font-size: 20px;
+    background: linear-gradient(#fff0c9, #d9b56c);
+    color: #30200d;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-letter:not(:disabled):hover {
+    background: linear-gradient(#fff8e1, #e9c987);
+    color: #30200d;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-builder-actions {
+    flex-basis: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-support,
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-nav {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-nav {
+    position: relative;
+    border-left: 0;
+    padding-left: 20px;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-nav::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: -8px;
+    bottom: -8px;
+    width: 3px;
+    background: linear-gradient(transparent, #a77b36 12%, #ffe5a0 50%, #a77b36 88%, transparent);
+    border-radius: 50%;
+    pointer-events: none;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-nav::after {
+    content: "❖";
+    position: absolute;
+    left: 5.5px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: #f4d58a;
+    font-size: 16px;
+    line-height: 1;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-support button,
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-nav button {
+    padding: 6px 8px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-support button:hover {
+    background: linear-gradient(#304b70, #08172e);
+    color: #ffe4a2;
+}
+@media (max-width: 650px) {
+    #alphabet-library-forgotten .fw-exercise[data-fw-screen="0-4"],
+    #alphabet-library-forgotten [data-fw-screen="0-4"] .fw-task {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-4"] .fw-support,
+    #alphabet-library-forgotten [data-fw-screen="0-4"] .fw-nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-4"] .fw-nav {
+        border-left: 0;
+        border-top: 1px solid #c5a15b;
+        padding: 8px 0 0;
+    }
+}
+
+@media (max-width: 650px) {
+    #alphabet-library-forgotten [data-fw-screen="0-4"] .fw-nav::before,
+    #alphabet-library-forgotten [data-fw-screen="0-4"] .fw-nav::after {
+        display: none;
+    }
+    #alphabet-library-forgotten [data-fw-screen="0-4"] .fw-nav button {
+        white-space: normal;
+    }
+}
+
+
+/* Word Builder: individual blue response slots, below scrambled letters. */
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-assembled {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 9px;
+    background: linear-gradient(145deg, #243e62, #10243f);
+    border: 1px solid #c5a15b;
+    border-radius: 9px;
+    letter-spacing: normal;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-answer-slot {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 44px;
+    box-sizing: border-box;
+    border: 1px dashed #e5d3a5;
+    border-radius: 5px;
+    background: #38547966;
+    color: #fff0cd;
+    font-size: 25px;
+    font-weight: bold;
+}
+#alphabet-library-forgotten [data-fw-screen="0-4"] .fw-answer-slot:not(:empty) {
+    background: #152b48;
+    border-style: solid;
+}
+
+/* Vocabulary Mastery — scoped to Exercise 6. */
+#alphabet-library-forgotten .fw-exercise[data-fw-screen="0-5"] {
+    width: min(820px, 94vw);
+    max-height: 92vh;
+    overflow-y: auto;
+}
+#alphabet-library-forgotten .fw-mastery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    position: relative;
+}
+#alphabet-library-forgotten .fw-mastery-grid::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    bottom: 12px;
+    width: 2px;
+    background: linear-gradient(transparent, #d9b76c, transparent);
+}
+#alphabet-library-forgotten .fw-mastery-grid::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    background: #e6c77d;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+#alphabet-library-forgotten .fw-mastery-column {
+    display: grid;
+    gap: 6px;
+}
+#alphabet-library-forgotten .fw-mastery-column h3 {
+    text-align: center;
+    color: #f5dfa9;
+    margin: 0 0 4px;
+}
+#alphabet-library-forgotten .fw-mastery-pair {
+    background: linear-gradient(#304b70, #14243c);
+    color: #fff0ce;
+    border: 1px solid #c5a15b;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 17px;
+    min-height: 36px;
+    cursor: pointer;
+    box-shadow: 0 2px 4px #0006;
+}
+#alphabet-library-forgotten .fw-mastery-pair:not(:disabled):hover,
+#alphabet-library-forgotten .fw-mastery-pair[aria-pressed="true"] {
+    background: linear-gradient(#f2d79a, #b88d40);
+    color: #182238;
+}
+#alphabet-library-forgotten .fw-mastery-pair:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+/* Recover the Meanings — compact discovery windows */
+#alphabet-library-forgotten .fw-exercise.recover-exercise {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(820px, 96%);
+    height: auto;
+    max-height: 96%;
+    padding: 14px 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px;
+    column-gap: 14px;
+    align-items: center;
+    box-shadow: 0 10px 35px #000b;
+}
+#alphabet-library-forgotten .recover-exercise > header,
+#alphabet-library-forgotten .recover-exercise > p {
+    grid-column: 1 / -1;
+}
+#alphabet-library-forgotten .recover-exercise > p {
+    margin: 4px 0;
+}
+#alphabet-library-forgotten .recover-exercise .fw-task {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px;
+    gap: 6px 12px;
+    align-items: center;
+    min-width: 0;
+}
+#alphabet-library-forgotten .recover-exercise .fw-task h3,
+#alphabet-library-forgotten .recover-exercise .fw-hint-text,
+#alphabet-library-forgotten .recover-exercise .fw-feedback {
+    grid-column: 1 / -1;
+    margin: 2px 0;
+}
+#alphabet-library-forgotten .recover-exercise .fw-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
+    margin: 0;
+}
+#alphabet-library-forgotten .recover-exercise .fw-choice {
+    min-height: 52px;
+    padding: 6px;
+    background: linear-gradient(#fff0c9, #d9b56c);
+    color: #30200d;
+    overflow-wrap: anywhere;
+}
+#alphabet-library-forgotten .recover-exercise .fw-choice:not(:disabled):hover {
+    background: linear-gradient(#fff8e1, #e9c987);
+}
+#alphabet-library-forgotten .recover-exercise .fw-support,
+#alphabet-library-forgotten .recover-exercise .fw-nav {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+}
+#alphabet-library-forgotten .recover-exercise .fw-nav {
+    position: relative;
+    border-left: 0;
+    padding-left: 20px;
+}
+#alphabet-library-forgotten .recover-exercise .fw-nav::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: -8px;
+    bottom: -8px;
+    width: 3px;
+    background: linear-gradient(transparent, #a77b36 12%, #ffe5a0 50%, #a77b36 88%, transparent);
+    border-radius: 50%;
+    pointer-events: none;
+}
+#alphabet-library-forgotten .recover-exercise .fw-nav::after {
+    content: "❖";
+    position: absolute;
+    left: 5.5px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: #f4d58a;
+    font-size: 16px;
+    line-height: 1;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+#alphabet-library-forgotten .recover-exercise .fw-support button,
+#alphabet-library-forgotten .recover-exercise .fw-nav button {
+    padding: 6px 8px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+#alphabet-library-forgotten .recover-exercise .fw-support button:hover {
+    background: linear-gradient(#304b70, #08172e);
+    color: #ffe4a2;
+}
+@media (max-width: 650px) {
+    #alphabet-library-forgotten .fw-exercise.recover-exercise,
+    #alphabet-library-forgotten .recover-exercise .fw-task {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #alphabet-library-forgotten .recover-exercise .fw-support,
+    #alphabet-library-forgotten .recover-exercise .fw-nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #alphabet-library-forgotten .recover-exercise .fw-nav {
+        border-left: 0;
+        border-top: 1px solid #c5a15b;
+        padding: 8px 0 0;
+    }
+}
+
+@media (max-width: 650px) {
+    #alphabet-library-forgotten .recover-exercise .fw-nav::before,
+    #alphabet-library-forgotten .recover-exercise .fw-nav::after {
+        display: none;
+    }
+    #alphabet-library-forgotten .recover-exercise .fw-nav button {
+        white-space: normal;
+    }
+}
+
+/* Picture Match only — compact three-column exercise window. */
+
+#alphabet-library-forgotten .fw-exercise.recover-exercise {
+    width: min(980px, 96%);
+}
+#alphabet-library-forgotten .recover-exercise .recover-content {
+    min-width: 0;
+}
+#alphabet-library-forgotten .recover-exercise .fw-options {
+    grid-template-columns: 1fr;
+}
+#alphabet-library-forgotten .recover-exercise .fw-choice {
+    min-height: 42px;
+    font-size: 17px;
+}
+#alphabet-library-forgotten .recover-exercise .recover-story-art {
+    width: 230px;
+    max-width: 100%;
+    height: auto;
+}
+#alphabet-library-forgotten .center-tabs[aria-label="The Forgotten Words"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Forgotten Words — dual meanings only */
+#alphabet-library-forgotten .dual-exercise .dual-intro {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #f9e8c4;
+}
+#alphabet-library-forgotten .dual-exercise [hidden] {
+    display: none !important;
+}
+#alphabet-library-forgotten .dual-exercise .dual-pictures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 8px 0;
+}
+#alphabet-library-forgotten .dual-exercise figure {
+    margin: 0;
+    padding: 8px;
+    border: 1px solid #c4a15d;
+    border-radius: 8px;
+    background: #203754;
+    text-align: center;
+}
+#alphabet-library-forgotten .dual-exercise figure svg {
+    width: 100%;
+    height: 105px;
+}
+#alphabet-library-forgotten .dual-exercise .dual-intro figure svg {
+    height: 150px;
+}
+#alphabet-library-forgotten .dual-exercise figcaption {
+    color: #ffe5a0;
+    font-weight: 700;
+}
+#alphabet-library-forgotten .dual-exercise .dual-sentence {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    align-items: center;
+}
+#alphabet-library-forgotten .dual-exercise .dual-word {
+    background: linear-gradient(#29496d, #10233e);
+    color: #fff4d8;
+    border: 1px solid #bfa15c;
+    font-size: 19px;
+    padding: 4px 8px;
+}
+#alphabet-library-forgotten .dual-exercise .dual-target,
+#alphabet-library-forgotten .dual-exercise .dual-start {
+    background: linear-gradient(#fff0bd, #d4a34e);
+    color: #34240d;
+    border: 2px solid #b28a45;
+    box-shadow: 0 3px 6px #0007;
+}
+#alphabet-library-forgotten .dual-exercise .dual-word:hover,
+#alphabet-library-forgotten .dual-exercise .dual-start:hover {
+    background: #ffe5a0;
+    color: #34240d;
+}
+#alphabet-library-forgotten .dual-exercise .dual-word-info {
+    min-height: 30px;
+    color: #ffe5a0;
+    margin: 6px 0;
+}
+#alphabet-library-forgotten .dual-exercise .dual-note {
+    font-size: 14px;
+    color: #f4e6c9;
+}
+#alphabet-library-forgotten .dual-exercise .dual-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Activity 1 — embedded photographic images only */
+#alphabet-library-forgotten .dual-exercise .dual-pictures figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2.5 / 1;
+    object-fit: contain;
+    border-radius: 5px;
+    margin: 0 auto 6px;
+}
+
+
+/* Activity 1 only — balanced discovery layout and aligned controls. */
+#alphabet-library-forgotten .fw-exercise.dual-exercise {
+    width: min(980px, 96%);
+    grid-template-columns: minmax(0, 1fr) 156px;
+    column-gap: 14px;
+    row-gap: 4px;
+    line-height: 1.35;
+}
+#alphabet-library-forgotten .dual-exercise .fw-task {
+    grid-template-columns: minmax(0, 1fr) 136px;
+    gap: 4px 14px;
+}
+#alphabet-library-forgotten .dual-exercise .recover-content {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    gap: 7px;
+    align-items: center;
+}
+#alphabet-library-forgotten .dual-exercise .recover-content > h3,
+#alphabet-library-forgotten .dual-exercise .recover-content > p,
+#alphabet-library-forgotten .dual-exercise .recover-content > .dual-pictures {
+    margin: 0;
+}
+#alphabet-library-forgotten .dual-exercise .dual-word-info {
+    min-height: 1.35em;
+    font-size: 14px;
+}
+#alphabet-library-forgotten .dual-exercise .dual-translation {
+    font-size: 19px;
+    font-weight: 700;
+}
+#alphabet-library-forgotten .dual-exercise .dual-note {
+    font-size: 15px;
+    padding: 4px 0;
+}
+#alphabet-library-forgotten .dual-exercise .fw-support {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-self: center;
+}
+#alphabet-library-forgotten .dual-exercise .fw-nav {
+    align-self: center;
+}
+#alphabet-library-forgotten .dual-exercise .fw-support button,
+#alphabet-library-forgotten .dual-exercise .fw-nav button {
+    min-height: 38px;
+    padding: 6px 8px;
+    line-height: 1.2;
+}
+#alphabet-library-forgotten .dual-exercise .fw-hint-text,
+#alphabet-library-forgotten .dual-exercise .fw-feedback {
+    grid-column: 1;
+    min-height: 0;
+    margin: 0;
+}
+#alphabet-library-forgotten .dual-exercise .fw-hint-text:empty,
+#alphabet-library-forgotten .dual-exercise .fw-feedback:empty {
+    display: none;
+}
+@media (max-width: 650px) {
+    #alphabet-library-forgotten .fw-exercise.dual-exercise,
+    #alphabet-library-forgotten .dual-exercise .fw-task {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #alphabet-library-forgotten .dual-exercise .fw-support {
+        grid-column: 1;
+        grid-row: auto;
+    }
+    #alphabet-library-forgotten .dual-exercise .fw-support button {
+        white-space: normal;
+    }
+}
+
+/* Activity 1 — readable discoveries and picture-aligned controls. */
+#alphabet-library-forgotten .fw-exercise.dual-exercise {
+    width: min(1160px, 98%);
+    grid-template-columns: minmax(0, 1fr) 180px;
+    align-items: start;
+    column-gap: 16px;
+    font-size: 18px;
+    line-height: 1.4;
+}
+#alphabet-library-forgotten .dual-exercise .fw-task {
+    grid-template-columns: minmax(0, 1fr) 160px;
+    align-items: start;
+    column-gap: 16px;
+}
+#alphabet-library-forgotten .dual-exercise .recover-content {
+    gap: 10px;
+}
+#alphabet-library-forgotten .dual-exercise .recover-content > h3 {
+    font-size: 28px;
+    line-height: 34px;
+}
+#alphabet-library-forgotten .dual-exercise .fw-support,
+#alphabet-library-forgotten .dual-exercise .fw-nav {
+    align-self: start;
+    margin-top: 44px;
+    gap: 8px;
+}
+#alphabet-library-forgotten .dual-exercise .fw-support button,
+#alphabet-library-forgotten .dual-exercise .fw-nav button {
+    font-size: 16px;
+    height: 42px;
+    min-height: 42px;
+}
+#alphabet-library-forgotten .dual-exercise .dual-word-info,
+#alphabet-library-forgotten .dual-exercise .dual-note,
+#alphabet-library-forgotten .dual-exercise .fw-hint-text,
+#alphabet-library-forgotten .dual-exercise .fw-feedback {
+    font-size: 18px;
+    line-height: 1.4;
+}
+#alphabet-library-forgotten .dual-exercise .dual-translation {
+    font-size: 22px;
+    line-height: 1.35;
+}
+#alphabet-library-forgotten .dual-exercise .recover-content > p > strong {
+    font-size: 20px;
+}
+#alphabet-library-forgotten .dual-exercise .dual-options .fw-choice {
+    font-size: 18px;
+    min-height: 46px;
+}
+#alphabet-library-forgotten .dual-exercise figcaption {
+    font-size: 18px;
+}
+@media (max-width: 850px) {
+    #alphabet-library-forgotten .fw-exercise.dual-exercise,
+    #alphabet-library-forgotten .dual-exercise .fw-task {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #alphabet-library-forgotten .dual-exercise .fw-support,
+    #alphabet-library-forgotten .dual-exercise .fw-nav {
+        grid-column: 1;
+        grid-row: auto;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 8px;
+        padding-left: 0;
+    }
+    #alphabet-library-forgotten .dual-exercise .fw-nav::before,
+    #alphabet-library-forgotten .dual-exercise .fw-nav::after {
+        display: none;
+    }
+    #alphabet-library-forgotten .dual-exercise .fw-support button,
+    #alphabet-library-forgotten .dual-exercise .fw-nav button {
+        white-space: normal;
+        height: auto;
+    }
+}
+
+
+/* Enchanted Library landing — two discoveries and a preview note. */
+#alphabet-library-menu .alphabet-library-menu {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.45fr) auto;
+}
+
+#alphabet-library-menu .alphabet-library-preview-note {
+    margin: 0;
+    padding: 5% 6%;
+    border: 1px solid #d9ad52;
+    border-radius: 7px;
+    background: rgba(12, 9, 12, .78);
+    color: #fff6df;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: clamp(11px, 1.25cqw, 20px);
+    line-height: 1.3;
+    text-align: center;
+    align-content: center;
+    overflow: auto;
+}
+
+#alphabet-library-menu .alphabet-library-menu > .alphabet-library-return {
+    justify-self: center;
+    width: 80%;
+}
+
+/* Door II and III — preview landings only. */
+.alphabet-preview-entrance {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.alphabet-preview-entrance:hover,
+.alphabet-preview-entrance:focus-visible {
+    background: transparent;
+}
+
+.alphabet-door-preview {
+    width: min(1600px, calc(100% - 48px));
+    margin: 16px auto 30px;
+    min-height: 420px;
+    aspect-ratio: 16 / 9;
+    padding: 36px;
+    display: grid;
+    place-items: center;
+    border: 2px solid #bd9650;
+    border-radius: 12px;
+    background: radial-gradient(ellipse at center, #244b53, #091b25 75%);
+    color: #fff6df;
+    box-shadow: 0 12px 28px #0005;
+}
+
+.alphabet-door-preview[hidden] {
+    display: none;
+}
+
+.alphabet-door-preview--three {
+    background: radial-gradient(ellipse at center, #493554, #180f26 75%);
+}
+
+.alphabet-door-preview__panel {
+    width: min(680px, 100%);
+    padding: clamp(20px, 4vw, 48px);
+    border: 2px solid #d9ad52;
+    border-radius: 12px;
+    background: #100e17d9;
+    text-align: center;
+    box-shadow: inset 0 0 0 5px #b18b3c33, 0 12px 28px #0008;
+    font-size: 20px;
+    line-height: 1.5;
+}
+
+.alphabet-door-preview__eyebrow {
+    color: #e6c781;
+    font-size: 15px;
+    letter-spacing: .18em;
+}
+
+.alphabet-door-preview__panel h2 {
+    margin: 8px 0;
+    font: bold clamp(32px, 4vw, 56px) Georgia, serif;
+    color: #f5d995;
+}
+
+.alphabet-door-preview__hint {
+    color: #f5d995;
+    font-weight: bold;
+}
+
+.alphabet-door-preview__panel .alphabet-library-return {
+    position: static;
+    font-size: 18px;
+    padding: 10px 24px;
+}
+
+/* DOOR IV — Beyond the Alphabet. Scoped to Door IV only. */
+.alphabet-door-four-entrance,
+.alphabet-door-four-entrance:hover {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.alphabet-door-four-area {
+    width: min(1600px, calc(100% - 48px));
+    margin: 16px auto 30px;
+    container-type: inline-size;
+}
+.alphabet-door-four-area[hidden],
+.door-four-screen[hidden] {
+    display: none;
+}
+.door-four-screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    color: #fff5df;
+    background: #29160e url('../../Images/the-alphabet/door-4-landing.png') center / cover no-repeat;
+}
+.door-four-banner {
+    position: absolute;
+    top: 8%;
+    left: 4.5%;
+    width: 44%;
+    height: 26%;
+    object-fit: contain;
+}
+.door-four-choices {
+    position: absolute;
+    top: 39%;
+    left: 13%;
+    width: 27%;
+    display: grid;
+    gap: 1.2cqw;
+}
+.door-four-choice {
+    display: grid;
+    gap: .2cqw;
+    padding: 1.1cqw .5cqw;
+    border: 2px solid #e8c879;
+    border-radius: 1.6cqw;
+    color: #fff8e7;
+    box-shadow: inset 0 2px 4px #ffffff55, inset 0 -4px 6px #0006, 0 5px 8px #0008;
+    text-shadow: 0 2px 3px #0009;
+}
+.door-four-choice strong {
+    font: bold clamp(16px, 2.4cqw, 38px) Georgia, serif;
+}
+.door-four-choice span {
+    font-size: clamp(11px, 1.25cqw, 20px);
+}
+.door-four-choice--blue {
+    background: linear-gradient(#507bb9, #234c82 48%, #10233e);
+}
+.door-four-choice--blue:hover {
+    background: linear-gradient(#6d98d2, #315e9a, #172e50);
+}
+.door-four-choice--red {
+    background: linear-gradient(#c13b36, #8e141a 48%, #43090d);
+}
+.door-four-choice--red:hover {
+    background: linear-gradient(#df554b, #a62227, #590e15);
+}
+.door-four-return {
+    justify-self: center;
+    margin-top: 2.3cqw;
+    padding: .55cqw 1.1cqw;
+    border: 2px solid #ffe2a1;
+    border-radius: 7px;
+    background: linear-gradient(#f4d78e, #b48235);
+    color: #321c0b;
+    font: bold clamp(12px, 1.5cqw, 24px) Georgia, serif;
+    box-shadow: 0 4px 7px #0008;
+}
+.door-four-return:hover {
+    background: linear-gradient(#fff0b7, #d6a64d);
+}
+.door-four-note {
+    position: absolute;
+    top: 13%;
+    right: 3%;
+    width: 44%;
+    margin: 0;
+    padding: .7cqw 1.2cqw;
+    border: 1px solid #d6ae57;
+    border-radius: 7px;
+    background: #100a07b8;
+    text-align: center;
+    font-size: clamp(11px, 1.45cqw, 23px);
+    line-height: 1.32;
+}
+.door-four-welcome {
+    position: absolute;
+    top: 39%;
+    right: 1.7%;
+    bottom: 7%;
+    width: 53%;
+    padding: 1.4cqw 2cqw;
+    border: 2px solid #e9ca82;
+    border-radius: 4cqw;
+    background: #100a07b8;
+    overflow: auto;
+    font-size: clamp(11px, 1.55cqw, 25px);
+    line-height: 1.35;
+}
+.door-four-welcome h2 {
+    margin: 0 0 .35cqw;
+    color: #f4d28a;
+    font: bold clamp(15px, 2cqw, 32px) Georgia, serif;
+}
+.door-four-welcome p {
+    margin: 0 0 1.65cqw;
+}
+.door-four-welcome p:last-child {
+    margin-bottom: 0;
+}
+.door-four-placeholder {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    border: 2px solid #d6ae57;
+    border-radius: 12px;
+    background: radial-gradient(ellipse, #28496d, #0b192b);
+    text-align: center;
+    font-size: clamp(16px, 2cqw, 30px);
+}
+.door-four-placeholder--red {
+    background: radial-gradient(ellipse, #79282c, #280b10);
+}
+.door-four-placeholder h2 {
+    margin: 0;
+    color: #f4d28a;
+    font: bold clamp(28px, 4cqw, 64px) Georgia, serif;
+}
+.door-four-close {
+    position: absolute;
+    top: 3%;
+    right: 3%;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 2px solid #e9ca82;
+    border-radius: 8px;
+    background: linear-gradient(#a62c31, #490b10);
+    color: #fff0c6;
+    font-size: 36px;
+    line-height: 1;
+}
+.door-four-close:hover {
+    background: #b6373c;
+}
+@media (max-width: 760px) {
+    .door-four-menu {
+        aspect-ratio: auto;
+        display: grid;
+        gap: 14px;
+        padding: 20px;
+    }
+    .door-four-banner, .door-four-choices, .door-four-note, .door-four-welcome {
+        position: static;
+        width: 100%;
+        height: auto;
+    }
+    .door-four-welcome, .door-four-note {
+        padding: 14px;
+        font-size: 15px;
+    }
+}
+
+/* Recover the Meanings — tiles 2–6 only */
+#alphabet-library-forgotten .fw-exercise.rw-revised {
+    width: min(1160px, 97%);
+    grid-template-columns: minmax(0, 1fr) 170px;
+    align-items: start;
+    overflow-y: auto;
+}
+#alphabet-library-forgotten .rw-revised .fw-task {
+    grid-template-columns: minmax(0, 1fr) 155px;
+    align-items: start;
+    font-size: 18px;
+}
+#alphabet-library-forgotten .rw-revised .fw-support,
+#alphabet-library-forgotten .rw-revised .fw-nav {
+    align-self: start;
+    gap: 8px;
+}
+#alphabet-library-forgotten .rw-revised .fw-support button,
+#alphabet-library-forgotten .rw-revised .fw-nav button {
+    min-height: 44px;
+    font-size: 16px;
+}
+#alphabet-library-forgotten .rw-revised .rw-family-row {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #a77b36;
+}
+#alphabet-library-forgotten .rw-revised .rw-word {
+    display: inline;
+    background: transparent;
+    border: 0;
+    padding: 0 2px;
+    color: #ffe2a0;
+    font-size: 20px;
+    font-weight: 400;
+    text-decoration: underline dotted;
+}
+#alphabet-library-forgotten .rw-revised .rw-word strong { font-weight: 800; }
+#alphabet-library-forgotten .rw-revised .rw-info {
+    grid-column: 1 / -1;
+    color: #ffe2a0;
+    margin: 0;
+}
+#alphabet-library-forgotten .rw-revised .rw-phrase { font-size: 22px; }
+@media (max-width: 750px) {
+    #alphabet-library-forgotten .fw-exercise.rw-revised,
+    #alphabet-library-forgotten .rw-revised .fw-task { grid-template-columns: 1fr; }
+    #alphabet-library-forgotten .rw-revised .fw-nav { padding-left: 0; }
+    #alphabet-library-forgotten .rw-revised .fw-nav::before,
+    #alphabet-library-forgotten .rw-revised .fw-nav::after { display: none; }
+}
+
+
+/* Recover the Meanings — breathing room for tiles 2–6 only. */
+#alphabet-library-forgotten .rw-revised .recover-content {
+    padding: 8px 12px 14px;
+}
+#alphabet-library-forgotten .rw-revised .recover-content > h3 {
+    margin: 10px 0 22px;
+    line-height: 1.4;
+}
+#alphabet-library-forgotten .rw-revised .fw-options {
+    width: 50%;
+    min-width: min(240px, 100%);
+    margin: 0 auto 16px;
+    gap: 12px;
+}
+#alphabet-library-forgotten .rw-revised .fw-options .fw-choice {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 12px;
+    white-space: normal;
+}
+#alphabet-library-forgotten .rw-revised .rw-family-row {
+    padding-block: 14px;
+}
+
+
+/* Recover the Meanings — larger typography for tiles 3–5 only. */
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) > header h2 {
+    font-size: 28px;
+}
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) > p {
+    font-size: 20px;
+    line-height: 1.4;
+}
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .fw-task {
+    font-size: 20px;
+    line-height: 1.5;
+}
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .recover-content > h3 {
+    font-size: 24px;
+}
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .recover-content > h3[lang="ru"] {
+    font-size: 30px;
+}
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .recover-content p {
+    font-size: 20px;
+    line-height: 1.5;
+    margin: 12px 0;
+}
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .recover-content .rw-phrase {
+    font-size: 30px;
+    line-height: 1.5;
+}
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .rw-word {
+    font-size: 24px;
+    line-height: 1.4;
+}
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .rw-phrase .rw-word {
+    font-size: 30px;
+}
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .rw-family-row > div:first-child .rw-word {
+    font-size: 30px;
+}
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .rw-family-row {
+    font-size: 20px;
+    line-height: 1.5;
+}
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .fw-options .fw-choice {
+    font-size: 20px;
+    line-height: 1.4;
+}
+#alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .rw-info, #alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .fw-hint-text, #alphabet-library-forgotten .rw-revised:is([data-fw-screen="1-2"], [data-fw-screen="1-3"], [data-fw-screen="1-4"]) .fw-feedback {
+    font-size: 20px;
+    line-height: 1.4;
+}
+
+/* Door I — Short Story Discovery only */
+#alphabet-library-forgotten .fw-exercise.story-discovery {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(1380px, 96vw);
+    max-height: 94vh;
+    z-index: 100;
+    padding: 22px;
+    font-size: 18px;
+    text-align: left;
+    overflow: auto;
+}
+.story-discovery h3 {
+    color: #f6d995;
+    margin: 8px 0;
+    font-size: 23px;
+}
+.story-discovery p {
+    margin: 8px 0 14px;
+}
+.story-landing {
+    display: grid;
+    grid-template-columns: minmax(180px, 32%) 1fr;
+    gap: 32px;
+    align-items: center;
+    padding: 22px;
+}
+.story-discovery .story-open {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    transition: transform .2s;
+}
+.story-open:hover {
+    transform: translateY(-5px);
+}
+.story-open img {
+    display: block;
+    max-width: 100%;
+    max-height: 55vh;
+    margin: auto;
+}
+.story-open span {
+    display: block;
+    margin-top: 12px;
+}
+.story-top {
+    display: grid;
+    grid-template-columns: minmax(0, 2.1fr) minmax(260px, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+.story-art {
+    position: relative;
+    width: 100%;
+}
+.story-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.story-discovery .story-hotspot {
+    position: absolute;
+    padding: 0;
+    min-width: 0;
+    min-height: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    border-radius: 3px;
+}
+.story-discovery .story-hotspot:hover,
+.story-discovery .story-hotspot:focus-visible,
+.story-discovery .story-hotspot.story-selected {
+    background: #ffd24b35;
+    border-color: #b88720;
+    outline: 2px solid #b88720;
+}
+.story-note, .story-intro-note:not(:empty) {
+    background: #203c65;
+    border: 1px solid #b89a5c;
+    border-radius: 15px;
+    padding: 18px;
+    min-height: 160px;
+    line-height: 1.55;
+}
+.story-note strong {
+    display: block;
+    border-bottom: 1px solid #b89a5c;
+    padding-bottom: 10px;
+}
+.story-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+}
+.story-controls button {
+    min-height: 42px;
+}
+.story-controls [data-story-reset] {
+    grid-column: 1 / -1;
+}
+.story-questions {
+    margin-top: 22px;
+}
+.story-questions h3 {
+    border-bottom: 1px solid #b89a5c;
+    padding-bottom: 8px;
+}
+.story-question {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(200px, 1fr) minmax(100px, .65fr);
+    align-items: center;
+    gap: 14px;
+    margin: 12px 0;
+}
+.story-question p {
+    margin: 0;
+}
+.story-choices {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.story-discovery .story-choices button {
+    background: linear-gradient(#fff1c7, #c99e4e);
+    color: #18243a;
+    min-width: 100px;
+    font-size: 18px;
+}
+.story-discovery .story-choices .story-correct {
+    outline: 2px solid #f9d478;
+    opacity: 1;
+}
+.story-feedback {
+    color: #f6d995;
+}
+@media (max-width: 800px) {
+    .story-top, .story-landing, .story-question {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Short Story Discovery — beginner-friendly grammar notes only. */
+#alphabet-library-forgotten .story-discovery .story-note,
+#alphabet-library-forgotten .story-discovery .story-intro-note {
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 1.65;
+    overflow-wrap: break-word;
+}
+#alphabet-library-forgotten .story-discovery .story-note p,
+#alphabet-library-forgotten .story-discovery .story-intro-note p {
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 1.65;
+}
+#alphabet-library-forgotten .story-discovery .story-russian-gold,
+#alphabet-library-forgotten .story-discovery .story-note h3,
+#alphabet-library-forgotten .story-discovery .story-intro-note h3 {
+    color: #f6d995;
+    font-weight: 700;
+}
