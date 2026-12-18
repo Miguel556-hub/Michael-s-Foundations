@@ -5015,38 +5015,146 @@ function playAlphabetExamples(examples, status) {
     updateStars();
 })();
 
-// Door II and III — preview navigation. Controls are authored in HTML.
+// Door II & III — cinematic landings and read-only screenshot galleries.
+// All interactive buttons, screenshots, and modal controls are authored in HTML.
 (() => {
+    "use strict";
+
     const doors = document.getElementById("alphabet-four-doors");
     const previews = [...document.querySelectorAll(".alphabet-door-preview")];
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let entrance = null;
+
+    function moveTo(element, focusTarget) {
+        element.scrollIntoView({
+            behavior: reducedMotion.matches ? "auto" : "smooth",
+            block: "start"
+        });
+        focusTarget?.focus({ preventScroll: true });
+    }
+
+    function showLanding(preview, moveFocus = false) {
+        const dialog = preview.querySelector("[data-preview-lightbox]");
+        if (dialog.open) {
+            dialog.close();
+        }
+        preview.classList.remove("preview-gallery-active");
+        preview.querySelector("[data-preview-gallery]").hidden = true;
+        preview.querySelector("[data-preview-landing]").hidden = false;
+        preview.querySelector("[data-preview-show-gallery]").setAttribute("aria-expanded", "false");
+        if (moveFocus) {
+            moveTo(preview, preview.querySelector("[data-preview-show-gallery]"));
+        }
+    }
+
+    function showGallery(preview) {
+        preview.querySelector("[data-preview-landing]").hidden = true;
+        preview.querySelector("[data-preview-gallery]").hidden = false;
+        preview.classList.add("preview-gallery-active");
+        preview.querySelector("[data-preview-show-gallery]").setAttribute("aria-expanded", "true");
+        moveTo(preview, preview.querySelector("[data-preview-gallery-heading]"));
+    }
 
     function closePreviews() {
         previews.forEach((preview) => {
+            showLanding(preview);
             preview.hidden = true;
         });
         doors.hidden = false;
+    }
+
+    function returnToDoors() {
+        closePreviews();
+        moveTo(doors, entrance);
     }
 
     document.querySelectorAll(".alphabet-preview-entrance").forEach((button) => {
         button.addEventListener("click", () => {
             entrance = button;
             const target = document.getElementById(button.getAttribute("aria-controls"));
+            if (!target) return;
+
             previews.forEach((preview) => {
+                showLanding(preview);
                 preview.hidden = preview !== target;
             });
+
             doors.hidden = true;
             setFoundationActiveStage("explore");
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-            target.querySelector("[data-preview-return]").focus({ preventScroll: true });
+            moveTo(target, target.querySelector("[data-preview-show-gallery]"));
         });
     });
 
     previews.forEach((preview) => {
-        preview.querySelector("[data-preview-return]").addEventListener("click", () => {
-            closePreviews();
-            doors.scrollIntoView({ behavior: "smooth", block: "start" });
-            entrance?.focus({ preventScroll: true });
+        const dialog = preview.querySelector("[data-preview-lightbox]");
+        const fullImage = dialog.querySelector("[data-preview-full-image]");
+        const title = dialog.querySelector("[data-preview-full-title]");
+        let lastCard = null;
+
+        preview.querySelector("[data-preview-show-gallery]").addEventListener("click", () => {
+            showGallery(preview);
+        });
+
+        preview.querySelectorAll("[data-preview-gallery-back]").forEach((button) => {
+            button.addEventListener("click", () => showLanding(preview, true));
+        });
+
+        preview.querySelectorAll("[data-preview-return]").forEach((button) => {
+            button.addEventListener("click", returnToDoors);
+        });
+
+        preview.querySelectorAll("[data-preview-card]").forEach((button) => {
+            button.addEventListener("click", () => {
+                lastCard = button;
+                const image = button.querySelector("img");
+                fullImage.src = image.src;
+                fullImage.alt = image.alt;
+                title.textContent = button.querySelector(".preview-card-caption strong").textContent;
+                dialog.showModal();
+                dialog.querySelector("[data-preview-close-image]").focus();
+            });
+        });
+
+        dialog.querySelector("[data-preview-close-image]").addEventListener("click", () => {
+            dialog.close();
+        });
+
+        dialog.addEventListener("close", () => {
+            fullImage.removeAttribute("src");
+            fullImage.alt = "";
+            if (!preview.hidden && !preview.querySelector("[data-preview-gallery]").hidden) {
+                lastCard?.focus({ preventScroll: true });
+            }
+            lastCard = null;
+        });
+
+        dialog.addEventListener("click", (event) => {
+            if (event.target !== dialog) return;
+            const rect = dialog.getBoundingClientRect();
+            if (
+                event.clientX < rect.left ||
+                event.clientX > rect.right ||
+                event.clientY < rect.top ||
+                event.clientY > rect.bottom
+            ) {
+                dialog.close();
+            }
+        });
+
+        dialog.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                // Native modal Escape closes just the screenshot, not the gallery.
+                event.stopPropagation();
+            }
+        });
+
+        preview.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape" || dialog.open) return;
+            if (!preview.querySelector("[data-preview-gallery]").hidden) {
+                showLanding(preview, true);
+            } else {
+                returnToDoors();
+            }
         });
     });
 
@@ -5095,4 +5203,662 @@ function playAlphabetExamples(examples, status) {
             show(doors.id);
         }
     });
+})();
+
+// =====================================================
+// DOOR IV — CULTURAL MOMENTS: Russia Through Its Monuments
+// All buttons, tabs, vocabulary and questions are authored in HTML.
+// =====================================================
+(() => {
+    "use strict";
+
+    const museum = document.getElementById("door-four-culture");
+    if (!museum) return;
+
+    const gallery = document.getElementById("cm-gallery");
+    const comparison = document.getElementById("cm-comparison");
+    const exhibits = [...museum.querySelectorAll("[data-cm-exhibit]")];
+    const exhibitById = new Map(exhibits.map((exhibit) => [exhibit.dataset.cmExhibit, exhibit]));
+    const cards = [...museum.querySelectorAll(".cm-card")];
+    const viewButtons = [...museum.querySelectorAll(".cm-navigation [data-cm-view]")];
+    const progress = document.getElementById("cm-progress");
+    const progressText = document.getElementById("cm-progress-text");
+    const allComplete = document.getElementById("cm-all-complete");
+    const storageKey = "alphabet-cultural-moments-v1";
+    let activeExhibit = null;
+    let selectedWord = "";
+    let completed = new Set();
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        if (Array.isArray(saved)) {
+            completed = new Set(saved.filter((id) => exhibitById.has(id)));
+        }
+    } catch (error) {
+        // Private browsing and blocked storage still allow the entire activity.
+    }
+
+    function persist() {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify([...completed]));
+        } catch (error) {
+            // Progress remains available for the current session.
+        }
+    }
+
+    function updateProgress() {
+        progress.value = completed.size;
+        progressText.textContent = `${completed.size} of ${exhibits.length} exhibits completed`;
+        allComplete.hidden = completed.size !== exhibits.length;
+        cards.forEach((card) => {
+            const done = completed.has(card.dataset.cmOpen);
+            card.querySelector(".cm-completion").hidden = !done;
+            card.setAttribute("aria-label", card.querySelector(".cm-card-caption strong").textContent + (done ? " — completed" : ""));
+        });
+        exhibits.forEach((exhibit) => {
+            exhibit.querySelector(".cm-exhibit-completed").hidden = !completed.has(exhibit.dataset.cmExhibit);
+        });
+    }
+
+    function stopSpeech() {
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+    }
+
+    function setAudioStatus(message, exhibit = activeExhibit) {
+        const status = exhibit?.querySelector(".cm-audio-status");
+        if (status) status.textContent = message;
+    }
+
+    function speak(text, rate = 0.95) {
+        if (!text) return;
+        const exhibit = activeExhibit;
+        if (!("speechSynthesis" in window)) {
+            setAudioStatus("Russian speech is not available in this browser.", exhibit);
+            return;
+        }
+
+        const voices = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("ru"));
+        const preferred = voices.find((voice) => /female|irina|svetlana|milena|tatyana|anna/i.test(voice.name));
+        if (!voices.length) {
+            setAudioStatus("No Russian voice was found. Install or enable a Russian text-to-speech voice in your browser or system.", exhibit);
+            return;
+        }
+
+        stopSpeech();
+        const utterance = new SpeechSynthesisUtterance(text.normalize("NFD").replace(/\u0301/g, "").normalize("NFC"));
+        utterance.lang = "ru-RU";
+        utterance.rate = rate;
+        utterance.voice = preferred || voices[0];
+        setAudioStatus("", exhibit);
+        utterance.onerror = (event) => {
+            if (!["interrupted", "canceled"].includes(event.error)) {
+                setAudioStatus("Unable to play this Russian audio. Please check your voice settings.", exhibit);
+            }
+        };
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Request the voice list early; some browsers populate it asynchronously.
+    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+
+    function chooseTab(exhibit, tabName, focusTab = false) {
+        if (!exhibit) return;
+        stopSpeech();
+        const tabs = [...exhibit.querySelectorAll("[data-cm-tab]")];
+        const target = tabs.find((button) => button.dataset.cmTab === tabName);
+        if (!target) return;
+
+        tabs.forEach((button) => {
+            const selected = button === target;
+            button.setAttribute("aria-selected", String(selected));
+            button.tabIndex = selected ? 0 : -1;
+        });
+        exhibit.querySelectorAll("[data-cm-panel]").forEach((panel) => {
+            panel.hidden = panel.dataset.cmPanel !== tabName;
+        });
+        if (focusTab) target.focus({ preventScroll: true });
+    }
+
+    function goToView(viewName, id = "", focus = true) {
+        const target = viewName === "exhibit" ? exhibitById.get(id) : viewName === "comparison" ? comparison : gallery;
+        if (!target) return;
+        stopSpeech();
+        selectedWord = "";
+        gallery.hidden = target !== gallery;
+        comparison.hidden = target !== comparison;
+        exhibits.forEach((exhibit) => { exhibit.hidden = exhibit !== target; });
+        activeExhibit = viewName === "exhibit" ? target : null;
+        viewButtons.forEach((button) => {
+            const active = button.dataset.cmView === (viewName === "exhibit" ? "gallery" : viewName);
+            button.classList.toggle("cm-nav-active", active);
+            if (active) button.setAttribute("aria-current", "page");
+            else button.removeAttribute("aria-current");
+        });
+        if (activeExhibit) {
+            hideTitleMeaning(activeExhibit);
+            clearWord(activeExhibit);
+            chooseTab(activeExhibit, "history");
+        }
+        if (focus && !museum.hidden) {
+            museum.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (activeExhibit) {
+                activeExhibit.querySelector(".cm-exhibit-top button")?.focus({ preventScroll: true });
+            } else {
+                viewButtons.find((button) => button.dataset.cmView === viewName)?.focus({ preventScroll: true });
+            }
+        }
+    }
+
+    function hideTitleMeaning(exhibit) {
+        const button = exhibit.querySelector("[data-cm-title-meaning]");
+        const meaning = exhibit.querySelector(".cm-title-meaning");
+        if (!button || !meaning) return;
+        meaning.hidden = true;
+        button.setAttribute("aria-expanded", "false");
+        button.textContent = "English Meaning";
+    }
+
+    function toggleTitleMeaning(button) {
+        const exhibit = button.closest("[data-cm-exhibit]");
+        if (!exhibit || exhibit !== activeExhibit) return;
+        const meaning = exhibit.querySelector(".cm-title-meaning");
+        if (!meaning) return;
+        const show = meaning.hidden;
+        meaning.hidden = !show;
+        button.setAttribute("aria-expanded", String(show));
+        button.textContent = show ? "Hide Meaning" : "English Meaning";
+    }
+
+    function clearWord(exhibit) {
+        exhibit.querySelectorAll("[data-cm-word]").forEach((button) => {
+            button.classList.remove("cm-selected");
+            button.setAttribute("aria-pressed", "false");
+        });
+        const detail = exhibit.querySelector(".cm-word-detail");
+        detail.querySelector("[data-cm-word-title]").textContent = "Select a Russian word";
+        detail.querySelector("[data-cm-word-meaning]").textContent = "Its meaning will appear here.";
+        detail.querySelector("[data-cm-word-explanation]").textContent = "";
+        detail.querySelector("[data-cm-word-audio]").hidden = true;
+        exhibit.querySelector(".cm-audio-status").textContent = "";
+    }
+
+    function openWord(button) {
+        const exhibit = activeExhibit;
+        if (!exhibit) return;
+        selectedWord = button.dataset.cmWord;
+        exhibit.querySelectorAll("[data-cm-word]").forEach((word) => {
+            const selected = word === button;
+            word.classList.toggle("cm-selected", selected);
+            word.setAttribute("aria-pressed", String(selected));
+        });
+        const detail = exhibit.querySelector(".cm-word-detail");
+        detail.querySelector("[data-cm-word-title]").textContent = selectedWord;
+        detail.querySelector("[data-cm-word-meaning]").textContent = button.dataset.cmMeaning;
+        detail.querySelector("[data-cm-word-explanation]").textContent = button.dataset.cmExplanation;
+        detail.querySelector("[data-cm-word-audio]").hidden = false;
+        speak(selectedWord);
+    }
+
+    function showAnswer(question, button) {
+        if (question.dataset.answered === "true") return;
+        const correct = button.dataset.cmAnswer === question.dataset.cmCorrect;
+        const feedback = question.querySelector(".cm-feedback");
+        question.querySelectorAll("[data-cm-answer]").forEach((answer) => {
+            answer.classList.remove("cm-incorrect", "cm-correct");
+            answer.setAttribute("aria-pressed", "false");
+        });
+        button.setAttribute("aria-pressed", "true");
+        button.classList.add(correct ? "cm-correct" : "cm-incorrect");
+
+        if (!correct) {
+            feedback.textContent = "Not quite. Review the exhibit or try another answer.";
+            return;
+        }
+
+        question.dataset.answered = "true";
+        feedback.textContent = "Correct! " + question.dataset.cmFeedback;
+        question.querySelectorAll("[data-cm-answer]").forEach((answer) => {
+            if (answer !== button) answer.disabled = true;
+        });
+
+        const exhibit = question.closest("[data-cm-exhibit]");
+        const finished = [...exhibit.querySelectorAll("[data-cm-question]")].every((item) => item.dataset.answered === "true");
+        if (finished) {
+            completed.add(exhibit.dataset.cmExhibit);
+            exhibit.querySelector(".cm-quiz-done").hidden = false;
+            persist();
+            updateProgress();
+        }
+    }
+
+    function resetExhibit(exhibit, removeProgress = true) {
+        if (!exhibit) return;
+        stopSpeech();
+        selectedWord = "";
+        exhibit.querySelectorAll("[data-cm-question]").forEach((question) => {
+            delete question.dataset.answered;
+            question.querySelector(".cm-feedback").textContent = "";
+            question.querySelectorAll("[data-cm-answer]").forEach((answer) => {
+                answer.disabled = false;
+                answer.classList.remove("cm-correct", "cm-incorrect");
+                answer.setAttribute("aria-pressed", "false");
+            });
+        });
+        exhibit.querySelector(".cm-quiz-done").hidden = true;
+        hideTitleMeaning(exhibit);
+        clearWord(exhibit);
+        exhibit.querySelector(".cm-sources").open = false;
+        if (removeProgress) {
+            completed.delete(exhibit.dataset.cmExhibit);
+            persist();
+            updateProgress();
+        }
+    }
+
+    museum.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button || !museum.contains(button) || button.disabled) return;
+
+        if (button.hasAttribute("data-door-four-target")) {
+            stopSpeech();
+            goToView("gallery", "", false);
+            return;
+        }
+        if (button.hasAttribute("data-cm-view")) {
+            goToView(button.dataset.cmView);
+            return;
+        }
+        if (button.hasAttribute("data-cm-open")) {
+            goToView("exhibit", button.dataset.cmOpen);
+            return;
+        }
+        if (button.hasAttribute("data-cm-tab")) {
+            chooseTab(activeExhibit, button.dataset.cmTab);
+            return;
+        }
+        if (button.hasAttribute("data-cm-next-tab")) {
+            chooseTab(activeExhibit, button.dataset.cmNextTab, true);
+            return;
+        }
+        if (button.hasAttribute("data-cm-title-meaning")) {
+            toggleTitleMeaning(button);
+            return;
+        }
+        if (button.hasAttribute("data-cm-word")) {
+            openWord(button);
+            return;
+        }
+        if (button.hasAttribute("data-cm-say")) {
+            speak(button.dataset.cmSay, Number(button.dataset.cmRate || 0.95));
+            return;
+        }
+        if (button.hasAttribute("data-cm-selected-rate")) {
+            speak(selectedWord, Number(button.dataset.cmSelectedRate));
+            return;
+        }
+        if (button.hasAttribute("data-cm-answer")) {
+            showAnswer(button.closest("[data-cm-question]"), button);
+            return;
+        }
+        if (button.hasAttribute("data-cm-reset-exhibit")) {
+            resetExhibit(activeExhibit);
+            chooseTab(activeExhibit, "history", true);
+            return;
+        }
+        if (button.id === "cm-reset-all") {
+            if (!window.confirm("Reset all twelve exhibits and your museum progress?")) return;
+            completed.clear();
+            exhibits.forEach((exhibit) => resetExhibit(exhibit, false));
+            persist();
+            updateProgress();
+        }
+    });
+
+    museum.addEventListener("keydown", (event) => {
+        const tab = event.target.closest("[role='tab']");
+        if (!tab || !activeExhibit) return;
+        const tabs = [...activeExhibit.querySelectorAll("[data-cm-tab]")];
+        let index = tabs.indexOf(tab);
+        if (event.key === "ArrowRight") index = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") index = (index + tabs.length - 1) % tabs.length;
+        else if (event.key === "Home") index = 0;
+        else if (event.key === "End") index = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        chooseTab(activeExhibit, tabs[index].dataset.cmTab, true);
+    });
+
+    // Stop speech and restore the gallery whenever Door IV is closed elsewhere.
+    new MutationObserver(() => {
+        if (museum.hidden || museum.closest(".alphabet-door-four-area")?.hidden) {
+            stopSpeech();
+            goToView("gallery", "", false);
+        }
+    }).observe(museum, { attributes: true, attributeFilter: ["hidden"] });
+
+    const doorArea = museum.closest(".alphabet-door-four-area");
+    if (doorArea) {
+        new MutationObserver(() => {
+            if (doorArea.hidden) {
+                stopSpeech();
+                goToView("gallery", "", false);
+            }
+        }).observe(doorArea, { attributes: true, attributeFilter: ["hidden"] });
+    }
+
+    // Restore correctly answered questions for completed exhibits on refresh.
+    exhibits.forEach((exhibit) => {
+        if (!completed.has(exhibit.dataset.cmExhibit)) return;
+        exhibit.querySelectorAll("[data-cm-question]").forEach((question) => {
+            const correct = question.querySelector(`[data-cm-answer="${question.dataset.cmCorrect}"]`);
+            if (!correct) return;
+            question.dataset.answered = "true";
+            correct.classList.add("cm-correct");
+            correct.setAttribute("aria-pressed", "true");
+            question.querySelector(".cm-feedback").textContent = "Correct! " + question.dataset.cmFeedback;
+            question.querySelectorAll("[data-cm-answer]").forEach((answer) => {
+                if (answer !== correct) answer.disabled = true;
+            });
+        });
+        exhibit.querySelector(".cm-quiz-done").hidden = false;
+    });
+
+    updateProgress();
+    goToView("gallery", "", false);
+})();
+
+// =====================================================
+// DOOR IV — HIDDEN TREASURES
+// All buttons, figures, chapters and exercises are HTML-authored.
+// =====================================================
+(() => {
+    "use strict";
+
+    const museum = document.getElementById("door-four-treasures");
+    if (!museum) return;
+
+    const home = museum.querySelector("#ht-home");
+    const exhibits = [...museum.querySelectorAll("[data-ht-exhibit]")];
+    const lightbox = museum.querySelector("#ht-lightbox");
+    const storageKey = "rf-alphabet-hidden-treasures-v1";
+    let active = null;
+    let photoTrigger = null;
+    let completed = new Set();
+    let answered = new Set();
+
+    function readProgress() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+            const allowedExhibits = exhibits.map((exhibit) => exhibit.dataset.htExhibit);
+            const allowedQuestions = [...museum.querySelectorAll("[data-ht-question]")].map((question) => question.dataset.htQuestion);
+            completed = new Set(Array.isArray(saved.completed) ? saved.completed.filter((id) => allowedExhibits.includes(id)) : []);
+            answered = new Set(Array.isArray(saved.answered) ? saved.answered.filter((id) => allowedQuestions.includes(id)) : []);
+        } catch {
+            completed = new Set();
+            answered = new Set();
+        }
+    }
+
+    function saveProgress() {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify({
+                completed: [...completed],
+                answered: [...answered]
+            }));
+        } catch {
+            // Activities remain usable when persistent storage is disabled.
+        }
+    }
+
+    function stopSpeech() {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        museum.querySelectorAll(".ht-audio-status").forEach((status) => {
+            status.textContent = "";
+        });
+    }
+
+    function speak(button) {
+        stopSpeech();
+        const scope = button.closest(".ht-reveal") || button.closest(".ht-tab-panel") || home;
+        const status = scope.querySelector(".ht-audio-status");
+        const showStatus = (message) => {
+            if (status) status.textContent = message;
+        };
+        if (!("speechSynthesis" in window)) {
+            showStatus("Russian audio is unavailable in this browser.");
+            return;
+        }
+        const voices = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith("ru"));
+        const preferred = voices.find((voice) => /female|irina|svetlana|milena|tatyana|anna/i.test(voice.name));
+        if (!voices.length) {
+            showStatus("Enable a Russian text-to-speech voice in your browser or system to hear this word.");
+            return;
+        }
+        const word = button.dataset.htSay.normalize("NFD").replace(/\u0301/g, "").normalize("NFC");
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = "ru-RU";
+        utterance.voice = preferred || voices[0];
+        utterance.rate = Number(button.dataset.htRate || "0.95");
+        utterance.onerror = (event) => {
+            if (!["interrupted", "canceled"].includes(event.error)) {
+                showStatus("Audio could not play. Check your Russian voice settings.");
+            }
+        };
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function scrollToHeading(element) {
+        if (!element || museum.hidden) return;
+        element.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        element.focus({ preventScroll: true });
+    }
+
+    function showTab(exhibit, key, moveFocus = true) {
+        if (!exhibit) return;
+        stopSpeech();
+        const panels = [...exhibit.querySelectorAll("[data-ht-panel]")];
+        const panel = panels.find((candidate) => candidate.dataset.htPanel === key);
+        if (!panel) return;
+        panels.forEach((candidate) => {
+            candidate.hidden = candidate !== panel;
+        });
+        exhibit.querySelectorAll(".ht-tabs [data-ht-tab]").forEach((button) => {
+            button.setAttribute("aria-current", button.dataset.htTab === key ? "step" : "false");
+        });
+        if (moveFocus) scrollToHeading(panel.querySelector(".ht-panel-heading"));
+    }
+
+    function openTreasure(id) {
+        const exhibit = exhibits.find((candidate) => candidate.dataset.htExhibit === id);
+        if (!exhibit) return;
+        stopSpeech();
+        active = exhibit;
+        home.hidden = true;
+        exhibits.forEach((candidate) => {
+            candidate.hidden = candidate !== exhibit;
+        });
+        showTab(exhibit, exhibit.querySelector("[data-ht-panel]").dataset.htPanel, false);
+        scrollToHeading(exhibit.querySelector("[data-ht-home]"));
+    }
+
+    function showHome(moveFocus = true) {
+        stopSpeech();
+        if (lightbox.open) lightbox.close();
+        const previousId = active?.dataset.htExhibit;
+        active = null;
+        home.hidden = false;
+        exhibits.forEach((exhibit) => {
+            exhibit.hidden = true;
+        });
+        if (moveFocus) {
+            const button = previousId ? home.querySelector('[data-ht-open="' + previousId + '"]') : home.querySelector("[data-ht-open]");
+            scrollToHeading(button);
+        }
+    }
+
+    function syncQuestion(question) {
+        const solved = answered.has(question.dataset.htQuestion);
+        const correct = question.dataset.htCorrect;
+        question.querySelectorAll("[data-ht-answer]").forEach((button) => {
+            const right = solved && button.dataset.htAnswer === correct;
+            button.classList.toggle("ht-correct", right);
+            button.classList.remove("ht-wrong");
+            button.disabled = solved && !right;
+            button.setAttribute("aria-pressed", right ? "true" : "false");
+        });
+        question.querySelector(".ht-feedback").textContent = solved ? "Correct! " + question.dataset.htFeedback : "";
+    }
+
+    function updateProgress() {
+        museum.querySelector("[data-ht-progress]").value = completed.size;
+        museum.querySelector("[data-ht-progress-text]").textContent = completed.size + " of 3 treasures completed";
+        exhibits.forEach((exhibit) => {
+            const id = exhibit.dataset.htExhibit;
+            const done = completed.has(id);
+            const questions = [...exhibit.querySelectorAll("[data-ht-question]")];
+            const count = questions.filter((question) => answered.has(question.dataset.htQuestion)).length;
+            const canComplete = count === questions.length && questions.length > 0;
+            const card = home.querySelector('[data-ht-open="' + id + '"]');
+            card.querySelector(".ht-card-done").hidden = !done;
+            exhibit.querySelector("[data-ht-exhibit-status]").textContent = done ? "✓ Complete" : "Not completed";
+            const mark = exhibit.querySelector("[data-ht-complete]");
+            mark.disabled = !canComplete || done;
+            mark.textContent = done ? "✓ Completed" : "Mark Complete";
+            exhibit.querySelector("[data-ht-quiz-status]").textContent = done
+                ? "Treasure discovered! Your progress has been marked complete."
+                : canComplete
+                    ? "Excellent! Mark this treasure complete."
+                    : count + " of " + questions.length + " questions answered correctly.";
+        });
+    }
+
+    function chooseAnswer(button) {
+        const question = button.closest("[data-ht-question]");
+        if (answered.has(question.dataset.htQuestion)) return;
+        question.querySelectorAll("[data-ht-answer]").forEach((choice) => {
+            choice.classList.remove("ht-wrong");
+            choice.setAttribute("aria-pressed", "false");
+        });
+        if (button.dataset.htAnswer === question.dataset.htCorrect) {
+            answered.add(question.dataset.htQuestion);
+            syncQuestion(question);
+            saveProgress();
+            updateProgress();
+        } else {
+            button.classList.add("ht-wrong");
+            button.setAttribute("aria-pressed", "true");
+            question.querySelector(".ht-feedback").textContent = "Not quite. Review the discovery and try again.";
+        }
+    }
+
+    function resetExhibit(exhibit) {
+        const id = exhibit.dataset.htExhibit;
+        completed.delete(id);
+        exhibit.querySelectorAll("[data-ht-question]").forEach((question) => {
+            answered.delete(question.dataset.htQuestion);
+            syncQuestion(question);
+        });
+        exhibit.querySelectorAll("details[open]").forEach((detail) => {
+            detail.open = false;
+        });
+        saveProgress();
+        updateProgress();
+        showTab(exhibit, exhibit.querySelector("[data-ht-panel]").dataset.htPanel);
+    }
+
+    museum.querySelectorAll("[data-ht-open]").forEach((button) => {
+        button.addEventListener("click", () => openTreasure(button.dataset.htOpen));
+    });
+
+    museum.querySelectorAll("[data-ht-home]").forEach((button) => {
+        button.addEventListener("click", () => showHome());
+    });
+
+    exhibits.forEach((exhibit) => {
+        exhibit.querySelectorAll("[data-ht-tab]").forEach((button) => {
+            button.addEventListener("click", () => showTab(exhibit, button.dataset.htTab));
+        });
+        exhibit.querySelectorAll("[data-ht-answer]").forEach((button) => {
+            button.addEventListener("click", () => chooseAnswer(button));
+        });
+        exhibit.querySelector("[data-ht-complete]").addEventListener("click", () => {
+            if (exhibit.querySelector("[data-ht-complete]").disabled) return;
+            completed.add(exhibit.dataset.htExhibit);
+            saveProgress();
+            updateProgress();
+        });
+        exhibit.querySelectorAll("[data-ht-reset]").forEach((button) => {
+            button.addEventListener("click", () => {
+                if (window.confirm("Reset this treasure’s activities and completion?")) resetExhibit(exhibit);
+            });
+        });
+    });
+
+    museum.querySelector("[data-ht-reset-all]").addEventListener("click", () => {
+        if (!window.confirm("Reset all three Hidden Treasures?")) return;
+        completed.clear();
+        answered.clear();
+        museum.querySelectorAll("[data-ht-question]").forEach(syncQuestion);
+        museum.querySelectorAll("details[open]").forEach((detail) => {
+            detail.open = false;
+        });
+        saveProgress();
+        updateProgress();
+        showHome();
+    });
+
+    museum.querySelectorAll("[data-ht-say]").forEach((button) => {
+        button.addEventListener("click", () => speak(button));
+    });
+
+    museum.querySelectorAll("[data-ht-photo]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const figure = button.closest("figure");
+            const image = button.querySelector("img");
+            photoTrigger = button;
+            lightbox.querySelector("[data-ht-photo-full]").src = image.src;
+            lightbox.querySelector("[data-ht-photo-full]").alt = image.alt;
+            lightbox.querySelector("[data-ht-photo-title]").textContent = figure.querySelector("figcaption strong").textContent;
+            lightbox.querySelector("[data-ht-photo-credit]").textContent = figure.querySelector("figcaption small").textContent;
+            lightbox.showModal();
+        });
+    });
+    lightbox.querySelector("[data-ht-close-photo]").addEventListener("click", () => lightbox.close());
+    lightbox.addEventListener("click", (event) => {
+        if (event.target === lightbox) {
+            const rect = lightbox.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+                lightbox.close();
+            }
+        }
+    });
+    lightbox.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            event.stopPropagation();
+        }
+    });
+    lightbox.addEventListener("close", () => {
+        lightbox.querySelector("[data-ht-photo-full]").removeAttribute("src");
+        if (!museum.hidden && photoTrigger) photoTrigger.focus({ preventScroll: true });
+        photoTrigger = null;
+    });
+
+    new MutationObserver(() => {
+        if (museum.hidden) showHome(false);
+    }).observe(museum, { attributes: true, attributeFilter: ["hidden"] });
+
+    const doorArea = document.getElementById("alphabet-door-four-area");
+    if (doorArea) {
+        new MutationObserver(() => {
+            if (doorArea.hidden) showHome(false);
+        }).observe(doorArea, { attributes: true, attributeFilter: ["hidden"] });
+    }
+
+    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+    readProgress();
+    museum.querySelectorAll("[data-ht-question]").forEach(syncQuestion);
+    updateProgress();
+    showHome(false);
 })();
