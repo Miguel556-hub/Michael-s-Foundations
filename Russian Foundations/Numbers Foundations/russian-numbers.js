@@ -345,9 +345,74 @@ function setNumbersActiveStage(stage) {
     });
 }
 
+// Phase gateways preserve the existing content and completion state.
+function setPhaseGateway(stage, open) {
+    const panel = document.getElementById(`${stage}-content`);
+    const toggle = document.querySelector(`#${stage}-phase .phase-gateway-toggle`);
+    if (!panel || !toggle) {
+        return;
+    }
+    if (!open) {
+        window.speechSynthesis?.cancel();
+        panel.querySelectorAll("audio, video").forEach((media) => {
+            if (!media.paused) {
+                media.pause();
+            }
+        });
+    }
+
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Close Phase" : "Enter Phase";
+    if (open) {
+        setNumbersActiveStage(stage);
+    }
+}
+
+document.querySelectorAll(".phase-gateway-toggle").forEach((toggle) => {
+    toggle.addEventListener("click", () => {
+        const stage = toggle.closest(".learning-stage").dataset.stage;
+        setPhaseGateway(stage, toggle.getAttribute("aria-expanded") !== "true");
+    });
+});
+
+document.querySelectorAll(".phase-gateway-close").forEach((button) => {
+    button.addEventListener("click", () => {
+        const stage = button.dataset.closePhase;
+        setPhaseGateway(stage, false);
+        const gateway = document.querySelector(`#${stage}-phase .phase-gateway-toggle`);
+        gateway.focus({ preventScroll: true });
+        gateway.closest(".phase-gateway").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+});
+
+function openPhaseForTarget(target) {
+    const stage = target?.closest(".learning-stage")?.dataset.stage;
+    if (stage) {
+        setPhaseGateway(stage, true);
+    }
+}
+
+document.querySelectorAll('.journey-rail a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", () => {
+        openPhaseForTarget(document.getElementById(link.hash.slice(1)));
+    });
+});
+
+function openLinkedPhase() {
+    if (location.hash) {
+        const target = document.getElementById(location.hash.slice(1));
+        openPhaseForTarget(target);
+        target?.scrollIntoView();
+    }
+}
+window.addEventListener("hashchange", openLinkedPhase);
+openLinkedPhase();
+
 numbersTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
         const stage = tab.dataset.stage;
+        setPhaseGateway(stage, true);
         document.getElementById(`${stage}-phase`)?.scrollIntoView({ behavior: "smooth" });
         setNumbersActiveStage(stage);
     });

@@ -29,6 +29,7 @@ function speakRussian(text) {
         return;
     }
 
+    stopInformalIntroduction();
     speechSynthesis.cancel();
 
     const u = new SpeechSynthesisUtterance(text);
@@ -62,6 +63,154 @@ document.addEventListener("click", (e) => {
     }
 
 });
+
+
+// ==================================================
+// LESSON 2 — INFORMAL INTRODUCTION CONVERSATION
+// ==================================================
+
+const stopInformalIntroduction = (() => {
+    const panel = document.getElementById("gi-informal-exchange");
+    if (!panel) {
+        return () => {};
+    }
+
+    const speakers = Array.from(panel.querySelectorAll("[data-gi-intro-line]"));
+    const listen = panel.querySelector("[data-gi-intro-play]");
+    const status = panel.querySelector("[data-gi-intro-status]");
+    let generation = 0;
+    let playing = false;
+    let utterance = null;
+
+    function setActive(speaker) {
+        speakers.forEach((item) => {
+            item.classList.toggle("is-speaking", item === speaker);
+        });
+    }
+
+    function setPlaying(active) {
+        playing = active;
+        listen.textContent = active ? "■ Stop" : "🔊 Listen";
+        listen.setAttribute("aria-pressed", String(active));
+        listen.setAttribute(
+            "aria-label",
+            active ? "Stop conversation audio" : "Listen to the full conversation"
+        );
+    }
+
+    function setStatus(message = "") {
+        status.textContent = message;
+        status.hidden = !message;
+    }
+
+    function reset() {
+        generation += 1;
+        utterance = null;
+        setActive(null);
+        setPlaying(false);
+        setStatus();
+    }
+
+    function stop() {
+        const wasPlaying = playing;
+        reset();
+        if (wasPlaying && window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+        }
+    }
+
+    function play(sequence) {
+        stop();
+
+        const synth = window.speechSynthesis;
+        if (!synth || typeof SpeechSynthesisUtterance !== "function") {
+            setStatus("Russian speech playback is unavailable in this browser.");
+            return;
+        }
+
+        synth.cancel();
+        const run = generation;
+        const voices = synth.getVoices();
+        const russianVoice = voices.find((voice) =>
+            voice.lang && voice.lang.toLowerCase().startsWith("ru")
+        );
+        setPlaying(true);
+
+        function speakAt(index) {
+            if (run !== generation) {
+                return;
+            }
+            if (index >= sequence.length) {
+                reset();
+                return;
+            }
+
+            const speaker = sequence[index];
+            const current = new SpeechSynthesisUtterance(speaker.dataset.speak);
+            utterance = current;
+            current.lang = "ru-RU";
+            current.rate = 0.86;
+            if (russianVoice) {
+                current.voice = russianVoice;
+            }
+
+            current.onstart = () => {
+                if (run === generation && utterance === current) {
+                    setActive(speaker);
+                }
+            };
+
+            current.onend = () => {
+                if (run !== generation || utterance !== current) {
+                    return;
+                }
+                setActive(null);
+                speakAt(index + 1);
+            };
+
+            current.onerror = (event) => {
+                if (run !== generation || utterance !== current) {
+                    return;
+                }
+
+                reset();
+                if (event.error !== "interrupted" && event.error !== "canceled") {
+                    setStatus("Could not play the greeting. Please try again.");
+                }
+            };
+
+            try {
+                synth.speak(current);
+            } catch {
+                reset();
+                setStatus("Could not play the greeting. Please try again.");
+            }
+        }
+
+        speakAt(0);
+    }
+
+    listen.addEventListener("click", () => {
+        if (playing) {
+            stop();
+        } else {
+            play(speakers);
+        }
+    });
+
+    speakers.forEach((speaker) => {
+        speaker.addEventListener("click", () => play([speaker]));
+    });
+
+    // Stop speaking if the learner begins a microphone activity.
+    document.addEventListener("click", (event) => {
+        if (event.target.closest(".say") && playing) {
+            stop();
+        }
+    }, true);
+
+    return stop;
+})();
 
 
 // ==================================================
@@ -901,7 +1050,7 @@ updateProgress();
 const banners =
     [
         ...document.querySelectorAll(
-            ".phase-banner"
+            ".phase-gateway, .phase-banner--explore"
         )
     ];
 
@@ -991,13 +1140,84 @@ track();
 // RIGHT-SIDE STAGE TABS — CLICK NAVIGATION
 // ==================================================
 
+// Phase gateways preserve the existing content and completion state.
+function setPhaseGateway(stage, open) {
+    const panel = document.getElementById(`${stage}-content`);
+    const toggle = document.querySelector(`#${stage}-phase .phase-gateway-toggle`);
+    if (!panel || !toggle) {
+        return;
+    }
+    if (!open) {
+        if (stage === "learn") {
+            stopInformalIntroduction();
+        }
+        window.speechSynthesis?.cancel();
+        panel.querySelectorAll("audio, video").forEach((media) => {
+            if (!media.paused) {
+                media.pause();
+            }
+        });
+    }
+
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Close Phase" : "Enter Phase";
+    if (open) {
+        setStage(stage);
+    }
+}
+
+document.querySelectorAll(".phase-gateway-toggle").forEach((toggle) => {
+    toggle.addEventListener("click", () => {
+        const stage = toggle.closest(".learning-stage").dataset.stage;
+        setPhaseGateway(stage, toggle.getAttribute("aria-expanded") !== "true");
+    });
+});
+
+document.querySelectorAll(".phase-gateway-close").forEach((button) => {
+    button.addEventListener("click", () => {
+        const stage = button.dataset.closePhase;
+        setPhaseGateway(stage, false);
+        const gateway = document.querySelector(`#${stage}-phase .phase-gateway-toggle`);
+        gateway.focus({ preventScroll: true });
+        gateway.closest(".phase-gateway").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+});
+
+function openPhaseForTarget(target) {
+    const stage = target?.closest(".learning-stage")?.dataset.stage;
+    if (stage) {
+        setPhaseGateway(stage, true);
+    }
+}
+
+document.querySelectorAll('.journey-rail a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", () => {
+        openPhaseForTarget(document.getElementById(link.hash.slice(1)));
+    });
+});
+
+function openLinkedPhase() {
+    if (location.hash) {
+        const target = document.getElementById(location.hash.slice(1));
+        openPhaseForTarget(target);
+        target?.scrollIntoView();
+    }
+}
+window.addEventListener("hashchange", openLinkedPhase);
+openLinkedPhase();
+
 tabs.forEach((t) => {
 
     t.addEventListener("click", () => {
 
+        const stage = t.dataset.stage;
+        setPhaseGateway(stage, true);
+        setStage(stage);
+
         document
             .querySelector(
-                `#${t.dataset.stage}-banner`
+                `#${stage}-phase .phase-gateway, #${stage}-banner`
             )
             ?.scrollIntoView(
                 {

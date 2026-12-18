@@ -168,7 +168,21 @@
          LEARN PHASE
     ================================================== -->
 
-    <section class="learning-stage learning-stage--learn" data-stage="learn">
+    <section class="learning-stage learning-stage--learn" data-stage="learn" id="learn-phase">
+      <div class="phase-gateway phase-gateway--learn">
+       <div class="phase-gateway__medallion" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M18 8 Q10 1 2 5 V29 Q10 25 18 32 Q26 25 34 29 V5 Q26 1 18 8 V32 M6 11 L13 13 M6 17 L13 19 M23 13 L30 11 M23 19 L30 17"/>
+        </svg>
+       </div>
+       <div class="phase-gateway__copy">
+        <h2>LEARN</h2>
+        <p lang="ru">Учимся</p>
+        <p class="phase-gateway__description">Discover &amp; Understand</p>
+       </div>
+       <button class="phase-gateway-toggle" type="button" aria-expanded="false" aria-controls="learn-content">Enter Phase</button>
+      </div>
+      <div class="phase-gateway-content" id="learn-content" hidden>
 
       <div class="phase-banner phase-banner--learn" id="learn-banner">
         <div class="phase-banner__icon">📖</div>
@@ -1371,13 +1385,31 @@ LESSON 2 — EXTENDED FAMILY
 
       <!-- v closes the LEARN phase stage wrapper opened above:
          <section class="learning-stage learning-stage--learn" data-stage="learn"> -->
+      <div class="phase-gateway-footer">
+        <button class="phase-gateway-close" type="button" data-close-phase="learn">Close Phase</button>
+      </div>
+      </div>
     </section>
 
     <!-- ==================================================
          BUILD PHASE
     ================================================== -->
 
-    <section class="learning-stage learning-stage--build" data-stage="build">
+    <section class="learning-stage learning-stage--build" data-stage="build" id="build-phase">
+      <div class="phase-gateway phase-gateway--build">
+       <div class="phase-gateway__medallion" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M3 3 H13 C10 13 25 13 22 3 H33 V13 C23 10 23 25 33 22 V33 H22 C25 23 10 23 13 33 H3 V22 C13 25 13 10 3 13 Z"/>
+        </svg>
+       </div>
+       <div class="phase-gateway__copy">
+        <h2>BUILD</h2>
+        <p lang="ru">Строим</p>
+        <p class="phase-gateway__description">Put the Pieces Together</p>
+       </div>
+       <button class="phase-gateway-toggle" type="button" aria-expanded="false" aria-controls="build-content">Enter Phase</button>
+      </div>
+      <div class="phase-gateway-content" id="build-content" hidden>
 
       <div class="phase-banner phase-banner--build" id="build-banner">
         <div class="phase-banner__icon">🧱</div>
@@ -1717,13 +1749,34 @@ LESSON 2 — EXTENDED FAMILY
       </section> <!-- END Pass 3 -->
 
 
+      <div class="phase-gateway-footer">
+        <button class="phase-gateway-close" type="button" data-close-phase="build">Close Phase</button>
+      </div>
+      </div>
     </section> <!-- END BUILD phase -->
 
     <!-- ==================================================
          PRACTICE PHASE
     ================================================== -->
 
-    <section class="learning-stage learning-stage--practice" data-stage="practice">
+    <section class="learning-stage learning-stage--practice" data-stage="practice" id="practice-phase">
+      <div class="phase-gateway phase-gateway--practice">
+       <div class="phase-gateway__medallion" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <circle cx="17" cy="19" r="15"/>
+          <circle cx="17" cy="19" r="10"/>
+          <circle cx="17" cy="19" r="5"/>
+          <path d="M17 19 L33 3 M26 3 H33 V10"/>
+        </svg>
+       </div>
+       <div class="phase-gateway__copy">
+        <h2>PRACTICE</h2>
+        <p lang="ru">Практикуемся</p>
+        <p class="phase-gateway__description">Strengthen Your Skills</p>
+       </div>
+       <button class="phase-gateway-toggle" type="button" aria-expanded="false" aria-controls="practice-content">Enter Phase</button>
+      </div>
+      <div class="phase-gateway-content" id="practice-content" hidden>
       <div class="phase-banner phase-banner--practice" id="practice-banner">
         <div class="phase-banner__icon">🏋️</div>
         <div class="phase-banner__name">PRACTICE</div>
@@ -2107,13 +2160,31 @@ LESSON 2 — EXTENDED FAMILY
 
       </section> <!-- END Practice Activity 3 -->
 
+      <div class="phase-gateway-footer">
+        <button class="phase-gateway-close" type="button" data-close-phase="practice">Close Phase</button>
+      </div>
+      </div>
     </section> <!-- END PRACTICE phase -->
 
     <!-- ==================================================
          USE PHASE
     ================================================== -->
 
-    <section class="learning-stage learning-stage--use" data-stage="use">
+    <section class="learning-stage learning-stage--use" data-stage="use" id="use-phase">
+      <div class="phase-gateway phase-gateway--use">
+       <div class="phase-gateway__medallion" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M3 4 H27 Q31 4 31 8 V17 Q31 21 27 21 H14 L6 27 V21 H3 Q0 21 0 17 V8 Q0 4 3 4 M17 25 H28 L34 31 V15 M6 10 H24 M6 15 H20"/>
+        </svg>
+       </div>
+       <div class="phase-gateway__copy">
+        <h2>USE</h2>
+        <p lang="ru">Применяем</p>
+        <p class="phase-gateway__description">Communicate with Confidence</p>
+       </div>
+       <button class="phase-gateway-toggle" type="button" aria-expanded="false" aria-controls="use-content">Enter Phase</button>
+      </div>
+      <div class="phase-gateway-content" id="use-content" hidden>
       <div class="phase-banner phase-banner--use" id="use-banner">
         <div class="phase-banner__icon">💬</div>
         <div class="phase-banner__name">USE</div>
@@ -2695,6 +2766,10 @@ LESSON 2 — EXTENDED FAMILY
 
       </section> <!-- END Conversation Challenge -->
 
+      <div class="phase-gateway-footer">
+        <button class="phase-gateway-close" type="button" data-close-phase="use">Close Phase</button>
+      </div>
+      </div>
     </section> <!-- END USE phase -->
 
     <!-- ==================================================
