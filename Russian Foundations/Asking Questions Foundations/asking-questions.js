@@ -27,7 +27,7 @@ function saveFoundationProgress(progress) {
 function updateFoundationProgress() {
     const counts = {
         learn: { complete: 0, total: document.querySelectorAll('[data-progress-item="learn"]').length, id: "lesson-progress-count" },
-        build: { complete: 0, total: 2, id: "exercise-progress-count" },
+        build: { complete: 0, total: document.querySelectorAll('[data-progress-item="build"]').length, id: "exercise-progress-count" },
         practice: { complete: 0, total: 6, id: "practice-progress-count" },
         use: { complete: 0, total: 4, id: "use-progress-count" }
     };
@@ -134,6 +134,12 @@ foundationTabs.forEach((tab) => {
 });
 
 const savedFoundationProgress = readFoundationProgress();
+// The original sorter is retired. Preserve completion saved for Building Conversations.
+if (!savedFoundationProgress["build-dialogue-migration-v1"]) {
+    delete savedFoundationProgress["exercise-1"];
+    savedFoundationProgress["build-dialogue-migration-v1"] = true;
+    saveFoundationProgress(savedFoundationProgress);
+}
 
 document.querySelectorAll(".mark-complete").forEach((checkbox) => {
     checkbox.checked = savedFoundationProgress[checkbox.dataset.completion] === true;
@@ -657,10 +663,10 @@ if ("IntersectionObserver" in window) {
 (() => {
     const lesson = document.getElementById("lesson-1");
     const lesson2 = document.getElementById("lesson-2");
-    const sortActivity = document.getElementById("exercise-1");
+    const buildConversation = document.getElementById("exercise-1");
     const newLessons = Array.from(document.querySelectorAll(".aq-new-lesson"));
     const finalPlaceReview = document.getElementById("aq-final-place-review");
-    const audioSections = [lesson, lesson2, sortActivity, ...newLessons, finalPlaceReview].filter(Boolean);
+    const audioSections = [lesson, lesson2, ...newLessons, finalPlaceReview, buildConversation].filter(Boolean);
 
     if (!lesson?.classList.contains("aq-lesson")) {
         return;
@@ -1525,137 +1531,6 @@ if ("IntersectionObserver" in window) {
 
     }
 
-    // BUILD — the moved Who?/What? exercise.
-    if (sortActivity?.classList.contains("aq-l2-sort")) {
-        // The two-bin sort: six familiar images, fresh order on every reset.
-        // The learner may retry, review earlier items, and finish at their pace.
-        const sortItems = Array.from(sortActivity.querySelectorAll("[data-aq-l2-sort-item]"));
-        const sortChoices = Array.from(sortActivity.querySelectorAll("[data-aq-l2-sort-choice]"));
-        const sortDots = Array.from(sortActivity.querySelectorAll(".aq-quiz-dot"));
-        const sortProgress = document.getElementById("aq-l2-sort-progress");
-        const sortFeedback = document.getElementById("aq-l2-sort-feedback");
-        const sortFinish = document.getElementById("aq-l2-sort-finish");
-        const sortResult = document.getElementById("aq-l2-sort-result");
-        const sortPrevious = sortActivity.querySelector("[data-aq-l2-sort-prev]");
-        const sortNext = sortActivity.querySelector("[data-aq-l2-sort-next]");
-        const sortReset = sortActivity.querySelector("[data-aq-l2-sort-reset]");
-        const sortStage = sortActivity.querySelector(".aq-l2-sort-stage");
-        let sortRounds = [];
-        let sortIndex = 0;
-
-        function updateSortDisplay() {
-            const round = sortRounds[sortIndex];
-            const complete = !round;
-            sortStage.hidden = complete;
-            sortFinish.hidden = !complete;
-
-            sortItems.forEach((item) => {
-                item.hidden = item !== round?.item;
-            });
-
-            sortDots.forEach((dot, index) => {
-                dot.classList.toggle("is-current", sortIndex === index);
-                dot.classList.toggle("is-complete", Boolean(sortRounds[index]?.correct));
-            });
-
-            if (complete) {
-                const firstTry = sortRounds.filter((entry) => entry.attempts === 1).length;
-                sortProgress.textContent = sortRounds.length + " of " + sortRounds.length + " complete";
-                sortResult.textContent = "You correctly classified all " + sortRounds.length + " words. " + firstTry + " of " + sortRounds.length + " correct on your first try.";
-                return;
-            }
-
-            sortProgress.textContent = "Item " + (sortIndex + 1) + " of " + sortRounds.length;
-            sortPrevious.disabled = sortIndex === 0;
-            sortNext.disabled = !round.correct;
-            sortNext.textContent = sortIndex === sortRounds.length - 1 ? "Finish Activity →" : "Next Item →";
-
-            sortChoices.forEach((button) => {
-                button.disabled = round.correct;
-                button.classList.toggle("is-correct", round.correct && button.dataset.aqL2SortChoice === round.item.dataset.aqL2Answer);
-            });
-
-            round.item.querySelector(".aq-l2-sort-reveal").hidden = !round.correct;
-
-            if (round.correct) {
-                const word = round.item.dataset.aqL2Russian;
-                const who = round.item.dataset.aqL2Answer === "who";
-                report(sortFeedback, "Correct! " + word + " — " + (who ? "Кто? asks about a person." : "Что? asks about a thing or idea."), "good");
-            } else {
-                report(sortFeedback, round.attempts ? "Try again. Is this a person or a thing?" : "", round.attempts ? "retry" : "");
-            }
-        }
-
-        function resetSort() {
-            stopSpeech();
-            stopRecognition("Microphone stopped.");
-            sortRounds = shuffled(sortItems).map((item) => ({
-                item,
-                attempts: 0,
-                correct: false
-            }));
-            sortIndex = 0;
-
-            sortItems.forEach((item) => {
-                item.querySelector(".aq-l2-sort-reveal").hidden = true;
-                report(item.querySelector(".aq-audio-status"));
-            });
-
-            sortResult.textContent = "";
-            updateSortDisplay();
-        }
-
-        sortChoices.forEach((button) => {
-            button.addEventListener("click", () => {
-                const round = sortRounds[sortIndex];
-
-                if (!round || round.correct) {
-                    return;
-                }
-
-                round.attempts += 1;
-
-                if (button.dataset.aqL2SortChoice === round.item.dataset.aqL2Answer) {
-                    round.correct = true;
-                }
-
-                updateSortDisplay();
-
-                if (round.correct) {
-                    sortNext.focus();
-                }
-            });
-        });
-
-        sortPrevious.addEventListener("click", () => {
-            if (sortIndex > 0) {
-                stopSpeech();
-                sortIndex -= 1;
-                updateSortDisplay();
-            }
-        });
-
-        sortNext.addEventListener("click", () => {
-            if (!sortRounds[sortIndex]?.correct) {
-                return;
-            }
-
-            stopSpeech();
-            sortIndex += 1;
-            updateSortDisplay();
-
-            if (sortIndex < sortRounds.length) {
-                sortRounds[sortIndex].item.querySelector("[data-aq-listen]").focus();
-            } else {
-                sortReset.focus();
-            }
-        });
-
-        sortReset.addEventListener("click", resetSort);
-        resetSort();
-    }
-
-
     // LESSONS 3–9 — static HTML discoveries and full-width reference guides.
     // The audio engine and microphone checks above also bind to these lessons.
     newLessons.forEach((newLesson) => {
@@ -1761,6 +1636,222 @@ if ("IntersectionObserver" in window) {
             activity.querySelector("[data-aq-new-reset]").addEventListener("click", resetDiscovery);
         });
     });
+
+    // BUILD — nine interleaved conversation stations. All controls are authored in HTML.
+    if (buildConversation) {
+        const storageKey = "michaels-foundations-aq-build-conversations-v1";
+        const tiles = Array.from(buildConversation.querySelectorAll("[data-aq-build-station]"));
+        const panels = Array.from(buildConversation.querySelectorAll("[data-aq-build-panel]"));
+        const dialog = document.getElementById("aq-build-verb-dialog");
+        const guides = Array.from(dialog.querySelectorAll(".aq-conjugation-panel"));
+        const total = buildConversation.querySelector("[data-aq-build-total]");
+        let saved = {};
+        try {
+            saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}") || {};
+        } catch (error) {
+            // Private browsing or storage restrictions do not prevent the activity.
+        }
+
+        const state = {};
+        tiles.forEach((tile) => {
+            const key = tile.dataset.aqBuildStation;
+            const previous = saved.stations?.[key];
+            const solved = Array.from({ length: 4 }, (_, index) => {
+                const n = previous?.solved?.[index];
+                return n === 1 || n === 2 ? n : 0;
+            });
+            const index = Number.isInteger(previous?.index)
+                ? Math.max(0, Math.min(4, previous.index))
+                : 0;
+            state[key] = { solved, index: index === 4 && solved.some(n => n < 2) ? 0 : index };
+        });
+        let current = Object.prototype.hasOwnProperty.call(state, saved.current) ? saved.current : tiles[0].dataset.aqBuildStation;
+        let guideTrigger = null;
+
+        function persistBuild() {
+            try {
+                window.localStorage.setItem(storageKey, JSON.stringify({ current, stations: state }));
+            } catch (error) {
+                // The current session remains usable.
+            }
+        }
+
+        function completedRounds(key) {
+            return state[key].solved.filter(n => n === 2).length;
+        }
+
+        function renderBuild() {
+            let finishedStations = 0;
+            tiles.forEach((tile) => {
+                const key = tile.dataset.aqBuildStation;
+                const count = completedRounds(key);
+                tile.setAttribute("aria-pressed", String(key === current));
+                tile.classList.toggle("is-complete", count === 4);
+                tile.querySelector("[data-aq-build-count]").textContent = count === 4 ? "✓ 4/4" : count + "/4";
+                if (count === 4) {
+                    finishedStations += 1;
+                }
+            });
+            total.textContent = finishedStations + " of 9 stations complete";
+            panels.forEach((panel) => {
+                const key = panel.dataset.aqBuildPanel;
+                const station = state[key];
+                const active = key === current;
+                panel.hidden = !active;
+                if (!active) {
+                    return;
+                }
+                const index = station.index;
+                const progress = panel.querySelector("[data-aq-build-progress]");
+                progress.textContent = index === 4 ? "4 of 4 conversations complete" : "Conversation " + (index + 1) + " of 4";
+                Array.from(panel.querySelectorAll("[data-aq-build-dot]")).forEach((dot, n) => {
+                    dot.classList.toggle("is-current", n === index);
+                    dot.classList.toggle("is-complete", station.solved[n] === 2);
+                });
+                Array.from(panel.querySelectorAll("[data-aq-build-round]")).forEach((round, n) => {
+                    round.hidden = n !== index;
+                    const solved = station.solved[n];
+                    Array.from(round.querySelectorAll("[data-aq-build-step]")).forEach((step, turn) => {
+                        step.hidden = turn > solved;
+                        step.querySelector("[data-aq-build-prompt]").hidden = solved > turn;
+                        step.querySelector("[data-aq-build-reveal]").hidden = solved <= turn;
+                        if (solved > turn) {
+                            step.querySelectorAll("[data-aq-build-choice]").forEach(choice => choice.classList.remove("is-wrong"));
+                            report(step.querySelector("[data-aq-build-feedback]"));
+                        }
+                    });
+                    round.querySelector("[data-aq-build-complete-exchange]").hidden = solved < 2;
+                });
+                panel.querySelector("[data-aq-build-finish]").hidden = index !== 4;
+                panel.querySelector("[data-aq-build-prev]").disabled = index === 0;
+                const next = panel.querySelector("[data-aq-build-next]");
+                next.disabled = index === 4 || station.solved[index] !== 2;
+                next.textContent = index === 3 ? "Finish Station →" : "Next Conversation →";
+            });
+            persistBuild();
+        }
+
+        function stopBuildAudio() {
+            stopSpeech();
+            stopRecognition("Microphone stopped.");
+        }
+
+        tiles.forEach((tile) => {
+            tile.addEventListener("click", () => {
+                stopBuildAudio();
+                current = tile.dataset.aqBuildStation;
+                renderBuild();
+            });
+        });
+
+        panels.forEach((panel) => {
+            const key = panel.dataset.aqBuildPanel;
+            const station = state[key];
+            panel.querySelectorAll("[data-aq-build-choice]").forEach((choice) => {
+                choice.addEventListener("click", () => {
+                    const step = choice.closest("[data-aq-build-step]");
+                    const round = choice.closest("[data-aq-build-round]");
+                    const index = Number(round.dataset.aqBuildRound);
+                    const turn = Number(step.dataset.aqBuildStep);
+                    if (key !== current || index !== station.index || station.solved[index] !== turn) {
+                        return;
+                    }
+                    const feedback = step.querySelector("[data-aq-build-feedback]");
+                    step.querySelectorAll("[data-aq-build-choice]").forEach(button => button.classList.remove("is-wrong"));
+                    if (choice.dataset.aqBuildChoice !== step.dataset.aqBuildCorrect) {
+                        choice.classList.add("is-wrong");
+                        report(feedback, "Not quite. Read the situation again and choose the word that asks for that information.", "retry");
+                        return;
+                    }
+                    station.solved[index] = turn + 1;
+                    renderBuild();
+                });
+            });
+            panel.querySelector("[data-aq-build-prev]").addEventListener("click", () => {
+                if (station.index > 0) {
+                    stopBuildAudio();
+                    station.index -= 1;
+                    renderBuild();
+                }
+            });
+            panel.querySelector("[data-aq-build-next]").addEventListener("click", () => {
+                if (station.index < 4 && station.solved[station.index] === 2) {
+                    stopBuildAudio();
+                    station.index += 1;
+                    renderBuild();
+                }
+            });
+            panel.querySelector("[data-aq-build-reset]").addEventListener("click", () => {
+                stopBuildAudio();
+                station.index = 0;
+                station.solved = [0, 0, 0, 0];
+                panel.querySelectorAll("[data-aq-build-feedback]").forEach(feedback => report(feedback));
+                panel.querySelectorAll("[data-aq-build-choice]").forEach(choice => choice.classList.remove("is-wrong"));
+                renderBuild();
+            });
+            panel.querySelectorAll("[data-aq-build-hear]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const s = button.parentElement || button.closest("[data-aq-build-complete-exchange]");
+                    const status = s.querySelector(".aq-audio-status");
+                    const phrases = [button.dataset.aqBuildQ1, button.dataset.aqBuildA1, button.dataset.aqBuildQ2, button.dataset.aqBuildA2];
+                    function playPart(index) {
+                        speak(phrases[index], button, status, {
+                            playingMessage: index % 2 === 0 ? "Person A — asking…" : "Person B — answering…",
+                            doneMessage: index === 3 ? "Now try saying the conversation aloud." : "Listening…",
+                            onSuccess: index < 3 ? () => playPart(index + 1) : undefined
+                        });
+                    }
+                    playPart(0);
+                });
+            });
+        });
+
+        buildConversation.querySelector("[data-aq-build-reset-all]").addEventListener("click", () => {
+            stopBuildAudio();
+            Object.values(state).forEach(station => {
+                station.index = 0;
+                station.solved = [0, 0, 0, 0];
+            });
+            buildConversation.querySelectorAll("[data-aq-build-feedback]").forEach(feedback => report(feedback));
+            buildConversation.querySelectorAll("[data-aq-build-choice]").forEach(choice => choice.classList.remove("is-wrong"));
+            current = tiles[0].dataset.aqBuildStation;
+            renderBuild();
+        });
+
+        buildConversation.querySelectorAll("[data-aq-build-verb]").forEach((button) => {
+            button.addEventListener("click", () => {
+                stopBuildAudio();
+                const key = button.dataset.aqBuildVerb;
+                const form = button.dataset.aqBuildVerbForm;
+                const guide = document.getElementById("aq-build-verb-" + key);
+                if (!guide) {
+                    return;
+                }
+                guideTrigger = button;
+                guides.forEach(other => other.hidden = other !== guide);
+                guide.querySelectorAll("[data-aq-listen]").forEach((card) => {
+                    const match = card.dataset.aqListen.replaceAll(",", " ").split(/\s+/).includes(form);
+                    if (card.classList.contains("aq-conjugation-card")) {
+                        card.classList.toggle("aq-conjugation-current", match);
+                    } else if (card.classList.contains("aq-past-card")) {
+                        card.classList.toggle("aq-past-current", match);
+                    }
+                });
+                dialog.showModal();
+                guide.querySelector("h4")?.focus();
+            });
+        });
+        dialog.querySelectorAll("[data-aq-build-guide-close]").forEach(button => {
+            button.addEventListener("click", () => dialog.close());
+        });
+        dialog.addEventListener("close", () => {
+            stopBuildAudio();
+            guides.forEach(guide => guide.hidden = true);
+            guideTrigger?.focus();
+            guideTrigger = null;
+        });
+        renderBuild();
+    }
 
     // Stop in-progress audio/recognition when its own phase closes.
     ["learn", "build"].forEach((phase) => {
