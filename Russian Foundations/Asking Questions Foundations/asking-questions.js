@@ -134,6 +134,12 @@ foundationTabs.forEach((tab) => {
 });
 
 const savedFoundationProgress = readFoundationProgress();
+// Activity 2 is now Exploring Verbs, not the retired picture sorter.
+if (!savedFoundationProgress["exploring-verbs-migration-v1"]) {
+    delete savedFoundationProgress["exercise-2"];
+    savedFoundationProgress["exploring-verbs-migration-v1"] = true;
+    saveFoundationProgress(savedFoundationProgress);
+}
 // The original sorter is retired. Preserve completion saved for Building Conversations.
 if (!savedFoundationProgress["build-dialogue-migration-v1"]) {
     delete savedFoundationProgress["exercise-1"];
@@ -664,9 +670,10 @@ if ("IntersectionObserver" in window) {
     const lesson = document.getElementById("lesson-1");
     const lesson2 = document.getElementById("lesson-2");
     const buildConversation = document.getElementById("exercise-1");
+    const exploringVerbs = document.getElementById("exercise-2");
     const newLessons = Array.from(document.querySelectorAll(".aq-new-lesson"));
     const finalPlaceReview = document.getElementById("aq-final-place-review");
-    const audioSections = [lesson, lesson2, ...newLessons, finalPlaceReview, buildConversation].filter(Boolean);
+    const audioSections = [lesson, lesson2, ...newLessons, finalPlaceReview, buildConversation, exploringVerbs].filter(Boolean);
 
     if (!lesson?.classList.contains("aq-lesson")) {
         return;
@@ -1818,7 +1825,7 @@ if ("IntersectionObserver" in window) {
             renderBuild();
         });
 
-        buildConversation.querySelectorAll("[data-aq-build-verb]").forEach((button) => {
+        [...buildConversation.querySelectorAll("[data-aq-build-verb]"), ...(exploringVerbs?.querySelectorAll("[data-aq-build-verb]") || [])].forEach((button) => {
             button.addEventListener("click", () => {
                 stopBuildAudio();
                 const key = button.dataset.aqBuildVerb;
@@ -1851,6 +1858,486 @@ if ("IntersectionObserver" in window) {
             guideTrigger = null;
         });
         renderBuild();
+    }
+
+    // BUILD Part II — Exploring Verbs.
+    // Interactions are authored in HTML; JavaScript manages learner selections,
+    // checks agreement, updates the live model sentences and saves progress.
+    if (exploringVerbs) {
+        const evStorageKey = "michaels-foundations-aq-exploring-verbs-v1";
+        const evPanels = Array.from(exploringVerbs.querySelectorAll("[data-ev-panel]"));
+        const evGroups = Array.from(exploringVerbs.querySelectorAll("[data-ev-group]"));
+        const evSubjects = ["Я", "Ты", "Он", "Она", "Мы", "Вы", "Они"];
+        const evEnglish = ["I", "you", "he", "she", "we", "you", "they"];
+        const evFormIndex = [0, 1, 2, 2, 3, 4, 5];
+        const evSpecs = {};
+        const evState = {};
+        const evActiveTabs = {};
+        let evSaved = {};
+        try {
+            evSaved = JSON.parse(window.localStorage.getItem(evStorageKey) || "{}") || {};
+        } catch (error) {
+            // The activity also works in a single browser session without storage.
+        }
+
+        function evNewState() {
+            return {
+                task: 0,
+                person: 0,
+                form: "",
+                formVerified: false,
+                detail: "",
+                extra: "",
+                second: "",
+                secondVerified: false,
+                buildCompleted: false,
+                picked: [],
+                questions: ["", "", ""],
+                questionVerified: [false, false, false]
+            };
+        }
+
+        function evRestore(spec) {
+            const restored = evSaved.verbs?.[spec.key];
+            const state = evNewState();
+            if (!restored || typeof restored !== "object") {
+                return state;
+            }
+            state.person = Number.isInteger(restored.person) && restored.person >= 0 && restored.person < evSubjects.length ? restored.person : 0;
+            state.form = spec.forms.includes(restored.form) ? restored.form : "";
+            state.formVerified = Boolean(restored.formVerified && state.form === spec.forms[evFormIndex[state.person]]);
+            state.detail = spec.details.some(pair => pair[0] === restored.detail) ? restored.detail : "";
+            state.extra = spec.extras.some(pair => pair[0] === restored.extra) ? restored.extra : "";
+            state.second = spec.second.forms.includes(restored.second) ? restored.second : "";
+            state.secondVerified = Boolean(restored.secondVerified && state.formVerified && state.detail && state.extra && state.second === spec.second.forms[evFormIndex[state.person]]);
+            // An earned task stays complete while the learner experiments with
+            // another subject. Only an explicit reset clears that achievement.
+            state.buildCompleted = Boolean(restored.buildCompleted || evCurrentBuildComplete(state));
+            state.picked = Array.isArray(restored.picked) ? [...new Set(restored.picked.filter(i => spec.validAnswers.includes(i)))] : [];
+            spec.challenges.forEach((q, i) => {
+                const chosen = restored.questions?.[i];
+                if (q.options.includes(chosen)) {
+                    state.questions[i] = chosen;
+                    state.questionVerified[i] = Boolean(restored.questionVerified?.[i] && chosen === q.correct);
+                }
+            });
+            state.task = Math.max(0, Math.min(2, Number.isInteger(restored.task) ? restored.task : 0));
+            return state;
+        }
+
+        function evCurrentBuildComplete(state) {
+            return Boolean(state.formVerified && state.detail && state.extra && state.secondVerified);
+        }
+
+        function evTaskComplete(spec, state, task) {
+            if (task === 0) {
+                return state.buildCompleted;
+            }
+            if (task === 1) {
+                return spec.validAnswers.every(index => state.picked.includes(index));
+            }
+            return state.questionVerified.every(Boolean);
+        }
+
+        function evVerbDone(spec, state) {
+            return [0, 1, 2].every(task => evTaskComplete(spec, state, task));
+        }
+
+        evPanels.forEach(panel => {
+            const spec = JSON.parse(panel.dataset.evSpec);
+            evSpecs[spec.key] = spec;
+            evState[spec.key] = evRestore(spec);
+        });
+
+        evGroups.forEach(group => {
+            const tabs = Array.from(group.querySelectorAll("[data-ev-tab]"));
+            const key = group.dataset.evGroup;
+            const prior = evSaved.activeTabs?.[key];
+            evActiveTabs[key] = tabs.some(tab => tab.dataset.evTab === prior) ? prior : tabs[0].dataset.evTab;
+        });
+
+        function evPersist() {
+            try {
+                window.localStorage.setItem(evStorageKey, JSON.stringify({ verbs: evState, activeTabs: evActiveTabs }));
+            } catch (error) {
+                // Storage is optional; the live activity remains available.
+            }
+        }
+
+        function evStopAudio() {
+            stopSpeech();
+            stopRecognition("Microphone stopped.");
+        }
+
+        function evSelectedOption(options, value) {
+            return options.find(pair => pair[0] === value) || ["", ""];
+        }
+
+        function evJoin(parts) {
+            return parts.filter(Boolean).join(" ");
+        }
+
+        function evCapitalize(value) {
+            return value ? value.charAt(0).toUpperCase() + value.slice(1) : "";
+        }
+
+        // Generate only the text of a sentence; buttons/selects remain authored in HTML.
+        function evSentence(spec, state, stage) {
+            const subject = evSubjects[state.person];
+            const enSubject = evEnglish[state.person];
+            const third = state.person === 2 || state.person === 3;
+            const detail = stage === "base"
+                ? spec.base
+                : evSelectedOption(spec.details, state.detail);
+            const extra = stage === "extra" || stage === "compound"
+                ? evSelectedOption(spec.extras, state.extra)
+                : ["", ""];
+            const mainRussian = evJoin([subject, extra[0], state.form, detail[0]]);
+            const negative = extra[0] === "не";
+            const mainVerb = negative
+                ? (third ? "does not " : "do not ") + spec.english[0]
+                : spec.english[third ? 1 : 0];
+            const mainEnglish = evJoin([evCapitalize(enSubject), mainVerb, detail[1], negative ? "" : extra[1]]);
+            if (stage !== "compound") {
+                return [mainRussian + ".", mainEnglish + "."];
+            }
+            const second = spec.second;
+            const secondRussian = evJoin([second.connector, second.adverb, subject.toLowerCase(), state.second, second.complement]);
+            const secondEnglish = evJoin([second.connectorEn, second.adverbEn, enSubject === "I" ? "I" : enSubject, second.english[third ? 1 : 0], second.complementEn]);
+            return [mainRussian + ", " + secondRussian + ".", mainEnglish + ", " + secondEnglish + "."];
+        }
+
+        function evShowModel(panel, name, visible, sentence) {
+            const model = panel.querySelector('[data-ev-model="' + name + '"]');
+            model.hidden = !visible;
+            if (!visible) {
+                return;
+            }
+            model.querySelector("[data-ev-russian]").textContent = sentence[0];
+            model.querySelector("[data-ev-english]").textContent = sentence[1];
+            model.querySelectorAll("[data-aq-listen]").forEach(button => {
+                button.dataset.aqListen = sentence[0];
+                button.setAttribute("data-aq-listen", sentence[0]);
+            });
+            model.querySelectorAll("[data-aq-say]").forEach(button => {
+                button.dataset.aqSay = sentence[0];
+                button.setAttribute("data-aq-say", sentence[0]);
+            });
+        }
+
+        function evClearFeedback(panel) {
+            [panel.querySelector("[data-ev-form-feedback]"), panel.querySelector("[data-ev-second-feedback]"), panel.querySelector(".aq-ev-feedback-row [data-ev-answer-feedback]")].forEach(element => report(element));
+            panel.querySelectorAll("[data-ev-question-feedback]").forEach(element => report(element));
+        }
+
+        function evRenderPanel(panel) {
+            const key = panel.dataset.evPanel;
+            const spec = evSpecs[key];
+            const state = evState[key];
+            const done = evVerbDone(spec, state);
+            const finishedTasks = [0, 1, 2].filter(task => evTaskComplete(spec, state, task)).length;
+            panel.querySelector("[data-ev-task-count]").textContent = finishedTasks + " of 3 tasks complete";
+            panel.querySelectorAll("[data-ev-task-nav]").forEach(button => {
+                const task = Number(button.dataset.evTaskNav);
+                button.disabled = false;
+                button.classList.toggle("is-complete", evTaskComplete(spec, state, task));
+                if (task === state.task) {
+                    button.setAttribute("aria-current", "step");
+                } else {
+                    button.removeAttribute("aria-current");
+                }
+                button.querySelector("span").textContent = evTaskComplete(spec,state,task) ? "✓" : String(task + 1);
+            });
+            panel.querySelectorAll("[data-ev-task]").forEach(task => {
+                task.hidden = Number(task.dataset.evTask) !== state.task;
+            });
+            panel.querySelectorAll("[data-ev-person]").forEach(button => {
+                button.setAttribute("aria-pressed", String(Number(button.dataset.evPerson) === state.person));
+            });
+            panel.querySelector("[data-ev-subject]").textContent = evSubjects[state.person];
+            panel.querySelector("[data-ev-subject-lower]").textContent = evSubjects[state.person].toLowerCase();
+
+            ["form", "detail", "extra", "second"].forEach(name => {
+                panel.querySelector('[data-ev-select="' + name + '"]').value = state[name];
+            });
+            panel.querySelector("[data-ev-check-form]").disabled = !state.form;
+            panel.querySelector('[data-ev-step="1"]').hidden = !state.formVerified;
+            panel.querySelector('[data-ev-step="2"]').hidden = !state.formVerified || !state.detail;
+            panel.querySelector('[data-ev-step="3"]').hidden = !state.formVerified || !state.detail || !state.extra;
+            panel.querySelector("[data-ev-check-second]").disabled = !state.second || !state.formVerified || !state.detail || !state.extra;
+
+            evShowModel(panel, "base", state.formVerified, evSentence(spec, state, "base"));
+            evShowModel(panel, "detail", Boolean(state.formVerified && state.detail), evSentence(spec, state, "detail"));
+            evShowModel(panel, "extra", Boolean(state.formVerified && state.detail && state.extra), evSentence(spec, state, "extra"));
+            evShowModel(panel, "compound", evCurrentBuildComplete(state), evSentence(spec, state, "compound"));
+            panel.querySelector("[data-ev-first-clause]").textContent = evSentence(spec,state,"extra")[0].replace(/\.$/, ",");
+
+            // Correct answers are independent discoveries. More than one can be valid.
+            panel.querySelectorAll("[data-ev-answer-card]").forEach(card => {
+                const index = Number(card.dataset.evAnswerCard);
+                const selected = state.picked.includes(index);
+                const button = card.querySelector("[data-ev-answer]");
+                card.classList.toggle("is-correct", selected);
+                button.disabled = selected;
+                button.setAttribute("aria-pressed", String(selected));
+                card.querySelector("[data-ev-answer-mark]").textContent = selected ? "✓" : card.classList.contains("is-wrong") ? "×" : "";
+                card.querySelector("[data-ev-answer-reveal]").hidden = !selected;
+            });
+            panel.querySelector("[data-ev-answer-count]").textContent = state.picked.length + " of " + spec.validAnswers.length + " found";
+
+            // All question challenges are available in any order.
+            panel.querySelectorAll("[data-ev-challenge]").forEach((card, index) => {
+                card.hidden = false;
+                card.querySelector('[data-ev-select="question-' + index + '"]').value = state.questions[index];
+                card.querySelector("[data-ev-check-question]").disabled = !state.questions[index] || state.questionVerified[index];
+                card.querySelector("[data-ev-challenge-prompt]").hidden = state.questionVerified[index];
+                card.querySelector("[data-ev-question-reveal]").hidden = !state.questionVerified[index];
+            });
+            panel.querySelector("[data-ev-finish]").hidden = !done;
+            panel.querySelector("[data-ev-prev]").disabled = state.task === 0;
+            const next = panel.querySelector("[data-ev-next]");
+            const taskFinished = evTaskComplete(spec, state, state.task);
+            next.disabled = false;
+            next.classList.toggle("is-ready", taskFinished);
+            if (state.task === 0) {
+                next.textContent = (taskFinished ? "Continue to" : "Go to") + " Multiple Answers →";
+            } else if (state.task === 1) {
+                next.textContent = (taskFinished ? "Continue to" : "Go to") + " Different Questions →";
+            } else {
+                next.textContent = key === evPanels[evPanels.length - 1].dataset.evPanel ? "Return to First Verb →" : "Next Verb →";
+            }
+            const status = panel.querySelector("[data-ev-task-status]");
+            status.classList.toggle("is-complete", taskFinished);
+            if (taskFinished) {
+                status.textContent = "✓ Task complete — you may revisit it or continue exploring.";
+            } else if (state.task === 0) {
+                status.textContent = !state.formVerified ? "Step 1 of 4 — Verify the conjugation."
+                    : !state.detail ? "Step 2 of 4 — Choose a detail."
+                    : !state.extra ? "Step 3 of 4 — Expand the sentence."
+                    : "Step 4 of 4 — Verify the compound sentence.";
+            } else if (state.task === 1) {
+                status.textContent = state.picked.length + " of " + spec.validAnswers.length + " valid answers found. You may return anytime.";
+            } else {
+                status.textContent = state.questionVerified.filter(Boolean).length + " of 3 questions complete. You may return anytime.";
+            }
+        }
+
+        function evRenderAll() {
+            let overall = 0;
+            evGroups.forEach(group => {
+                const groupKey = group.dataset.evGroup;
+                let count = 0;
+                group.querySelectorAll("[data-ev-tab]").forEach(tab => {
+                    const key = tab.dataset.evTab;
+                    const spec = evSpecs[key];
+                    const state = evState[key];
+                    const completed = [0,1,2].filter(task => evTaskComplete(spec,state,task)).length;
+                    const done = completed === 3;
+                    tab.setAttribute("aria-pressed", String(key === evActiveTabs[groupKey]));
+                    tab.classList.toggle("is-complete", done);
+                    tab.querySelector("[data-ev-tab-status]").textContent = done ? "✓ 3/3" : completed + "/3";
+                    count += Number(done);
+                });
+                group.querySelector("[data-ev-group-progress]").textContent = count + " of 3 verbs complete";
+                overall += count;
+                group.querySelectorAll("[data-ev-panel]").forEach(panel => {
+                    panel.hidden = panel.dataset.evPanel !== evActiveTabs[groupKey];
+                    // Render all tabs to make restored state and reset consistent.
+                    evRenderPanel(panel);
+                });
+            });
+            exploringVerbs.querySelector("[data-ev-total]").textContent = overall + " of 9 verbs complete";
+            const completion = exploringVerbs.querySelector(".mark-complete");
+            completion.disabled = overall !== 9;
+            if (overall !== 9 && completion.checked) {
+                completion.checked = false;
+                completion.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            exploringVerbs.querySelector("[data-ev-completion-note]").textContent = overall === 9
+                ? "✓ All nine verbs are complete. You may now mark Exploring Verbs complete."
+                : "Complete all nine verb tabs to mark this experience complete.";
+            evPersist();
+        }
+
+        function evOpenVerb(key, scroll = false) {
+            const panel = evPanels.find(item => item.dataset.evPanel === key);
+            if (!panel) {
+                return;
+            }
+            evStopAudio();
+            const group = panel.closest("[data-ev-group]");
+            evActiveTabs[group.dataset.evGroup] = key;
+            evRenderAll();
+            if (scroll) {
+                group.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        }
+
+        evGroups.forEach(group => {
+            group.querySelectorAll("[data-ev-tab]").forEach(tab => {
+                tab.addEventListener("click", () => evOpenVerb(tab.dataset.evTab));
+            });
+        });
+
+        evPanels.forEach(panel => {
+            const key = panel.dataset.evPanel;
+            const spec = evSpecs[key];
+            const state = evState[key];
+
+            panel.querySelectorAll("[data-ev-person]").forEach(button => {
+                button.addEventListener("click", () => {
+                    const person = Number(button.dataset.evPerson);
+                    if (person === state.person) {
+                        return;
+                    }
+                    evStopAudio();
+                    state.person = person;
+                    state.form = "";
+                    state.formVerified = false;
+                    state.second = "";
+                    state.secondVerified = false;
+                    // Retain selected details; reconstruct them with the new subject.
+                    evClearFeedback(panel);
+                    evRenderAll();
+                });
+            });
+
+            ["form","detail","extra","second"].forEach(name => {
+                const control = panel.querySelector('[data-ev-select="' + name + '"]');
+                control.addEventListener("change", () => {
+                    evStopAudio();
+                    state[name] = control.value;
+                    if (name === "form") {
+                        state.formVerified = false;
+                        state.secondVerified = false;
+                        report(panel.querySelector("[data-ev-form-feedback]"));
+                        report(panel.querySelector("[data-ev-second-feedback]"));
+                    } else if (name === "second") {
+                        state.secondVerified = false;
+                        report(panel.querySelector("[data-ev-second-feedback]"));
+                    }
+                    // A cleared detail temporarily hides later construction, but
+                    // a meaningful choice does not invalidate an agreed verb form.
+                    evRenderAll();
+                });
+            });
+
+            panel.querySelector("[data-ev-check-form]").addEventListener("click", () => {
+                const correct = state.form === spec.forms[evFormIndex[state.person]];
+                state.formVerified = correct;
+                if (!correct) {
+                    state.secondVerified = false;
+                }
+                report(panel.querySelector("[data-ev-form-feedback]"), correct
+                    ? "Правильно! The form agrees with " + evSubjects[state.person] + "."
+                    : "Not quite. Choose the form that agrees with " + evSubjects[state.person] + ", or open the Verb Showcase.", correct ? "good" : "retry");
+                evRenderAll();
+            });
+
+            panel.querySelector("[data-ev-check-second]").addEventListener("click", () => {
+                const correct = state.second === spec.second.forms[evFormIndex[state.person]];
+                state.secondVerified = correct;
+                if (evCurrentBuildComplete(state)) {
+                    state.buildCompleted = true;
+                }
+                report(panel.querySelector("[data-ev-second-feedback]"), correct
+                    ? "Молодец! You connected two complete ideas."
+                    : "Try again. Both verbs must agree with the subject " + evSubjects[state.person] + ".", correct ? "good" : "retry");
+                evRenderAll();
+            });
+
+            panel.querySelectorAll("[data-ev-answer]").forEach(button => {
+                button.addEventListener("click", () => {
+                    const index = Number(button.dataset.evAnswer);
+                    const card = button.closest("[data-ev-answer-card]");
+                    const feedback = panel.querySelector(".aq-ev-feedback-row [data-ev-answer-feedback]");
+                    if (spec.validAnswers.includes(index)) {
+                        if (!state.picked.includes(index)) {
+                            state.picked.push(index);
+                        }
+                        report(feedback, evTaskComplete(spec,state,1)
+                            ? "Excellent! All of these answers fit the same question."
+                            : "Correct! Find another response that fits.", "good");
+                    } else {
+                        card.classList.add("is-wrong");
+                        report(feedback, button.dataset.evAnswerFeedback, "retry");
+                    }
+                    evRenderAll();
+                });
+            });
+
+            panel.querySelectorAll("[data-ev-challenge]").forEach((card, index) => {
+                const select = card.querySelector('[data-ev-select="question-' + index + '"]');
+                select.addEventListener("change", () => {
+                    evStopAudio();
+                    state.questions[index] = select.value;
+                    report(card.querySelector("[data-ev-question-feedback]"));
+                    evRenderAll();
+                });
+                card.querySelector("[data-ev-check-question]").addEventListener("click", () => {
+                    const correct = state.questions[index] === spec.challenges[index].correct;
+                    state.questionVerified[index] = correct;
+                    report(card.querySelector("[data-ev-question-feedback]"), correct
+                        ? "Correct!"
+                        : "Read the response again. What information does it give you?", correct ? "good" : "retry");
+                    evRenderAll();
+                });
+            });
+
+            panel.querySelectorAll("[data-ev-task-nav]").forEach(button => {
+                button.addEventListener("click", () => {
+                    const task = Number(button.dataset.evTaskNav);
+                    evStopAudio();
+                    state.task = task;
+                    evRenderAll();
+                });
+            });
+
+            panel.querySelector("[data-ev-prev]").addEventListener("click", () => {
+                evStopAudio();
+                if (state.task > 0) {
+                    state.task -= 1;
+                    evRenderAll();
+                    panel.querySelector(".aq-ev-task-nav").scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            });
+            panel.querySelector("[data-ev-next]").addEventListener("click", () => {
+                evStopAudio();
+                if (state.task < 2) {
+                    state.task += 1;
+                    evRenderAll();
+                    panel.querySelector(".aq-ev-task-nav").scrollIntoView({ behavior: "smooth", block: "start" });
+                } else {
+                    const next = (evPanels.indexOf(panel) + 1) % evPanels.length;
+                    evOpenVerb(evPanels[next].dataset.evPanel, true);
+                }
+            });
+
+            panel.querySelector("[data-ev-reset]").addEventListener("click", () => {
+                evStopAudio();
+                Object.assign(state, evNewState());
+                evClearFeedback(panel);
+                panel.querySelectorAll("[data-ev-answer-card]").forEach(card => card.classList.remove("is-wrong"));
+                panel.querySelectorAll(".aq-audio-status").forEach(status => report(status));
+                evRenderAll();
+            });
+        });
+
+        exploringVerbs.querySelector("[data-ev-reset-all]").addEventListener("click", () => {
+            evStopAudio();
+            evPanels.forEach(panel => {
+                Object.assign(evState[panel.dataset.evPanel], evNewState());
+                evClearFeedback(panel);
+                panel.querySelectorAll("[data-ev-answer-card]").forEach(card => card.classList.remove("is-wrong"));
+                panel.querySelectorAll(".aq-audio-status").forEach(status => report(status));
+            });
+            evGroups.forEach(group => {
+                evActiveTabs[group.dataset.evGroup] = group.querySelector("[data-ev-tab]").dataset.evTab;
+            });
+            evRenderAll();
+        });
+
+        evRenderAll();
     }
 
     // Stop in-progress audio/recognition when its own phase closes.
