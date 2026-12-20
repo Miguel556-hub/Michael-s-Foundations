@@ -26,7 +26,7 @@ function saveFoundationProgress(progress) {
 
 function updateFoundationProgress() {
     const counts = {
-        learn: { complete: 0, total: 6, id: "lesson-progress-count" },
+        learn: { complete: 0, total: document.querySelectorAll('[data-progress-item="learn"]').length, id: "lesson-progress-count" },
         build: { complete: 0, total: 2, id: "exercise-progress-count" },
         practice: { complete: 0, total: 6, id: "practice-progress-count" },
         use: { complete: 0, total: 4, id: "use-progress-count" }
@@ -647,3 +647,1139 @@ if ("IntersectionObserver" in window) {
     });
 })();
 // END THE LISTENING ROOM
+
+// ============================================================
+// ASKING QUESTIONS — LESSON 1
+// All activity buttons and reveal panels are authored in HTML.
+// Browser speech synthesis provides normal and slower playback.
+// Recognition checks the words, never the question melody.
+// ============================================================
+(() => {
+    const lesson = document.getElementById("lesson-1");
+    const lesson2 = document.getElementById("lesson-2");
+    const sortActivity = document.getElementById("exercise-1");
+    const newLessons = Array.from(document.querySelectorAll(".aq-new-lesson"));
+    const finalPlaceReview = document.getElementById("aq-final-place-review");
+    const audioSections = [lesson, lesson2, sortActivity, ...newLessons, finalPlaceReview].filter(Boolean);
+
+    if (!lesson?.classList.contains("aq-lesson")) {
+        return;
+    }
+
+    const synth = window.speechSynthesis;
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    let activeSpeech = null;
+    let activeRecognition = null;
+
+    function report(element, message = "", state = "") {
+        if (!element) {
+            return;
+        }
+
+        element.textContent = message;
+
+        if (state) {
+            element.dataset.state = state;
+        } else {
+            delete element.dataset.state;
+        }
+    }
+
+    function getStatus(button) {
+        return button.closest(
+            ".aq-vocab-popup, .aq-dialogue-turn, .aq-phrase-tile, .aq-question-prompt, .aq-quiz-transcript, .aq-who-row, .aq-l2-sort-item, .aq-l2-object-card, .aq-new-discovery, .aq-time-panel, .aq-count-panel, .aq-place-compare, .aq-place-review"
+        )?.querySelector(":scope > .aq-audio-status");
+    }
+
+    function clearSpeakingUI(session) {
+        session.button.classList.remove("is-playing");
+        session.button.removeAttribute("aria-busy");
+    }
+
+    function stopSpeech(message = "") {
+        const session = activeSpeech;
+        activeSpeech = null;
+
+        if (session) {
+            clearSpeakingUI(session);
+            report(session.status, message);
+            synth?.cancel();
+        }
+    }
+
+    function clearRecordingUI(session) {
+        session.button.classList.remove("is-recording");
+        session.button.textContent = session.originalText;
+
+        if (session.originalLabel) {
+            session.button.setAttribute("aria-label", session.originalLabel);
+        } else {
+            session.button.removeAttribute("aria-label");
+        }
+    }
+
+    function stopRecognition(message = "") {
+        const session = activeRecognition;
+        activeRecognition = null;
+
+        if (session) {
+            clearRecordingUI(session);
+
+            if (message) {
+                report(session.status, message);
+            }
+
+            try {
+                session.recognition.abort();
+            } catch (error) {
+                // Recognition may already have ended.
+            }
+        }
+    }
+
+    function getRussianVoice() {
+        if (!synth) {
+            return { voice: null, unavailable: true };
+        }
+
+        const voices = synth.getVoices();
+        const russian = voices.filter((voice) =>
+            voice.lang?.toLowerCase().startsWith("ru")
+        );
+
+        // Prefer known female Russian voices when available.
+        const preferred = russian.find((voice) =>
+            /irina|anna|milena|tatyana|tatiana|ekaterina|svetlana|female|женск/i.test(voice.name)
+        );
+
+        return {
+            voice: preferred || russian[0] || null,
+            // If the browser lists other voices but no Russian voice,
+            // do not silently substitute English pronunciation.
+            unavailable: voices.length > 0 && russian.length === 0
+        };
+    }
+
+    function speak(text, button, status, options = {}) {
+        stopRecognition("Microphone stopped.");
+        stopSpeech();
+
+        if (!synth || typeof window.SpeechSynthesisUtterance !== "function") {
+            report(status, "Russian audio is not available in this browser.", "retry");
+            options.onFailure?.();
+            return;
+        }
+
+        const { voice, unavailable } = getRussianVoice();
+
+        if (unavailable) {
+            report(status,
+                "No Russian voice was found. Enable a Russian voice on your device to hear this example.",
+                "retry"
+            );
+            options.onFailure?.();
+            return;
+        }
+
+        const utterance = new window.SpeechSynthesisUtterance(text);
+        utterance.lang = "ru-RU";
+        utterance.rate = options.slow ? 0.68 : 0.92;
+
+        if (voice) {
+            utterance.voice = voice;
+        }
+
+        const session = { utterance, button, status };
+        activeSpeech = session;
+
+        button.classList.add("is-playing");
+        button.setAttribute("aria-busy", "true");
+        report(status, "Preparing Russian audio…");
+
+        utterance.onstart = () => {
+            if (activeSpeech === session) {
+                report(status, options.playingMessage || "Listening…");
+            }
+        };
+
+        utterance.onend = () => {
+            if (activeSpeech !== session) {
+                return;
+            }
+
+            activeSpeech = null;
+            clearSpeakingUI(session);
+            report(status, options.doneMessage || "Ready to listen again.");
+            options.onSuccess?.();
+        };
+
+        utterance.onerror = (event) => {
+            if (activeSpeech !== session) {
+                return;
+            }
+
+            activeSpeech = null;
+            clearSpeakingUI(session);
+
+            const message = event.error === "interrupted" || event.error === "canceled"
+                ? "Playback stopped. Select Listen to try again."
+                : "Russian audio could not play. Check your browser's available Russian voices and try again.";
+
+            report(status, message, "retry");
+            options.onFailure?.();
+        };
+
+        try {
+            // Cancel any prior synthesis from another activity before playing.
+            synth.cancel();
+            synth.speak(utterance);
+        } catch (error) {
+            if (activeSpeech === session) {
+                activeSpeech = null;
+                clearSpeakingUI(session);
+                report(status, "Russian audio could not play. Try again.", "retry");
+                options.onFailure?.();
+            }
+        }
+    }
+
+    function normalizeSpeech(text) {
+        return text
+            .toLocaleLowerCase("ru-RU")
+            .replace(/ё/g, "е")
+            .replace(/[^\p{L}\p{N}\s]/gu, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function startSpeechCheck(button) {
+        const status = getStatus(button);
+        const target = button.dataset.aqSay;
+
+        if (activeRecognition?.button === button) {
+            stopRecognition("Microphone stopped. Try again when you're ready.");
+            return;
+        }
+
+        stopSpeech();
+        stopRecognition("Microphone stopped.");
+
+        if (!Recognition) {
+            report(status,
+                "Speech recognition is unavailable in this browser. Say the phrase aloud and compare it with Listen.",
+                "retry"
+            );
+            return;
+        }
+
+        let recognition;
+
+        try {
+            recognition = new Recognition();
+        } catch (error) {
+            report(status,
+                "The microphone could not start. You can still repeat the phrase aloud.",
+                "retry"
+            );
+            return;
+        }
+
+        recognition.lang = "ru-RU";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 3;
+
+        const session = {
+            recognition,
+            button,
+            status,
+            originalText: button.textContent,
+            originalLabel: button.getAttribute("aria-label"),
+            receivedResult: false,
+            receivedError: false
+        };
+
+        activeRecognition = session;
+        button.classList.add("is-recording");
+        button.textContent = "■ Stop";
+        button.setAttribute("aria-label", "Stop speaking practice");
+        report(status, "Starting microphone…");
+
+        recognition.onstart = () => {
+            if (activeRecognition === session) {
+                report(status, "Speak the Russian phrase now.");
+            }
+        };
+
+        recognition.onresult = (event) => {
+            if (activeRecognition !== session) {
+                return;
+            }
+
+            session.receivedResult = true;
+
+            const alternatives = Array.from(event.results[event.resultIndex] || []);
+            const heard = alternatives[0]?.transcript || "";
+            const matched = alternatives.some((alternative) =>
+                normalizeSpeech(alternative.transcript) === normalizeSpeech(target)
+            );
+
+            if (matched) {
+                report(status,
+                    "Words recognized correctly! Compare your intonation with Listen.",
+                    "good"
+                );
+            } else if (heard) {
+                report(status,
+                    `Heard: “${heard}”. Listen again and try the phrase once more.`,
+                    "retry"
+                );
+            } else {
+                report(status, "No words were recognized. Listen and try again.", "retry");
+            }
+        };
+
+        recognition.onerror = (event) => {
+            if (activeRecognition !== session) {
+                return;
+            }
+
+            session.receivedError = true;
+
+            if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+                report(status,
+                    "The microphone was not permitted. Allow access in your browser, or practice aloud without checking.",
+                    "retry"
+                );
+            } else if (event.error === "no-speech") {
+                report(status, "No speech was detected. Try again when you're ready.", "retry");
+            } else {
+                report(status,
+                    "The browser could not check your speech. Repeat aloud and compare with Listen.",
+                    "retry"
+                );
+            }
+        };
+
+        recognition.onend = () => {
+            if (activeRecognition !== session) {
+                return;
+            }
+
+            activeRecognition = null;
+            clearRecordingUI(session);
+
+            if (!session.receivedResult && !session.receivedError) {
+                report(status, "No words were recognized. Try again.", "retry");
+            }
+        };
+
+        try {
+            recognition.start();
+        } catch (error) {
+            activeRecognition = null;
+            clearRecordingUI(session);
+            report(status, "The microphone could not start. Try again or practice aloud.", "retry");
+        }
+    }
+
+    audioSections.forEach((audioSection) => {
+        // Standard phrase audio and Say It controls. No new interactive
+        // buttons are created by JavaScript.
+        audioSection.querySelectorAll("[data-aq-listen]").forEach((button) => {
+            button.addEventListener("click", () => {
+                speak(button.dataset.aqListen, button, getStatus(button), {
+                    slow: button.dataset.aqSlow === "true"
+                });
+            });
+        });
+
+        audioSection.querySelectorAll("[data-aq-say]").forEach((button) => {
+            button.addEventListener("click", () => startSpeechCheck(button));
+        });
+
+        // Play both turns of each complete, natural yes/no conversation.
+        audioSection.querySelectorAll("[data-aq-exchange-question]").forEach((button) => {
+            button.addEventListener("click", () => {
+                const status = button.closest(".aq-exchange-controls")
+                    .querySelector(".aq-exchange-status");
+
+                speak(button.dataset.aqExchangeQuestion, button, status, {
+                    playingMessage: "Person A — asking the question…",
+                    onSuccess: () => {
+                        speak(button.dataset.aqExchangeAnswer, button, status, {
+                            playingMessage: "Person B — answering…",
+                            doneMessage: "Conversation complete. Listen again or say the answer."
+                        });
+                    }
+                });
+            });
+        });
+
+    });
+
+    // Inline vocabulary link.
+    const vocabWord = lesson.querySelector('[aria-controls="aq-l1-vocab-friend"]');
+    const vocabPopup = document.getElementById(vocabWord.getAttribute("aria-controls"));
+    const vocabClose = vocabPopup.querySelector("[data-aq-vocab-close]");
+
+    function setVocabPopup(open, restoreFocus = false) {
+        vocabPopup.hidden = !open;
+        vocabWord.setAttribute("aria-expanded", String(open));
+
+        if (!open && activeSpeech?.button.closest(".aq-vocab-popup") === vocabPopup) {
+            stopSpeech();
+        }
+
+        if (restoreFocus) {
+            vocabWord.focus();
+        }
+    }
+
+    vocabWord.addEventListener("click", () => setVocabPopup(vocabPopup.hidden));
+    vocabClose.addEventListener("click", () => setVocabPopup(false, true));
+    vocabPopup.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            setVocabPopup(false, true);
+        }
+    });
+
+    // Expand the Conversation — inline vocabulary and optional grammar window.
+    const exactlyWord = lesson.querySelector(".aq-who-exactly");
+    const exactlyPopup = document.getElementById("aq-who-exactly-popup");
+
+    function setExactlyPopup(open, restoreFocus = false) {
+        exactlyPopup.hidden = !open;
+        exactlyWord.setAttribute("aria-expanded", String(open));
+
+        if (restoreFocus) {
+            exactlyWord.focus();
+        }
+    }
+
+    exactlyWord.addEventListener("click", () => {
+        setExactlyPopup(exactlyPopup.hidden);
+    });
+
+    exactlyPopup.querySelector("[data-aq-exactly-close]").addEventListener("click", () => {
+        setExactlyPopup(false, true);
+    });
+
+    [exactlyWord, exactlyPopup].forEach((element) => {
+        element.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !exactlyPopup.hidden) {
+                setExactlyPopup(false, true);
+            }
+        });
+    });
+
+    // "Кто ещё?" — a natural follow-up asking about another person.
+    const elseWord = lesson.querySelector(".aq-who-else");
+    const elsePopup = document.getElementById("aq-who-else-popup");
+
+    function setElsePopup(open, restoreFocus = false) {
+        elsePopup.hidden = !open;
+        elseWord.setAttribute("aria-expanded", String(open));
+
+        if (restoreFocus) {
+            elseWord.focus();
+        }
+    }
+
+    elseWord.addEventListener("click", () => {
+        setElsePopup(elsePopup.hidden);
+    });
+
+    elsePopup.querySelector("[data-aq-else-close]").addEventListener("click", () => {
+        setElsePopup(false, true);
+    });
+
+    [elseWord, elsePopup].forEach((element) => {
+        element.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !elsePopup.hidden) {
+                setElsePopup(false, true);
+            }
+        });
+    });
+
+    const whoDialog = document.getElementById("aq-who-grammar-dialog");
+    const whoModeButtons = whoDialog.querySelectorAll("[data-aq-who-mode]");
+    const whoVersions = whoDialog.querySelectorAll("[data-aq-who-version]");
+    const whoParts = whoDialog.querySelectorAll("[data-aq-who-part]");
+    const whoDetails = whoDialog.querySelectorAll("[data-aq-who-detail]");
+    const whoSummary = whoDialog.querySelector(".aq-who-discovery-toggle");
+    const whoLinks = lesson.querySelectorAll("[data-aq-who-open]");
+
+    function showWhoPart(part) {
+        whoParts.forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.aqWhoPart === part));
+        });
+
+        whoDetails.forEach((panel) => {
+            panel.hidden = panel.dataset.aqWhoDetail !== part;
+        });
+    }
+
+    function setWhoMode(mode) {
+        whoModeButtons.forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.aqWhoMode === mode));
+        });
+
+        whoVersions.forEach((panel) => {
+            panel.hidden = panel.dataset.aqWhoVersion !== mode;
+        });
+
+        showWhoPart("kogo");
+    }
+
+    whoModeButtons.forEach((button) => {
+        button.addEventListener("click", () => setWhoMode(button.dataset.aqWhoMode));
+    });
+
+    whoParts.forEach((button) => {
+        button.addEventListener("click", () => showWhoPart(button.dataset.aqWhoPart));
+    });
+
+    function syncWhoDisclosure() {
+        whoLinks.forEach((button) => {
+            button.setAttribute("aria-expanded", String(whoDialog.open));
+        });
+    }
+
+    whoDialog.addEventListener("toggle", syncWhoDisclosure);
+
+    whoLinks.forEach((button) => {
+        button.addEventListener("click", () => {
+            stopSpeech();
+            stopRecognition("Microphone stopped.");
+            setWhoMode(button.dataset.aqWhoOpen);
+            whoDialog.open = true;
+            syncWhoDisclosure();
+            whoSummary.focus({ preventScroll: true });
+            whoSummary.scrollIntoView({ block: "start", behavior: "smooth" });
+        });
+    });
+
+    whoDialog.querySelectorAll("[data-aq-who-close]").forEach((button) => {
+        button.addEventListener("click", () => {
+            whoDialog.open = false;
+            syncWhoDisclosure();
+            whoSummary.focus();
+        });
+    });
+
+    // Lesson 1 — the same reusable present-tense study guide for иметь в виду.
+    const meanPanel = document.getElementById("aq-l1-mean-vocab");
+
+    if (meanPanel) {
+        const meanLinks = lesson.querySelectorAll("[data-aq-mean-open]");
+        const meanTitle = document.getElementById("aq-l1-mean-vocab-title");
+        let meanTrigger = null;
+
+        function setMeanPanel(open) {
+            if (!open && activeSpeech?.button.closest(".aq-vocab-popup") === meanPanel) {
+                stopSpeech();
+            }
+
+            meanPanel.hidden = !open;
+            meanLinks.forEach((link) => {
+                link.setAttribute("aria-expanded", String(open));
+            });
+
+            if (open) {
+                meanTitle.focus({ preventScroll: true });
+                meanPanel.scrollIntoView({ block: "start", behavior: "smooth" });
+            } else {
+                meanTrigger?.focus();
+                meanTrigger = null;
+            }
+        }
+
+        meanLinks.forEach((link) => {
+            link.addEventListener("click", () => {
+                if (!meanPanel.hidden && meanTrigger === link) {
+                    setMeanPanel(false);
+                    return;
+                }
+
+                meanTrigger = link;
+                setMeanPanel(true);
+            });
+        });
+
+        meanPanel.querySelector("[data-aq-mean-close]").addEventListener("click", () => {
+            setMeanPanel(false);
+        });
+
+        meanPanel.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                setMeanPanel(false);
+            }
+        });
+    }
+
+    // Follow-up question challenge — randomized situations, not audio scoring.
+    const quizItems = Array.from(lesson.querySelectorAll("[data-aq-quiz-item]"));
+    const quizProgress = document.getElementById("aq-l1-quiz-progress");
+    const dots = Array.from(lesson.querySelectorAll(".aq-quiz-dot"));
+    const finish = document.getElementById("aq-l1-quiz-finish");
+    const result = document.getElementById("aq-l1-quiz-result");
+    const reset = document.getElementById("aq-l1-quiz-reset");
+
+    let rounds = [];
+    let currentIndex = 0;
+    let firstTryCorrect = 0;
+
+    function shuffled(array) {
+        const copy = [...array];
+
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+
+        return copy;
+    }
+
+    function updateQuizProgress() {
+        quizProgress.textContent = currentIndex < rounds.length
+            ? `Item ${currentIndex + 1} of ${rounds.length}`
+            : `${rounds.length} of ${rounds.length} reviewed`;
+
+        dots.forEach((dot, index) => {
+            dot.classList.toggle("is-current", currentIndex === index);
+            dot.classList.toggle("is-complete", Boolean(rounds[index]?.reviewed));
+        });
+    }
+
+    function currentRound() {
+        return rounds[currentIndex];
+    }
+
+    function getRound(button) {
+        const round = currentRound();
+        return round?.item === button.closest("[data-aq-quiz-item]") ? round : null;
+    }
+
+    function showCurrent(focus = false) {
+        quizItems.forEach((item) => {
+            item.hidden = true;
+        });
+
+        const round = currentRound();
+
+        if (!round) {
+            finish.hidden = false;
+            result.textContent =
+                `${firstTryCorrect} of ${rounds.length} correct on the first try. All three situations reviewed.`;
+
+            if (focus) {
+                reset.focus();
+            }
+        } else {
+            finish.hidden = true;
+            round.item.hidden = false;
+            round.item.querySelectorAll("[data-aq-situation]").forEach((prompt) => {
+                prompt.hidden = prompt.dataset.aqSituation !== round.kind;
+            });
+
+            if (focus) {
+                round.item.querySelector("[data-aq-quiz-choice]").focus();
+            }
+        }
+
+        updateQuizProgress();
+    }
+
+    function resetQuiz(focus = false) {
+        stopSpeech();
+        stopRecognition("Microphone stopped.");
+
+        // Both answer variants can appear; each item takes one context per run.
+        const types = shuffled([
+            "a",
+            "b",
+            Math.random() < 0.5 ? "a" : "b"
+        ]);
+
+        rounds = shuffled(quizItems).map((item, index) => ({
+            item,
+            kind: types[index],
+            attempts: 0,
+            reviewed: false
+        }));
+
+        currentIndex = 0;
+        firstTryCorrect = 0;
+
+        quizItems.forEach((item) => {
+            item.querySelectorAll("[data-aq-transcript]").forEach((panel) => {
+                panel.hidden = true;
+            });
+
+            item.querySelectorAll("[data-aq-quiz-choice]").forEach((button) => {
+                button.disabled = false;
+                button.classList.remove("is-correct");
+            });
+            item.querySelectorAll("[data-aq-situation]").forEach((prompt) => {
+                prompt.hidden = true;
+            });
+
+            item.querySelector("[data-aq-quiz-reveal]").hidden = false;
+            item.querySelector("[data-aq-quiz-next]").hidden = true;
+            item.querySelector("[data-aq-quiz-next]").textContent = "Next Item →";
+
+            item.querySelectorAll(
+                ".aq-quiz-feedback, .aq-quiz-audio-status, .aq-audio-status"
+            ).forEach((status) => report(status));
+        });
+
+        result.textContent = "";
+        showCurrent(focus);
+    }
+
+    function revealRound(round, correctChoice) {
+        if (round !== currentRound() || round.reviewed) {
+            return;
+        }
+
+        stopSpeech();
+        stopRecognition("Microphone stopped.");
+        round.reviewed = true;
+
+        if (correctChoice && round.attempts === 1) {
+            firstTryCorrect += 1;
+        }
+
+        const item = round.item;
+        const feedback = item.querySelector(".aq-quiz-feedback");
+
+        if (correctChoice) {
+            report(feedback, "Correct! That question fits the situation. Listen and repeat.", "good");
+        } else {
+            report(feedback, "Here is the question that fits this situation. Read the explanation, then listen and repeat.");
+        }
+
+        item.querySelectorAll("[data-aq-quiz-choice]").forEach((button) => {
+            button.disabled = true;
+            button.classList.toggle("is-correct", button.dataset.aqQuizChoice === round.kind);
+        });
+
+        item.querySelector(`[data-aq-transcript="${round.kind}"]`).hidden = false;
+        item.querySelector("[data-aq-quiz-reveal]").hidden = true;
+
+        const next = item.querySelector("[data-aq-quiz-next]");
+        next.hidden = false;
+        next.textContent = currentIndex === rounds.length - 1
+            ? "Finish Challenge →"
+            : "Next Item →";
+
+        updateQuizProgress();
+        // The feedback is announced; move keyboard focus to the revealed
+        // Listen button so the learner can listen and repeat the chosen sentence.
+        item.querySelector(`[data-aq-transcript="${round.kind}"] [data-aq-listen]`)?.focus();
+    }
+
+    lesson.querySelectorAll("[data-aq-quiz-choice]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const round = getRound(button);
+
+            if (!round || round.reviewed) {
+                return;
+            }
+
+            round.attempts += 1;
+
+            if (button.dataset.aqQuizChoice === round.kind) {
+                revealRound(round, true);
+            } else {
+                report(round.item.querySelector(".aq-quiz-feedback"),
+                    "Not quite. Reread the situation and choose the question that asks for the specific information you need.",
+                    "retry"
+                );
+            }
+        });
+    });
+
+    lesson.querySelectorAll("[data-aq-quiz-reveal]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const round = getRound(button);
+
+            if (round) {
+                revealRound(round, false);
+            }
+        });
+    });
+
+    lesson.querySelectorAll("[data-aq-quiz-next]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const round = getRound(button);
+
+            if (!round?.reviewed) {
+                return;
+            }
+
+            stopSpeech();
+            stopRecognition("Microphone stopped.");
+            currentIndex += 1;
+            showCurrent(true);
+        });
+    });
+
+    reset.addEventListener("click", () => resetQuiz(true));
+    resetQuiz();
+
+    // LESSON 2 — ЧТО? (What?)
+    // Object discovery and natural dialogue. The sorter now lives in BUILD.
+    // All controls and content remain in the HTML; only state changes here.
+    if (lesson2) {
+        const objectQuestions = lesson2.querySelectorAll("[data-aq-l2-object]");
+
+        const objectAnswers = {
+            book: "Это книга.",
+            phone: "Это телефон."
+        };
+
+        objectQuestions.forEach((button) => {
+            button.addEventListener("click", () => {
+                const panel = document.getElementById(button.getAttribute("aria-controls"));
+                const status = getStatus(button);
+                const caption = button.querySelector(".aq-l2-object-caption");
+                const answer = objectAnswers[button.dataset.aqL2Object];
+
+                panel.hidden = false;
+                button.setAttribute("aria-expanded", "true");
+                caption.textContent = "Hear again";
+                speak("Что это?", button, status, {
+                    playingMessage: "Person A — asking the question…",
+                    onSuccess: () => {
+                        speak(answer, button, status, {
+                            playingMessage: "Person B — answering…",
+                            doneMessage: "Now try saying the answer aloud."
+                        });
+                    }
+                });
+            });
+        });
+
+        lesson2.querySelector("[data-aq-l2-object-reset]").addEventListener("click", () => {
+            stopSpeech();
+            stopRecognition("Microphone stopped.");
+
+            objectQuestions.forEach((button) => {
+                document.getElementById(button.getAttribute("aria-controls")).hidden = true;
+                button.setAttribute("aria-expanded", "false");
+                button.querySelector(".aq-l2-object-caption").textContent = "Tap to discover";
+                report(getStatus(button));
+            });
+
+            lesson2.querySelectorAll(".aq-l2-object-answer .aq-audio-status").forEach((status) => report(status));
+        });
+
+        // Click either verb to reveal its full present-tense conjugation.
+        const vocabularyLinks = lesson2.querySelectorAll("[data-aq-l2-vocab]");
+
+        function setLesson2Vocab(id, open, restoreFocus = false) {
+            const panel = document.getElementById(id);
+            const link = lesson2.querySelector('[data-aq-l2-vocab="' + id + '"]');
+
+            // Only one full-width conjugation window opens at a time.
+            vocabularyLinks.forEach((other) => {
+                const otherPanel = document.getElementById(other.dataset.aqL2Vocab);
+                const show = otherPanel === panel && open;
+
+                if (!show && !otherPanel.hidden) {
+                    if (activeSpeech?.button.closest(".aq-vocab-popup") === otherPanel) {
+                        stopSpeech();
+                    }
+                }
+
+                otherPanel.hidden = !show;
+                other.setAttribute("aria-expanded", String(show));
+            });
+
+            if (restoreFocus) {
+                link.focus();
+            }
+        }
+
+        vocabularyLinks.forEach((button) => {
+            button.addEventListener("click", () => {
+                const id = button.dataset.aqL2Vocab;
+                setLesson2Vocab(id, document.getElementById(id).hidden);
+            });
+        });
+
+        lesson2.querySelectorAll("[data-aq-l2-vocab-close]").forEach((button) => {
+            button.addEventListener("click", () => setLesson2Vocab(button.dataset.aqL2VocabClose, false, true));
+        });
+
+        lesson2.querySelectorAll(".aq-vocab-popup").forEach((panel) => {
+            panel.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    setLesson2Vocab(panel.id, false, true);
+                }
+            });
+        });
+
+    }
+
+    // BUILD — the moved Who?/What? exercise.
+    if (sortActivity?.classList.contains("aq-l2-sort")) {
+        // The two-bin sort: six familiar images, fresh order on every reset.
+        // The learner may retry, review earlier items, and finish at their pace.
+        const sortItems = Array.from(sortActivity.querySelectorAll("[data-aq-l2-sort-item]"));
+        const sortChoices = Array.from(sortActivity.querySelectorAll("[data-aq-l2-sort-choice]"));
+        const sortDots = Array.from(sortActivity.querySelectorAll(".aq-quiz-dot"));
+        const sortProgress = document.getElementById("aq-l2-sort-progress");
+        const sortFeedback = document.getElementById("aq-l2-sort-feedback");
+        const sortFinish = document.getElementById("aq-l2-sort-finish");
+        const sortResult = document.getElementById("aq-l2-sort-result");
+        const sortPrevious = sortActivity.querySelector("[data-aq-l2-sort-prev]");
+        const sortNext = sortActivity.querySelector("[data-aq-l2-sort-next]");
+        const sortReset = sortActivity.querySelector("[data-aq-l2-sort-reset]");
+        const sortStage = sortActivity.querySelector(".aq-l2-sort-stage");
+        let sortRounds = [];
+        let sortIndex = 0;
+
+        function updateSortDisplay() {
+            const round = sortRounds[sortIndex];
+            const complete = !round;
+            sortStage.hidden = complete;
+            sortFinish.hidden = !complete;
+
+            sortItems.forEach((item) => {
+                item.hidden = item !== round?.item;
+            });
+
+            sortDots.forEach((dot, index) => {
+                dot.classList.toggle("is-current", sortIndex === index);
+                dot.classList.toggle("is-complete", Boolean(sortRounds[index]?.correct));
+            });
+
+            if (complete) {
+                const firstTry = sortRounds.filter((entry) => entry.attempts === 1).length;
+                sortProgress.textContent = sortRounds.length + " of " + sortRounds.length + " complete";
+                sortResult.textContent = "You correctly classified all " + sortRounds.length + " words. " + firstTry + " of " + sortRounds.length + " correct on your first try.";
+                return;
+            }
+
+            sortProgress.textContent = "Item " + (sortIndex + 1) + " of " + sortRounds.length;
+            sortPrevious.disabled = sortIndex === 0;
+            sortNext.disabled = !round.correct;
+            sortNext.textContent = sortIndex === sortRounds.length - 1 ? "Finish Activity →" : "Next Item →";
+
+            sortChoices.forEach((button) => {
+                button.disabled = round.correct;
+                button.classList.toggle("is-correct", round.correct && button.dataset.aqL2SortChoice === round.item.dataset.aqL2Answer);
+            });
+
+            round.item.querySelector(".aq-l2-sort-reveal").hidden = !round.correct;
+
+            if (round.correct) {
+                const word = round.item.dataset.aqL2Russian;
+                const who = round.item.dataset.aqL2Answer === "who";
+                report(sortFeedback, "Correct! " + word + " — " + (who ? "Кто? asks about a person." : "Что? asks about a thing or idea."), "good");
+            } else {
+                report(sortFeedback, round.attempts ? "Try again. Is this a person or a thing?" : "", round.attempts ? "retry" : "");
+            }
+        }
+
+        function resetSort() {
+            stopSpeech();
+            stopRecognition("Microphone stopped.");
+            sortRounds = shuffled(sortItems).map((item) => ({
+                item,
+                attempts: 0,
+                correct: false
+            }));
+            sortIndex = 0;
+
+            sortItems.forEach((item) => {
+                item.querySelector(".aq-l2-sort-reveal").hidden = true;
+                report(item.querySelector(".aq-audio-status"));
+            });
+
+            sortResult.textContent = "";
+            updateSortDisplay();
+        }
+
+        sortChoices.forEach((button) => {
+            button.addEventListener("click", () => {
+                const round = sortRounds[sortIndex];
+
+                if (!round || round.correct) {
+                    return;
+                }
+
+                round.attempts += 1;
+
+                if (button.dataset.aqL2SortChoice === round.item.dataset.aqL2Answer) {
+                    round.correct = true;
+                }
+
+                updateSortDisplay();
+
+                if (round.correct) {
+                    sortNext.focus();
+                }
+            });
+        });
+
+        sortPrevious.addEventListener("click", () => {
+            if (sortIndex > 0) {
+                stopSpeech();
+                sortIndex -= 1;
+                updateSortDisplay();
+            }
+        });
+
+        sortNext.addEventListener("click", () => {
+            if (!sortRounds[sortIndex]?.correct) {
+                return;
+            }
+
+            stopSpeech();
+            sortIndex += 1;
+            updateSortDisplay();
+
+            if (sortIndex < sortRounds.length) {
+                sortRounds[sortIndex].item.querySelector("[data-aq-listen]").focus();
+            } else {
+                sortReset.focus();
+            }
+        });
+
+        sortReset.addEventListener("click", resetSort);
+        resetSort();
+    }
+
+
+    // LESSONS 3–9 — static HTML discoveries and full-width reference guides.
+    // The audio engine and microphone checks above also bind to these lessons.
+    newLessons.forEach((newLesson) => {
+        const guideLinks = Array.from(newLesson.querySelectorAll("[data-aq-guide-open]"));
+        const guides = Array.from(newLesson.querySelectorAll(".aq-conjugation-panel, .aq-new-grammar"));
+        let lastGuideLink = null;
+
+        function setGuide(target, open, focus = false) {
+            guides.forEach((panel) => {
+                const show = panel === target && open;
+                if (!show && !panel.hidden && activeSpeech?.button.closest(".aq-vocab-popup") === panel) {
+                    stopSpeech();
+                }
+                panel.hidden = !show;
+            });
+
+            guideLinks.forEach((link) => {
+                link.setAttribute("aria-expanded", String(open && link.dataset.aqGuideOpen === target.id));
+            });
+
+            if (open && focus) {
+                target.scrollIntoView({ block: "start", behavior: "smooth" });
+                target.querySelector("h4")?.focus({ preventScroll: true });
+            } else if (focus) {
+                lastGuideLink?.focus();
+            }
+        }
+
+        guideLinks.forEach((link) => {
+            link.addEventListener("click", () => {
+                const target = document.getElementById(link.dataset.aqGuideOpen);
+                if (!target) {
+                    return;
+                }
+                lastGuideLink = link;
+                setGuide(target, target.hidden, true);
+            });
+        });
+
+        newLesson.querySelectorAll("[data-aq-guide-close]").forEach((button) => {
+            button.addEventListener("click", () => {
+                const target = document.getElementById(button.dataset.aqGuideClose);
+                if (target) {
+                    setGuide(target, false, true);
+                }
+            });
+        });
+
+        guides.forEach((guide) => {
+            guide.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    setGuide(guide, false, true);
+                }
+            });
+        });
+
+        // The choices, Russian questions and model replies already exist in
+        // HTML. Selecting a cue reveals its appropriate conversation.
+        newLesson.querySelectorAll("[data-aq-new-activity]").forEach((activity) => {
+            const choices = Array.from(activity.querySelectorAll("[data-aq-new-reveal]"));
+            const results = Array.from(activity.querySelectorAll(".aq-discovery-result"));
+            const status = activity.querySelector(":scope > .aq-audio-status");
+
+            function resetDiscovery() {
+                if (activeSpeech?.button.closest("[data-aq-new-activity]") === activity) {
+                    stopSpeech();
+                }
+                if (activeRecognition?.button.closest("[data-aq-new-activity]") === activity) {
+                    stopRecognition("Microphone stopped.");
+                }
+                choices.forEach((choice) => {
+                    choice.setAttribute("aria-expanded", "false");
+                    choice.classList.remove("is-selected");
+                });
+                results.forEach((result) => {
+                    result.hidden = true;
+                    report(result.querySelector(":scope > .aq-audio-status"));
+                    report(result.querySelector(".aq-exchange-status"));
+                });
+                report(status);
+            }
+
+            choices.forEach((choice) => {
+                choice.addEventListener("click", () => {
+                    resetDiscovery();
+                    const result = document.getElementById(choice.dataset.aqNewReveal);
+                    result.hidden = false;
+                    choice.setAttribute("aria-expanded", "true");
+                    choice.classList.add("is-selected");
+                    const exchangeStatus = result.querySelector(".aq-exchange-status");
+                    speak(choice.dataset.aqModelQuestion, choice, exchangeStatus, {
+                        playingMessage: "Person A — asking the question…",
+                        onSuccess: () => {
+                            speak(choice.dataset.aqModelAnswer, choice, exchangeStatus, {
+                                playingMessage: "Person B — answering…",
+                                doneMessage: "Now try saying both turns aloud."
+                            });
+                        }
+                    });
+                });
+            });
+
+            activity.querySelector("[data-aq-new-reset]").addEventListener("click", resetDiscovery);
+        });
+    });
+
+    // Stop in-progress audio/recognition when its own phase closes.
+    ["learn", "build"].forEach((phase) => {
+        document.querySelectorAll(
+            "#" + phase + "-phase .phase-gateway-toggle, [data-close-phase=\"" + phase + "\"]"
+        ).forEach((button) => {
+            button.addEventListener("click", () => {
+                const content = document.getElementById(phase + "-content");
+
+                if (content?.hidden) {
+                    if (activeSpeech && activeSpeech.button.closest("#" + phase + "-phase")) {
+                        stopSpeech();
+                    }
+
+                    if (activeRecognition && activeRecognition.button.closest("#" + phase + "-phase")) {
+                        stopRecognition("Microphone stopped.");
+                    }
+                }
+            });
+        });
+    });
+})();
